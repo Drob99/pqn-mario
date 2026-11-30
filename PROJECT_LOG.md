@@ -299,3 +299,43 @@ max_x is lower; it need not diverge.
 
   This is too short to test the prediction, but the ratio already moves in the predicted
   direction (30x vs 4x).
+
+**Decisions (Omar, 2026-11-30, on 03a-2).**
+- Keep bootstrapping a guard truncation from the first 2-1 frame. It is one target value (a forward
+  pass), never a trained-on transition. Firing on `flag_get` in 1-4 relies on a signal the starter
+  says can be skipped (StageTracker.update), and could cut off the +500 stage reward.
+- Guard events per run go in summary.json (`guard_events`). **Any non-zero count in the final runs
+  goes to Limitations.**
+- Metric fix: the max|Q| ratio to the first update is misleading (LN-off starts at |Q| ~ 0.03, so
+  30x is ~0.9). The primary stability measure is now **max|Q| in raw reward units** over env steps
+  (`q_abs_max_raw` = max|Q| / reward_scale), against the bound r_max / (1 − γ) = 12 / 0.01 = **1,200**
+  raw (80 after scaling by 1/15), in the column `q_bound_raw`. The +500 per stage cleared is outside
+  this bound (≤ 4 stages before the guard, so ≤ +2,000). Derivation in `docs/walkthroughs/step03a-3.md`.
+
+**03a-3: runs submitted (Omar's approval for exactly these two submissions, 2026-11-30).**
+- CPU checks (cn509-07-l): `train_pqn.py --array-index 1 --total-env-steps 2000` → 2,048 steps,
+  14 stall kills, 0 guard events, q_bound_raw 1200. `ddqn_ref.py --total-env-steps 2000` → 2,000
+  steps, 5 stall kills + 3 game overs, same episodes.csv columns. That is below the starter's
+  min_buffer_size of 5,000, so no learning: it checks the env, wrappers and logging only.
+- After the `EpisodeLog` refactor, `test_pqn.py` gives exactly the 03a-2 numbers (TD loss 0.6625,
+  16/24 episodes).
+- `--test-only` accepted both scripts (start estimate 2026-12-02 13:33; these estimates have been
+  pessimistic).
+- **Submitted 2026-11-30 22:40:45 from cn509-07-l, code at commit c116ab3:**
+  - **56790763**: `slurm/pqn_smoke.sbatch`, array 0–5, each 1 A100 + 16 CPUs, 64 GB, 20 min,
+    1M env steps:
+
+| task | run dir | LayerNorm | reward_scale | seed |
+|---|---|---|---|---|
+| 0 | runs/pqn_smoke/ln_on_rs15/0 | on | 1/15 | 0 |
+| 1 | runs/pqn_smoke/ln_off_rs15/0 | off | 1/15 | 0 |
+| 2 | runs/pqn_smoke/ln_on_rs15/1 | on | 1/15 | 1 |
+| 3 | runs/pqn_smoke/ln_off_rs15/1 | off | 1/15 | 1 |
+| 4 | runs/pqn_smoke/ln_on_rs1/0 | on | 1.0 | 0 |
+| 5 | runs/pqn_smoke/ln_off_rs1/0 | off | 1.0 | 0 |
+
+  - **56790764**: `slurm/ddqn_ref.sbatch`, 1 A100 + 4 CPUs, 32 GB, 3 h 45 min. Starter DDQN from
+    scratch, 1M env steps, seed 0 → runs/ddqn_ref/0.
+- Risk: the PQN walltime (20 min) is only 2x an *estimate*, and the extra Python per step
+  (EpisodeLog, real_info) was not in the cost model. A run slower than 833 steps/s times out. The
+  checkpoint every 250k steps is the fallback, but there is no resume yet.
