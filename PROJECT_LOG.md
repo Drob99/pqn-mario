@@ -389,3 +389,23 @@ start x for K >= 136 concentrated near the start like k = 0, or a phase share ou
   walltime would have timed out. PQN is ~4.9x DDQN per env step, not 11.5x. The step02b affordable-B
   table is therefore too optimistic for PQN; re-run it with the measured rate once the smoke runs
   finish.
+
+**step05 observed** (`scripts/bench_explore_go.py`, CPU allocation 56786990, 500 starts per config,
+12 min 54 s; `results/smoke/explore_go.md`, `explore_go_start_x.png`):
+- k = 0: all starts at x = 40. K = 136, right-biased: start x p25 / p50 / p95 = 186 / 340 / 722;
+  uniform 126 / 274 / 594. Everything stays in 1-1; starts pile up at ~580–600 and almost never pass ~760.
+- Phase share of env steps (untrained agent): K = 50: 12.5% / 14.9%; K = 136: 36.4% / 38.6%;
+  K = 300: 64.3% / 66.2% (uniform / right-biased).
+- Discarded phases at K = 136: 27.5% / 34.3% of attempts, mostly lost lives (156 / 186), not stall kills (34 / 75).
+
+**Claims vs. reality (step05).**
+- "Spreads start states over a large part of 1-1": **partly wrong.** The spread is real (40 → ~720,
+  versus a single point at k = 0), but it covers only the stretch a random walk reaches (~0–760). The
+  right bias and K = 300 don't push it further.
+- "20–40% of env steps go to the phase" at K >= 136: **holds at K = 136** (36–39%), **fails at
+  K = 300** (64–66%). The mechanism was wrong: discards come mostly from **lost lives**, not stall kills.
+- Paper check: "K ≈ 0.4 x episode limit" is approximate. The paper uses 8/20 (0.40, F.1), 50/100
+  (0.50, Four Rooms Table 5) and 200/525 (0.38, F.3).
+- GPU types so far (from the .out files): **56792597 (DDQN ref): Tesla V100-SXM2-32GB, gpu211-10**,
+  started 22:59:45. **56792596_0: Tesla V100-SXM2-32GB, gpu214-18**, started 22:59:45. Tasks 1–5
+  pending at 23:02.
