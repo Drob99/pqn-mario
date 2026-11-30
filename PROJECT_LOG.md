@@ -459,3 +459,26 @@ tasks 0–5: 1,104 / 1,402 / 1,327 / 1,375 / 1,378 / 1,085.
 - With the authors' coefficients, the bonus is ~1–2% of a clipped extrinsic step and ~0.2% of our
   unclipped one: exploration bonuses would barely move the learning signal unless the intrinsic
   coefficient is raised.
+
+**Decision (Omar, on step04): no DRND Part B.** Part A failed both preconditions:
+- b2 carries no count signal (slope −0.02 vs −0.5);
+- RND ≥ DRND in rank correlation at every checkpoint;
+- the bonus is ~0.02 per step vs ~10.5 extrinsic.
+
+**Conclusion: no evidence of DRND's mechanism in Mario at smoke-test scale (1 seed, 100k steps,
+64-px bins).** Explanation: Lemma 4.3's estimator y(x) = (f*² − μ²)/(B2 − μ²) ≈ 1/n relies on Eq. 4,
+f*(x) = (1/n) Σ c_i(x): the optimal predictor is the average of the targets drawn on the n visits
+of *exactly the same* x. That holds for exact repeats (the paper's one-hot toy data, §5.1). On Mario
+frames, states rarely repeat exactly, a bin holds many distinct frames, and the predictor
+generalises across similar screens. So f_θ − μ reflects fitting error on a type of screen, not the
+visit count of one state.
+
+## step03b — analysis of the PQN smoke runs (2026-11-30)
+
+**Pre-registered criterion (written before making any plot).** LayerNorm on vs off differ
+"visibly" if
+- (i) LN-off max|Q| (raw units) exceeds the 1,200 bound, or its TD loss grows without settling; OR
+- (ii) the gap in max_x between conditions exceeds the gap between the two seeds of one condition.
+
+Data: 56792596 tasks 0–5 (1,000,448 env steps each, V100). The DDQN reference 56792597 was still
+running when this was written; it is compared up to the steps it has reached.
