@@ -1,0 +1,23 @@
+# Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+
+# Run logs and checkpoints are large: ignore everything under runs/ ...
+runs/**
+# ... but keep the directory tree and small summary files, so results can be committed.
+!runs/**/
+!runs/.gitkeep
+!runs/**/summary.json
+!runs/**/summary.csv
+
+# Model checkpoints are large. The one exception is the course's pretrained.pt (5.7 MB),
+# which is part of the unchanged starter code and is needed by verify.py.
+*.pt
+!starter/pretrained.pt
+
+# The original course zip: its contents are already in starter/ (sha256-verified).
+*.zip
+
+# Slurm output files
+slurm-*.out
