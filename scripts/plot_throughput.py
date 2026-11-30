@@ -5,6 +5,7 @@ The dashed line per allocation is ideal linear scaling: num_envs x (steps/s with
 Run: source scripts/env.sh && python scripts/plot_throughput.py
 """
 import csv
+import json
 
 import matplotlib
 
@@ -28,12 +29,14 @@ def main() -> None:
     fig, ax = plt.subplots(figsize=(6.4, 4.2), dpi=150)
     for color, path in zip(SERIES_COLORS, files):
         cpus = int(path.stem.split('cpus')[1])
+        summary = REPO_ROOT / 'runs' / f'bench_env_cpus{cpus}' / '0' / 'summary.json'
+        cpu_model = json.loads(summary.read_text())['cpu_model'].replace(' Processor', '')
         rows = load(path)
         n = [r['num_envs'] for r in rows]
         sps = [r['steps_per_s'] for r in rows]
         ideal = [k * rows[0]['steps_per_s'] / rows[0]['num_envs'] for k in n]
         ax.plot(n, ideal, color=color, lw=1, ls='--', alpha=0.6)
-        ax.plot(n, sps, color=color, lw=2, marker='o', ms=6, label=f'{cpus} CPUs allocated')
+        ax.plot(n, sps, color=color, lw=2, marker='o', ms=6, label=f'{cpus} CPUs, {cpu_model}')
         ax.annotate(f'{sps[-1]:,.0f}', (n[-1], sps[-1]), xytext=(6, -4), textcoords='offset points',
                     fontsize=8, color='black')
     ax.plot([], [], color=TEXT_SECONDARY, lw=1, ls='--', label='ideal linear (1-env rate × N)')

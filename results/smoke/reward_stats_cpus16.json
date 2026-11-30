@@ -1,0 +1,79 @@
+{
+  "num_envs": 16,
+  "total_steps": 50000,
+  "reward_per_step": {
+    "count": 50000,
+    "mean": 3.5,
+    "p0": -30.0,
+    "p5": -1.0,
+    "p25": 0.0,
+    "p50": 4.0,
+    "p75": 7.0,
+    "p95": 11.0,
+    "p100": 12.0
+  },
+  "reward_gt_big": {
+    "threshold": 100.0,
+    "count": 0,
+    "fraction": 0.0,
+    "values": []
+  },
+  "reward_on_life_lost": {
+    "count": 191,
+    "mean": -13.22,
+    "p0": -30.0,
+    "p5": -28.0,
+    "p25": -14.0,
+    "p50": -13.0,
+    "p75": -10.0,
+    "p95": -7.5,
+    "p100": -6.0
+  },
+  "reward_on_stall_kill": {
+    "count": 211,
+    "mean": -15.66,
+    "p0": -22.0,
+    "p5": -17.5,
+    "p25": -16.0,
+    "p50": -15.0,
+    "p75": -15.0,
+    "p95": -15.0,
+    "p100": -15.0
+  },
+  "episode_length": {
+    "count": 236,
+    "mean": 202.98,
+    "p0": 39.0,
+    "p5": 100.0,
+    "p25": 140.75,
+    "p50": 186.5,
+    "p75": 245.25,
+    "p95": 341.0,
+    "p100": 495.0
+  },
+  "episode_end_reasons": {
+    "stall": 211,
+    "game_over": 25,
+    "truncated": 0,
+    "other": 0
+  },
+  "episode_max_x": {
+    "count": 236,
+    "mean": 629.72,
+    "p0": 73.0,
+    "p5": 304.5,
+    "p25": 594.0,
+    "p50": 596.5,
+    "p75": 722.0,
+    "p95": 821.0,
+    "p100": 899.0
+  },
+  "furthest": {
+    "length": 241,
+    "stage": "1-1",
+    "max_x": 899,
+    "cleared": 0,
+    "end": "stall"
+  },
+  "stages_cleared_total": 0
+}

@@ -1,0 +1,65 @@
+{
+  "config": {
+    "num_envs_list": [
+      1,
+      8,
+      16,
+      32
+    ],
+    "min_total_steps": 20000,
+    "warmup_vector_steps": 50,
+    "stats_num_envs": 16,
+    "stats_total_steps": 50000,
+    "big_reward": 100.0,
+    "seed": 0
+  },
+  "git_commit": "4d957275a50f5b30cb0d47fedb96ae6ad10d7e51",
+  "seed": 0,
+  "host": "gpu203-23-r",
+  "cpu_model": "AMD EPYC 7713P 64-Core Processor",
+  "cpus_allocated": 16,
+  "slurm_job_id": "56770543",
+  "total_env_steps": 130000,
+  "wall_clock_s": 119.6,
+  "steps_per_s": {
+    "1": 320.4,
+    "8": 2041.4,
+    "16": 2327.0,
+    "32": 2226.9
+  },
+  "peak_gpu_memory_bytes": 0,
+  "throughput": [
+    {
+      "num_envs": 1,
+      "total_steps": 20000,
+      "wall_s": 62.42,
+      "steps_per_s": 320.4,
+      "steps_per_s_per_env": 320.4,
+      "cpu_util": 0.062
+    },
+    {
+      "num_envs": 8,
+      "total_steps": 20000,
+      "wall_s": 9.8,
+      "steps_per_s": 2041.4,
+      "steps_per_s_per_env": 255.2,
+      "cpu_util": 0.41
+    },
+    {
+      "num_envs": 16,
+      "total_steps": 20000,
+      "wall_s": 8.59,
+      "steps_per_s": 2327.0,
+      "steps_per_s_per_env": 145.4,
+      "cpu_util": 0.482
+    },
+    {
+      "num_envs": 32,
+      "total_steps": 20000,
+      "wall_s": 8.98,
+      "steps_per_s": 2226.9,
+      "steps_per_s_per_env": 69.6,
+      "cpu_util": 0.465
+    }
+  ]
+}
