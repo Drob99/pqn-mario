@@ -36,7 +36,9 @@ class LoggedEpisodes(gym.Wrapper):
     def step(self, action):
         obs, reward, terminated, truncated, info = self.env.step(action)
         self.env_steps += 1
-        self.log.record(0, reward, info, terminated or truncated, info['life_lost'], self.env_steps)
+        # Explore-Go runs (ddqn_explore_go.py) also count exploration steps; log the counted total there.
+        counted = self.env.counted() if hasattr(self.env, 'counted') else self.env_steps
+        self.log.record(0, reward, info, terminated or truncated, info['life_lost'], counted)
         return obs, reward, terminated, truncated, info
 
 

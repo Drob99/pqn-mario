@@ -5,6 +5,7 @@ place where that mapping lives, so `--print-grid` shows exactly what each task w
 Runs log to runs/<experiment>/<name>/<seed>/.
 
   python scripts/train_pqn.py --array-index 3          # smoke task 3
+  python scripts/train_pqn.py --grid diag --array-index 2 --experiment pqn_diag   # step-06a task 2
   python scripts/train_pqn.py --print-grid             # show all tasks
   python scripts/train_pqn.py --name x --no-layernorm --total-env-steps 2000   # a custom run
 """
@@ -13,6 +14,7 @@ import dataclasses
 
 from src.pqn import PQNConfig, train_pqn
 
+# Each entry: a run name plus PQNConfig fields that differ from the defaults.
 # Omar's decision (PROJECT_LOG 03a): reward_scale 1/15 x LayerNorm on/off x seeds 0, 1; plus scale 1.0, seed 0.
 SMOKE_GRID = [
     {'name': 'ln_on_rs15', 'use_layernorm': True, 'reward_scale': 1 / 15, 'seed': 0},
@@ -22,11 +24,23 @@ SMOKE_GRID = [
     {'name': 'ln_on_rs1', 'use_layernorm': True, 'reward_scale': 1.0, 'seed': 0},
     {'name': 'ln_off_rs1', 'use_layernorm': False, 'reward_scale': 1.0, 'seed': 0},
 ]
+# Step 06a (PROJECT_LOG): from the smoke config (LN on, scale 1/15) change ONE thing per variant, 2 seeds.
+BASE = {'use_layernorm': True, 'reward_scale': 1 / 15}
+DIAG_GRID = [
+    {'name': 'v1_reuse', **BASE, 'num_epochs': 8, 'seed': 0},   # each transition used 8x instead of 2x
+    {'name': 'v1_reuse', **BASE, 'num_epochs': 8, 'seed': 1},
+    {'name': 'v2_gamma', **BASE, 'gamma': 0.9, 'seed': 0},      # the starter DDQN's discount
+    {'name': 'v2_gamma', **BASE, 'gamma': 0.9, 'seed': 1},
+    {'name': 'v3_eps', **BASE, 'eps_finish': 0.05, 'eps_decay': 0.3, 'seed': 0},  # 1.0 -> 0.05 over 300k
+    {'name': 'v3_eps', **BASE, 'eps_finish': 0.05, 'eps_decay': 0.3, 'seed': 1},
+]
+GRIDS = {'smoke': SMOKE_GRID, 'diag': DIAG_GRID}
 
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--array-index', type=int, help='take name/use_layernorm/reward_scale/seed from SMOKE_GRID')
+    p.add_argument('--grid', choices=list(GRIDS), default='smoke')
+    p.add_argument('--array-index', type=int, help='take the run name and settings from the chosen grid')
     p.add_argument('--print-grid', action='store_true')
     p.add_argument('--name', default='custom')
     p.add_argument('--no-layernorm', action='store_true')
@@ -39,18 +53,18 @@ def parse_args() -> argparse.Namespace:
 
 
 def config_from_args(args: argparse.Namespace) -> PQNConfig:
-    run = (SMOKE_GRID[args.array_index] if args.array_index is not None else
-           {'name': args.name, 'use_layernorm': not args.no_layernorm, 'reward_scale': args.reward_scale,
-            'seed': args.seed})
-    return PQNConfig(use_layernorm=run['use_layernorm'], reward_scale=run['reward_scale'], seed=run['seed'],
-                     total_steps=args.total_env_steps, num_envs=args.num_envs,
-                     experiment=f"{args.experiment}/{run['name']}")
+    run = dict(GRIDS[args.grid][args.array_index] if args.array_index is not None else
+               {'name': args.name, 'use_layernorm': not args.no_layernorm, 'reward_scale': args.reward_scale,
+                'seed': args.seed})
+    name = run.pop('name')
+    return PQNConfig(**run, total_steps=args.total_env_steps, num_envs=args.num_envs,
+                     experiment=f'{args.experiment}/{name}')
 
 
 def main() -> None:
     args = parse_args()
     if args.print_grid:
-        for i, run in enumerate(SMOKE_GRID):
+        for i, run in enumerate(GRIDS[args.grid]):
             print(i, run)
         return
     cfg = config_from_args(args)
