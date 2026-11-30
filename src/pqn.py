@@ -46,6 +46,7 @@ class PQNConfig:
     experiment: str = 'pqn_smoke'  # logs go to runs/<experiment>/<seed>/
     start: str = '1-1'
     checkpoint_every: int = 250_000  # env steps
+    r_max_raw: float = 12.0          # largest per-step reward seen in step 01 (raw units), for the |Q| bound
 
 
 def epsilon(env_steps: int, cfg: PQNConfig) -> float:
@@ -124,6 +125,12 @@ class PQNAgent:
                 for k, v in logs.items()}
 
 
+def q_bound_raw(cfg: PQNConfig) -> float:
+    """r_max / (1 - gamma) in raw reward units: no return can exceed sum_k gamma^k r_max. The one-off
+    +500 per stage cleared is not included (see the 03a-3 walkthrough)."""
+    return cfg.r_max_raw / (1 - cfg.gamma)
+
+
 def transition_flags(terminated: np.ndarray, truncated: np.ndarray, life_lost: np.ndarray) -> tuple:
     """(terminal, truncation) for learning. A lost life is terminal, as in starter/train.py l.57-58;
     a truncation (2-1 guard) that is not also terminal is bootstrapped."""
@@ -132,39 +139,50 @@ def transition_flags(terminated: np.ndarray, truncated: np.ndarray, life_lost: n
 
 
 class EpisodeLog:
-    """Per-env episode statistics; writes one CSV row per finished episode."""
+    """Episode statistics per env; one CSV row per finished episode. Shared with scripts/ddqn_ref.py."""
 
     FIELDS = ('env_steps', 'env', 'return', 'length', 'lives_lost', 'max_x', 'furthest_stage',
               'stages_cleared', 'end')
+    INFO_KEYS = ('world', 'stage', 'x_pos', 'flag_get', 'held_out_guard', 'killed_by_stall', 'lives')
 
-    def __init__(self, path: Path, infos: dict, num_envs: int):
+    def __init__(self, path: Path, num_envs: int):
         self.file = open(path, 'w', newline='')
         self.writer = csv.DictWriter(self.file, self.FIELDS)
         self.writer.writeheader()
-        self.trackers = [StageTracker({k: infos[k][i] for k in ('world', 'stage')}) for i in range(num_envs)]
+        self.trackers = [None] * num_envs
         self.returns, self.lengths, self.lives_lost = (np.zeros(num_envs) for _ in range(3))
-        self.count = 0
+        self.end_counts = {'2-1_guard': 0, 'stall_kill': 0, 'game_over': 0, 'other': 0}
+
+    def start(self, i: int, info: dict) -> None:
+        """A new episode begins in env i; info is its reset info."""
+        self.trackers[i] = StageTracker({'world': info['world'], 'stage': info['stage']})
+        self.returns[i] = self.lengths[i] = self.lives_lost[i] = 0
+
+    def record(self, i: int, raw_reward: float, info: dict, done: bool, life_lost: bool, env_steps: int) -> None:
+        """One step of env i. info is that step's info (for a final step: the final info)."""
+        self.returns[i] += raw_reward
+        self.lengths[i] += 1
+        self.lives_lost[i] += life_lost
+        t = self.trackers[i]
+        t.update(info)
+        if not done:
+            return
+        end = ('2-1_guard' if info.get('held_out_guard') else 'stall_kill' if info.get('killed_by_stall')
+               else 'game_over' if info.get('lives') == 255 else 'other')
+        self.end_counts[end] += 1
+        self.writer.writerow({'env_steps': env_steps, 'env': i, 'return': self.returns[i],
+                              'length': int(self.lengths[i]), 'lives_lost': int(self.lives_lost[i]),
+                              'max_x': t.max_x, 'furthest_stage': t.stage_name(),
+                              'stages_cleared': t.cleared, 'end': end})
+        self.file.flush()
 
     def step(self, raw_reward, infos, done, life_lost, env_steps) -> None:
-        """raw_reward: unscaled rewards (num_envs,); done = terminated | truncated."""
-        self.returns += raw_reward
-        self.lengths += 1
-        self.lives_lost += life_lost
-        step_info = {k: real_info(infos, k, done) for k in ('world', 'stage', 'x_pos', 'flag_get')}
-        for i, tracker in enumerate(self.trackers):
-            tracker.update({k: v[i] for k, v in step_info.items()})
-        for i in np.flatnonzero(done):
-            guard, stall, lives = (real_info(infos, k, done)[i] for k in ('held_out_guard', 'killed_by_stall', 'lives'))
-            end = '2-1_guard' if guard else 'stall_kill' if stall else 'game_over' if lives == 255 else 'other'
-            t = self.trackers[i]
-            self.writer.writerow({'env_steps': env_steps, 'env': i, 'return': self.returns[i],
-                                  'length': int(self.lengths[i]), 'lives_lost': int(self.lives_lost[i]),
-                                  'max_x': t.max_x, 'furthest_stage': t.stage_name(),
-                                  'stages_cleared': t.cleared, 'end': end})
-            self.trackers[i] = StageTracker({k: infos[k][i] for k in ('world', 'stage')})
-            self.returns[i] = self.lengths[i] = self.lives_lost[i] = 0
-            self.count += 1
-        self.file.flush()
+        """One vector step: real_info picks the finished step's info from final_info where done."""
+        step_info = {k: real_info(infos, k, done) for k in self.INFO_KEYS}
+        for i in range(len(self.trackers)):
+            self.record(i, raw_reward[i], {k: v[i] for k, v in step_info.items()}, done[i], life_lost[i], env_steps)
+            if done[i]:
+                self.start(i, {k: infos[k][i] for k in ('world', 'stage')})  # obs[i] is already the next episode
 
 
 def collect_rollout(envs, agent: PQNAgent, state: dict, episodes: EpisodeLog, env_steps: int) -> dict:
@@ -214,7 +232,9 @@ def train_pqn(cfg: PQNConfig) -> dict:
     seed_everything(cfg.seed)
     agent, envs = PQNAgent((4, 64, 84), len(ACTIONS), cfg), make_vec_env(cfg.num_envs, cfg.start, seed=cfg.seed)
     obs, infos = envs.reset(seed=cfg.seed)
-    state, episodes = {'obs': obs, 'prev': np.zeros(cfg.num_envs, np.int64)}, EpisodeLog(run_dir / 'episodes.csv', infos, cfg.num_envs)
+    state, episodes = {'obs': obs, 'prev': np.zeros(cfg.num_envs, np.int64)}, EpisodeLog(run_dir / 'episodes.csv', cfg.num_envs)
+    for i in range(cfg.num_envs):
+        episodes.start(i, {k: infos[k][i] for k in ('world', 'stage')})
     update_file = open(run_dir / 'updates.csv', 'w', newline='')
     writer, env_steps, q0, t0 = None, 0, None, time.perf_counter()
     while env_steps < cfg.total_steps:
@@ -227,6 +247,7 @@ def train_pqn(cfg: PQNConfig) -> dict:
         logs = agent.update(flat(r['obs']), flat(r['prev']), flat(r['action']), flat(targets))
         q0 = q0 or logs['q_abs_max']
         row = {'env_steps': env_steps, **logs, 'q_abs_max_ratio': logs['q_abs_max'] / q0,
+               'q_abs_max_raw': logs['q_abs_max'] / cfg.reward_scale, 'q_bound_raw': q_bound_raw(cfg),
                'epsilon': epsilon(env_steps, cfg), 'steps_per_s': env_steps / (time.perf_counter() - t0)}
         if writer is None:  # the columns are known after the first update
             writer = csv.DictWriter(update_file, list(row))
@@ -239,7 +260,9 @@ def train_pqn(cfg: PQNConfig) -> dict:
     save_checkpoint(agent, run_dir / 'checkpoints' / 'final.pt')
     wall = time.perf_counter() - t0
     summary = {'config': dataclasses.asdict(cfg), 'git_commit': git_commit(), 'seed': cfg.seed, **machine_info(),
-               'total_env_steps': env_steps, 'episodes': episodes.count, 'wall_clock_s': round(wall, 1),
+               'total_env_steps': env_steps, 'episode_end_counts': episodes.end_counts,
+               'guard_events': episodes.end_counts['2-1_guard'], 'q_bound_raw': q_bound_raw(cfg),
+               'wall_clock_s': round(wall, 1),
                'steps_per_s': round(env_steps / wall, 1),
                'peak_gpu_memory_bytes': torch.cuda.max_memory_allocated() if torch.cuda.is_available() else None}
     write_json(run_dir / 'summary.json', summary)
