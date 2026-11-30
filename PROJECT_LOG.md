@@ -135,3 +135,15 @@ between 8 and 16 might also qualify.
   2.3k steps/s is our current ceiling per job.
 - The random-play reward statistics are identical to the 8-CPU run (same seed): determinism holds
   across machines.
+
+---
+
+## step02a — DDQN baseline throughput and learner timings (2026-11-30)
+
+**Prediction, written before running.** The starter DDQN, trained from scratch with 1 env, runs
+**below the 1-env throughput of 532 steps/s**, and `agent.learn` takes **more than half** of its
+wall time, because it does one gradient step (batch 32) per env step.
+
+What would count against it: steps/s ≥ 532, or `env.step` taking more time than `agent.learn`.
+Note that 532 steps/s was measured on the EPYC 9655 CPU node. The A100 node's CPU gives only
+320 steps/s for 1 env, so the comparison on the A100 node is against 320.
