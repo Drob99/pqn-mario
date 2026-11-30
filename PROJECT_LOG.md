@@ -372,3 +372,20 @@ start x for K >= 136 concentrated near the start like k = 0, or a phase share ou
     With 12 CPUs, 16 env workers share 12 cores, so steps/s will be lower than at 16 CPUs.
   - Each task's GPU is in its .out file (the `nvidia-smi --query-gpu=name` line) and in the
     `sacct` node list.
+- **Resubmitted 2026-11-30 22:58:55** (approved): **56792596** = `pqn_smoke.sbatch` array 0–5 with
+  `--constraint="a100|v100" --cpus-per-task=12 --time=00:45:00`; **56792597** = `ddqn_ref.sbatch`
+  with `--constraint="a100|v100"`. Code commit 6882c2f (same code as c116ab3). GPU type per task:
+  to be read from the .out files when they run.
+- **Mistake: I cancelled a running task.** 56791457_0 had started at 22:54:14 (A100, gpu110-16,
+  16 CPUs). The `squeue` I ran just before `scancel` showed it as R, and I cancelled anyway, at
+  22:58:53 after 4 min 39 s. Its partial logs (205k env steps, 401 updates, 1,713 episodes) were
+  moved to `runs/pqn_smoke_cancelled/` so the new task 0 doesn't overwrite them. They are not a
+  result, only a speed measurement.
+- **Claims vs. reality (step 02b cost model): PQN runs at ~760 env steps/s, not 1,792.** The
+  partial run: 921 steps/s while ε was high, settling at 747–770 (A100-SXM4-80GB, 16 CPUs,
+  16 envs). The model missed per-step Python costs: action selection with a GPU→CPU copy every
+  vector step, `real_info`/`StageTracker` bookkeeping, the extra bootstrap forward pass, and
+  CPU-side rollout stacking. At 760 steps/s, 1M steps take ~22 min, so the original 20-min
+  walltime would have timed out. PQN is ~4.9x DDQN per env step, not 11.5x. The step02b affordable-B
+  table is therefore too optimistic for PQN; re-run it with the measured rate once the smoke runs
+  finish.
