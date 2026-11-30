@@ -482,3 +482,26 @@ visit count of one state.
 
 Data: 56792596 tasks 0–5 (1,000,448 env steps each, V100). The DDQN reference 56792597 was still
 running when this was written; it is compared up to the steps it has reached.
+
+**step03b observed** (`scripts/analyse_pqn_smoke.py`, CPU, ~1 min; `results/smoke/pqn_smoke.md`; DDQN
+at 398,561 steps).
+- max|Q| raw ≤ ~720 in every run (bound 1,200). The TD loss in raw units is noisy (10¹–10³) without
+  a trend.
+- Gradient norm: ~10³–10⁴ at reward scale 1.0 (every update clipped at 10), ~10–100 at 1/15.
+- Mean max_x over the last 100k, scale 1/15: LN-on 1,668 / 810; LN-off 1,436 / 1,076. Scale 1.0:
+  LN-on 1,045, LN-off 699.
+- 1-1 clears: PQN 1 in total (LN-off seed 0, at 984k). DDQN: first at 152k, 79% of episodes in
+  its last 100k (to 399k).
+- Greedy, from 1-1 with the guard on: no PQN final checkpoint clears 1-1 (max_x 722–1,790); the
+  DDQN 250k snapshot clears 1-1 (ends in 1-2).
+
+**Claims vs. reality (step03a prediction and step03b criterion).**
+- "Without LN, |Q| grows larger and learning (max_x) is worse, but no certain divergence":
+  - no divergence: **holds**;
+  - larger |Q| growth without LN: **not seen** (all runs ≤ ~720, LN-off not above LN-on);
+  - worse max_x without LN: **not separable** (condition gap 16 vs seed gaps 360 and 858).
+- Pre-registered criterion: **neither (i) nor (ii) is met.** LN on vs off do not differ visibly at
+  1M steps with 2 seeds.
+- Unplanned finding: PQN at its Table-5 settings learns far less per env step than the starter
+  DDQN (1 vs ~79% of episodes clearing 1-1). Likely factors, untested: 16x fewer gradient samples
+  per env step, γ 0.99 vs 0.9, ε 0.001 after 100k.
