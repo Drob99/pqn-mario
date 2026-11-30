@@ -252,3 +252,21 @@ Note that 532 steps/s was measured on the EPYC 9655 CPU node. The A100 node's CP
 worse than with LayerNorm, but training does not necessarily diverge: PQN Fig. 6a shows NoNorm still
 learns in Atari-10. What would count against it: NoNorm reaching similar or higher max_x with similar
 |Q|; or NoNorm diverging (|Q| or loss going to inf/NaN) within 1M steps.
+
+**Decisions (Omar, 2026-11-30).**
+- DECISION: 03a is split into 03a-1/2/3. SUPPORT: CLAUDE.md's ~200-line rule; ~550 lines proposed.
+- DECISION: a 2-1 guard in all training envs, as a truncation (bootstrapped). SUPPORT: CLAUDE.md's
+  held-out rule; `starter/train.py` stores only terminated/life_lost as done.
+- DECISION: the PQN smoke uses reward_scale 1/15 (LN on/off x 2 seeds), plus scale 1.0 (LN on/off,
+  seed 0). SUPPORT: the authors' config has `reward_clip: True` (`pqn_atari.yaml` l.22); step 01
+  reward range -30..+12, +500 stage bonus; positive scaling preserves the greedy policy.
+- NOTE (design-variation candidate, PQN): reward scaling instead of the paper's clipping, "because
+  we observed rewards up to +500 vs the paper's [-1, 1]". SUPPORT: step 01.
+
+**03a-1 done (learner only).** `src/pqn_net.py`, `src/pqn.py` (config, `lambda_returns`,
+`epsilon`, `PQNAgent.select_actions/max_q/update`), `scripts/test_pqn.py` -> `PQN_TESTS_OK` on the
+CPU allocation. The hand-computed λ-return test was first written with λ = 0.5 and missed a swapped
+λ/(1−λ) mutation; it now uses λ = 0.8 and catches swapped λ, ignored truncation and ignored terminal.
+Design choice: next_q_max comes from one batched forward over the *real* next observations, so the
+2-1 truncation bootstraps from the right state. The authors reuse the acting Q-values, and treat
+every `done` from envpool as terminal (`pqn_atari.py` l.289), so they need no real next obs.
