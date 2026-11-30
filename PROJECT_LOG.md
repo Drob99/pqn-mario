@@ -230,3 +230,25 @@ Note that 532 steps/s was measured on the EPYC 9655 CPU node. The A100 node's CP
 - "The 3 baseline runs set the largest B for every paper": **holds for PQN and DRND, fails for
   Explore-Go.** Explore-Go keeps DDQN's one update per learning step, so its 12 runs are about as
   slow as (counted in B) or slower than (not counted) the baseline runs, and they dominate.
+
+**Omar's decisions on step02b (2026-11-30).**
+- DRND uses the paper's N = 10.
+- The paper and B are chosen after the smoke tests. Provisional: B = 5M fits 24 h for PQN or DRND at P = 3.
+- Explore-Go exploration steps **count in B** (handout: same step budget for every condition).
+
+**Claims vs. reality (additions).**
+- DRND, paper vs. authors' code: the paper (Table 6, App. E.4) uses N = 10 targets. The authors'
+  online code (github.com/yk7333/DRND, commit e1ea983) defaults to `num_target=5` (`online/agents.py`
+  l.32) and `train.py` never overrides it. That code also re-runs all targets in every minibatch of
+  every epoch (`agents.py` l.102–110), which Algorithm 1 doesn't show. We follow the paper (N = 10)
+  and cost the per-minibatch re-runs as in the code.
+- Explore-Go §4 itself says that training only on post-exploration experience "does reduce the
+  sample efficiency of Explore-Go". Counting exploration steps in B (our choice) makes that cost
+  visible under the same step budget.
+
+## step03a — PQN smoke test: code and tests (2026-11-30)
+
+**Prediction (written before any code).** Without LayerNorm, |Q| grows larger and learning (max_x) is
+worse than with LayerNorm, but training does not necessarily diverge: PQN Fig. 6a shows NoNorm still
+learns in Atari-10. What would count against it: NoNorm reaching similar or higher max_x with similar
+|Q|; or NoNorm diverging (|Q| or loss going to inf/NaN) within 1M steps.
