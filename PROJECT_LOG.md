@@ -505,3 +505,39 @@ at 398,561 steps).
 - Unplanned finding: PQN at its Table-5 settings learns far less per env step than the starter
   DDQN (1 vs ~79% of episodes clearing 1-1). Likely factors, untested: 16x fewer gradient samples
   per env step, γ 0.99 vs 0.9, ε 0.001 after 100k.
+
+## step06a — overnight decision runs (2026-12-01)
+
+**Decision (Omar, on step03b):** test the 03b hypotheses tonight, one variable at a time, before
+choosing the paper. In parallel, give Explore-Go its fair test (its central claim, generalisation,
+is untested so far).
+
+**Part A, PQN data-reuse diagnostic.** Base = the smoke config (LN on, reward_scale 1/15, Table-5
+schedule). One change per variant, 2 seeds each, 1M env steps:
+- v1 `reuse`: NUM_EPOCHS 2 → 8 (each transition used 8x instead of 2x; minibatch 128 unchanged);
+- v2 `gamma`: γ 0.99 → 0.9 (the starter's value);
+- v3 `eps`: ε linear 1.0 → 0.05 over the first 300k steps (the starter's 0.99999^step reaches 0.05
+  at ~300k), instead of 1.0 → 0.001 over 100k.
+
+**Prediction (before any code or result):** v1 closes most of the gap to DDQN (its first 1-1 clear
+comes well before 1M); v2 and v3 help less. What would count against it: v1 no better than the smoke
+runs (no 1-1 clears), or v2/v3 clearly better than v1.
+
+**Part B, Explore-Go generalisation test. Fixed before any result:**
+- **Validation stage V = 3-1.** Rule: the first stage of world 3. It is unreachable in training,
+  because the 2-1 guard ends every episode that enters world 2. It is **not** the held-out 2-1, which
+  stays untouched.
+- Runs: DDQN + Explore-Go (uniform random exploration, as in the paper's F.1 / App. C; K = 136),
+  seeds {0, 1}; plain DDQN seed 1. Plain DDQN seed 0 is the running reference 56792597. Each run has
+  1M **counted** env steps (agent + exploration-phase steps).
+- Evaluation: per final checkpoint, 20 episodes on 3-1 with `make_env(start='3-1', one_stage=True,
+  shaped=False)` at ε = 0.05 (the env is deterministic, so a greedy policy gives one repeated
+  episode); the same on 1-1. Mean and spread of max_x and completion, per seed.
+
+**Prediction (before any code or result):** DDQN + Explore-Go scores a higher max_x on 3-1 than DDQN
+at equal counted steps, but by less than the gap between seeds, i.e. no clear effect at 1M steps
+with 2 seeds. What would count against it: an Explore-Go advantage larger than the seed gap (a clear
+effect), or Explore-Go below DDQN on 3-1.
+
+Measured DDQN speed for the walltime: the reference 56792597 is at 570,602 steps after 71.9 min on a
+V100 = 132 steps/s, so 1M takes ~126 min. With 2x margin, the DDQN-family runs get 4 h 30 min.
