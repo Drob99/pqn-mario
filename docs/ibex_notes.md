@@ -136,6 +136,17 @@ cd /ibex/user/$USER/cs224-mario && claude # Claude Code runs on the compute node
 - When the `srun` wall time ends, the shell, and Claude Code with it, is killed. Ask for enough time.
   The current session's job 56766110 has `TimeLimit=03:00:00`, 8 CPUs and 32 GB.
 
+**Current setup (from 2026-11-30 21:55) [observed, not in docs].** Claude Code was killed twice
+while running on login node `login510-27`, so it now runs inside a 3-day CPU allocation:
+- **Job 56786990**: partition `batch`, node `cn509-07-l`, 8 CPUs, 32 GB, `TimeLimit=3-00:00:00`.
+  It started 2026-11-30T21:55:08 and **ends 2026-12-03T21:55:25** (`scontrol show job 56786990`).
+- Short checks and CPU-only work (tests, `cost_model.py`, plots) run directly on this node.
+- GPU work, and anything longer than about 30 minutes, goes through `sbatch`, submitted from this
+  node. A compute node can submit GPU jobs: `sbatch --test-only slurm/bench_step02.sbatch` run on
+  `cn509-07-l` was accepted for partition `gpu` (estimated start 2026-12-02 12:09; earlier estimates
+  were pessimistic, see §2).
+- A few hours before the end time, write a handoff file in `docs/status/` (as for step 02a).
+
 ## 4. Batch jobs and job arrays
 
 **Submit:** `sbatch my-jobscript.slurm` prints `Submitted batch job <id>`. The job is pending (`PD`)
