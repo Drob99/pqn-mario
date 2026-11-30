@@ -186,3 +186,12 @@ Note that 532 steps/s was measured on the EPYC 9655 CPU node. The A100 node's CP
 - A cleaner check for step02b, from separate measurements: env 3.1 ms + learn ~3.9 ms +
   select_action ~1.2 ms ≈ 8.2 ms per step. That is close to the measured 6.4 ms per step
   unprofiled, but the parts are inflated by profiling. Learn is roughly half.
+
+## step02b — cost model (2026-11-30)
+
+**Prediction (written before running `scripts/cost_model.py`).**
+- PQN trains at least 8x faster per env step than the DDQN baseline (155.8 steps/s), so > 1,246 steps/s.
+- For every paper, the 3 baseline runs, not the method runs, set the largest affordable B: the batch
+  that contains the baseline runs is the longest one in the makespan.
+- What would count against it: PQN below 1,246 steps/s; or a paper whose method runs are slower
+  than 155.8 steps/s, so that its method batches take longer than the baseline batch.
