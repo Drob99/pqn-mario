@@ -61,6 +61,51 @@ srun --pty --time=1:00 --gres=gpu:p100:2 bash -l     # 2 GPUs of a specific mode
   [CMDS].
 - GPU types on Ibex are A100, V100, P100, P6000, GTX 1080 Ti and RTX 2080 Ti [FAQ].
 
+**How many CPUs fit next to a GPU** (added in step01; source:
+https://docs.hpc.kaust.edu.sa/systems/ibex/compute_node.html). The number in brackets is how many
+cores Slurm can allocate. Two cores per node run the WekaIO filesystem.
+
+| GPU nodes | GPUs/node | Host CPU | Cores/node (allocatable) | `--constraint` |
+|---|---|---|---|---|
+| P100, GTX-1080Ti (Haswell) | 4 | Intel Haswell | 36 (34) | `p100`, `gtx1080ti` |
+| GTX-1080Ti, RTX-2080Ti | 8 | Intel Skylake | 32 (30) | `gtx1080ti`, `rtx2080ti` |
+| V100 | 4 | Intel Skylake | 32 (30) | `v100` |
+| V100 | 8 | Intel Cascade Lake | 48 (46) | `v100`, `gpu_ai` |
+| A100 | 4 | AMD Milan | 64 (62) | `a100`, `4gpus` |
+| A100 | 8 | AMD Milan | 128 (126) | `a100`, `8gpus` |
+
+So a 1-GPU job asking for 32 CPUs fits only on a V100 8-GPU node, an A100 node or a Haswell node.
+It also takes most of a node's cores while using only one of its GPUs.
+
+**[observed, not in docs] CPU-per-GPU caps (2026-11-30).** The scheduler limits CPUs per GPU at
+submission time. The docs pages above don't mention it. `srun --gpus=1 --constraint=v100
+--cpus-per-task=16` was refused with:
+`srun: error: The requested CPU count (16) exceeds the hard limit of 12 CPUs per GPU for V100 GPUs.`
+`srun: error: Please update your code to ensure that the requested number of CPUs per GPU is 6 or less.`
+Probing with `sbatch --test-only --gpus=1 --constraint=<gpu> --cpus-per-task=<c>` (which creates no
+job) gave:
+
+| GPU | 6 CPUs | 12 CPUs | 16 CPUs | 32 CPUs |
+|---|---|---|---|---|
+| v100 | accepted | message "exceeds the limit of 6 CPUs per GPU" | **refused** (hard limit 12) | refused |
+| a100 | accepted | accepted | accepted | **refused**: "exceeds the limit of 16 CPUs per GPU for A100 GPUs" |
+| gtx1080ti | accepted | accepted | accepted | accepted |
+| p100 | accepted | accepted | accepted | accepted |
+| rtx2080ti | accepted | accepted | accepted | "Requested node configuration is not available" |
+
+Consequences:
+- A 1-GPU A100 job gets at most 16 CPUs, so 32 CPUs on A100 means 2 GPUs.
+- On V100, stay at 6 CPUs per GPU or fewer.
+- The cap counts per GPU, so a job with more GPUs is presumably allowed proportionally more CPUs
+  (not tested).
+
+**[observed, not in docs] Start-time estimates (2026-11-30, ~17:25).** Every `sbatch --test-only`
+reported a start about 40 h ahead, around 2026-12-02 08:44 to 11:29. That included GPU types that
+`ginfo` showed idle (3 A100, 12 V100, 24 GTX 1080 Ti) and even a plain 16-CPU job on `batch`.
+`scontrol show reservation` showed only one unrelated single-node reservation. Treat these estimates
+as the scheduler's worst case, not a forecast. We submit with `sbatch` instead of waiting
+interactively. Job 56770543 (step01 benchmark) was submitted at 17:29:04 and showed `PD (Priority)`.
+
 **Jupyter.** Submit a Jupyter server as an sbatch job. Its output file prints an `ssh -L ...
 glogin.ibex.kaust.edu.sa` tunnel command, and you then open the printed URL in your laptop browser.
 Shut it down from the Jupyter File menu, or the job keeps running until you `scancel` it [JUPYTER].

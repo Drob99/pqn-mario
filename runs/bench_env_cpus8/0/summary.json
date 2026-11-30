@@ -1,0 +1,55 @@
+{
+  "config": {
+    "num_envs_list": [
+      1,
+      4,
+      8
+    ],
+    "min_total_steps": 20000,
+    "warmup_vector_steps": 50,
+    "stats_num_envs": 16,
+    "stats_total_steps": 50000,
+    "big_reward": 100.0,
+    "seed": 0
+  },
+  "git_commit": "c66079dbcb2971292c1497c1afbdf227aac5264e",
+  "seed": 0,
+  "host": "cn504-24",
+  "cpu_model": "AMD EPYC 9655 96-Core Processor",
+  "cpus_allocated": 8,
+  "slurm_job_id": "56766110",
+  "total_env_steps": 110000,
+  "wall_clock_s": 75.8,
+  "steps_per_s": {
+    "1": 532.4,
+    "4": 1899.7,
+    "8": 2259.4
+  },
+  "peak_gpu_memory_bytes": 0,
+  "throughput": [
+    {
+      "num_envs": 1,
+      "total_steps": 20000,
+      "wall_s": 37.56,
+      "steps_per_s": 532.4,
+      "steps_per_s_per_env": 532.4,
+      "cpu_util": 0.125
+    },
+    {
+      "num_envs": 4,
+      "total_steps": 20000,
+      "wall_s": 10.53,
+      "steps_per_s": 1899.7,
+      "steps_per_s_per_env": 474.9,
+      "cpu_util": 0.451
+    },
+    {
+      "num_envs": 8,
+      "total_steps": 20000,
+      "wall_s": 8.85,
+      "steps_per_s": 2259.4,
+      "steps_per_s_per_env": 282.4,
+      "cpu_util": 0.542
+    }
+  ]
+}

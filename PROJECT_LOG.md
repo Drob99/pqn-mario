@@ -42,3 +42,57 @@ environment differs from the course's, for example the wrong nes-py build.
 
 **Wall-clock note.** The two `uv pip install` commands took 5 min 10 s and 5 min 29 s. Most of that
 was downloading to and copying onto WekaIO, since uv cannot hardlink from its cache in `/home`.
+
+---
+
+## step01 — vectorised env, correctness tests, throughput on 8 CPUs; A100 job queued (2026-11-30)
+
+**Housekeeping** (commit d13f018):
+- Repo-local git identity is now Omar Bahaeldin Abdalla <omar.abdalla.1@kaust.edu.sa>.
+- `UV_CACHE_DIR=/ibex/user/$USER/.cache/uv` added to `~/.bashrc` (backup at
+  `/ibex/user/abdaob0b/.bashrc.bak-2026-11-30`). The old cache in /home was deleted: home quota went
+  from 10017M to 649M.
+- CLAUDE.md starter rules replaced as requested. No git remote yet (Omar chose to skip it).
+
+**Decisions.**
+- **Auto-reset mode: SAME_STEP.** Gymnasium's default on our env is NEXT_STEP (confirmed by test). In
+  that mode the step after an episode ends is a dummy step: the action is ignored and the reward is
+  0. With 128 envs we would have to mask those steps out of the replay buffer and out of the step
+  budget. In SAME_STEP mode every vector step is N real transitions. The one rule is that s' of a
+  finished env comes from `infos['final_obs']` (`real_next_obs`). This matters for DRND/RND,
+  which compute the intrinsic reward on s'.
+- **Lives: LifeInfo wrapper.** `info['life']` is one step late on some deaths (2 of 600 steps in
+  test a). The wrapper reads `current_life(env)` inside the worker and applies `train.py`'s rule.
+- **Workers use `forkserver`**, because forking a parent that has already initialised CUDA is unsafe.
+- **Scheduler limits.** Ibex caps CPUs per GPU (V100: 12 hard / 6 soft; A100: 16), and
+  `--test-only` start estimates were about 40 h ahead. The GPU part therefore went to an sbatch job
+  (56770543: 1 A100, 16 CPUs) instead of an interactive allocation. See `docs/ibex_notes.md` §2.
+
+**Expected.** Throughput grows linearly in N up to the number of allocated physical cores, then flat.
+
+**Observed** (cn504-24, AMD EPYC 9655, 8 CPUs, 1 thread per core, Slurm job 56766110):
+
+| N envs | total steps | wall (s) | steps/s | per env | speed-up | CPU util |
+|---|---|---|---|---|---|---|
+| 1 | 20,000 | 37.6 | 532 | 532 | 1.00× | 0.13 |
+| 4 | 20,000 | 10.5 | 1,900 | 475 | 3.57× | 0.45 |
+| 8 | 20,000 | 8.9 | 2,259 | 282 | 4.24× | 0.54 |
+
+**Claims vs. reality.** Partly wrong. Scaling is near linear up to 4 envs (89% of ideal) but already
+bends at N = 8 = cores (53% of ideal). CPU utilisation is only 0.54, so the cores are not all busy.
+The bottleneck is not raw CPU, at least not on all cores. **Unverified hypothesis:** the single
+parent process and the synchronous step barrier (every vector step waits for the slowest worker).
+The 16-CPU A100 run (1, 8, 16, 32 envs) will show whether more cores help.
+
+**Reward scale, random play** (shaped=True, 16 envs, 50,000 steps, `results/smoke/reward_stats_cpus8.json`):
+- Per-step reward: min -30, p5 -1, median 4, mean 3.5, p95 11, max 12. Rewards > 100: **0**. Random
+  play never clears 1-1, so the +500 stage bonus never appears. Its scale is about 40× the largest
+  normal step reward.
+- Reward on the step a life is lost: n = 191, mean -13.2, range -30 to -6. That is -25 plus the
+  step's movement and time terms; the penalty lands on the same step because animations are skipped.
+- Reward on a stall kill (15 steps without moving right): n = 211, mean -15.7, range -22 to -15.
+- Episodes: 236, of which 211 (89%) ended by stall kill and 25 by game over. Length: median 187,
+  p5 100, p95 341, range 39 to 495.
+- Furthest x: 899 in 1-1 (median episode max 597). No stage cleared.
+- **Quirk:** after the last life is lost, the episode sometimes terminates one step later. That
+  extra step has a reward of about -15. It shows up only at game over.
