@@ -1,0 +1,7 @@
+what,batch,median_ms
+adam_update,32,1.607
+adam_update,128,1.777
+adam_update,256,1.904
+adam_update,1024,4.736
+adam_update,4096,17.018
+10_target_forwards,1024,16.503

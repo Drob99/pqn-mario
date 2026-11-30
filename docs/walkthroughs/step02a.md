@@ -86,3 +86,18 @@ step (`learn_every = 1`).
   under the cap of 16 per A100.
 - 45 minutes of walltime. It runs the learner bench, then the DDQN bench.
 - Submitted as job 56771672.
+
+## Results (job 56771672)
+
+- **Hardware and wait:** A100-SXM4-80GB, AMD EPYC 7713P host. The queue wait was 30 min 34 s and
+  the run took 11 min 28 s.
+- **DDQN baseline: 155.8 env steps/s.** For scale, the emulator alone gives 320 steps/s on this
+  CPU. Peak GPU memory is 379 MB of tensors; `nvidia-smi` shows the process holding 1.2 GB.
+- **One learner update** costs about 1.6–1.9 ms for batches 32 to 256. At these sizes the GPU is
+  mostly waiting on kernel launches, not computing. The cost starts to scale at 1024 (4.7 ms) and
+  4096 (17.0 ms). Ten target forwards at batch 1024 take 16.5 ms.
+- **The cProfile split is not reliable.** The direct callees' cumulative times add up to 114% of
+  the wall time, which can't happen in a single-threaded loop. Each per-call value is believable on
+  its own: `env.step` 3.1 ms matches the 1-env rate, `learn` is 3.9 ms per gradient step. But the
+  percentages can't be trusted, so "learn is more than half" stays unproven. A fix for later: time
+  `env.step` and `learn` directly with `perf_counter` around each call, instead of using cProfile.

@@ -1,0 +1,59 @@
+{
+  "config": {
+    "batch_sizes": [
+      32,
+      128,
+      256,
+      1024,
+      4096
+    ],
+    "num_targets": 10,
+    "target_batch": 1024,
+    "action_dim": 8,
+    "warmup": 10,
+    "repeats": 50,
+    "lr": 0.00025,
+    "seed": 0
+  },
+  "git_commit": "4461475c8229f03592af498b3aa4b0487cca74b0",
+  "seed": 0,
+  "host": "gpu202-02-r",
+  "cpu_model": "AMD EPYC 7713P 64-Core Processor",
+  "cpus_allocated": 4,
+  "slurm_job_id": "56771672",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "total_env_steps": 0,
+  "results": [
+    {
+      "what": "adam_update",
+      "batch": 32,
+      "median_ms": 1.607
+    },
+    {
+      "what": "adam_update",
+      "batch": 128,
+      "median_ms": 1.777
+    },
+    {
+      "what": "adam_update",
+      "batch": 256,
+      "median_ms": 1.904
+    },
+    {
+      "what": "adam_update",
+      "batch": 1024,
+      "median_ms": 4.736
+    },
+    {
+      "what": "adam_update",
+      "batch": 4096,
+      "median_ms": 17.018
+    },
+    {
+      "what": "10_target_forwards",
+      "batch": 1024,
+      "median_ms": 16.503
+    }
+  ],
+  "peak_gpu_memory_bytes": 1543437824
+}

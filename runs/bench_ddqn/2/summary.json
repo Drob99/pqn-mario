@@ -1,0 +1,46 @@
+{
+  "config": {
+    "gamma": 0.9,
+    "lr": 0.00025,
+    "batch_size": 32,
+    "buffer_capacity": 30000,
+    "min_buffer_size": 5000,
+    "learn_every": 1,
+    "sync_every": 2000,
+    "eps_start": 1.0,
+    "eps_end": 0.05,
+    "eps_decay": 0.99999,
+    "grad_clip": 10.0,
+    "device": "cuda"
+  },
+  "git_commit": "4461475c8229f03592af498b3aa4b0487cca74b0",
+  "seed": 2,
+  "host": "gpu202-02-r",
+  "cpu_model": "AMD EPYC 7713P 64-Core Processor",
+  "cpus_allocated": 4,
+  "slurm_job_id": "56771672",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "total_env_steps": 100300,
+  "gradient_steps_per_run": 45001,
+  "wall_clock_s": {
+    "unprofiled": 321.0,
+    "profiled": 351.6
+  },
+  "steps_per_s": 155.8,
+  "steps_per_s_profiled": 142.2,
+  "profiled_split_s": {
+    "learn (ddqn.py)": 174.3,
+    "step (stateful_observation.py)": 157.4,
+    "select_action (torch.no_grad wrapper)": 58.7,
+    "store (ddqn.py)": 9.6,
+    "current_life (mario_env.py)": 0.6,
+    "<built-in method builtins.len> (~)": 0.3,
+    "reset (course_state.py)": 0.1,
+    "make_env (mario_env.py)": 0.1,
+    "<built-in method numpy.asarray> (~)": 0.1,
+    "__init__ (ddqn.py)": 0.0,
+    "close (core.py)": 0.0
+  },
+  "peak_gpu_memory_bytes": 378874368,
+  "nvidia_smi_pid_used_memory": "412797, 1226 MiB"
+}

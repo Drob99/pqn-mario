@@ -147,3 +147,42 @@ wall time, because it does one gradient step (batch 32) per env step.
 What would count against it: steps/s ≥ 532, or `env.step` taking more time than `agent.learn`.
 Note that 532 steps/s was measured on the EPYC 9655 CPU node. The A100 node's CPU gives only
 320 steps/s for 1 env, so the comparison on the A100 node is against 320.
+
+**Observed** (job 56771672, A100-SXM4-80GB, AMD EPYC 7713P, 4 CPUs, node gpu202-02-r, commit 4461475):
+- Submitted 17:53:21, started 18:23:55: **queue wait 30 min 34 s**. Ran 11 min 28 s.
+- **DDQN baseline**, starter `train_agent`, from scratch, 50,000 env steps (45,001 gradient steps):
+  **155.8 steps/s** unprofiled (321.0 s); 142.2 steps/s with cProfile (351.6 s).
+- Peak GPU memory: `torch.cuda.max_memory_allocated` 378.9 MB; `nvidia-smi` shows the process
+  holding 1,226 MiB (CUDA context + cache).
+- cProfile cumulative seconds of `train_agent`'s direct callees:
+
+| callee | seconds | % of profiled wall |
+|---|---|---|
+| `agent.learn` | 174.3 | 49.6 |
+| `env.step` | 157.4 | 44.8 |
+| `agent.select_action` | 58.7 | 16.7 |
+| `agent.store` | 9.6 | 2.7 |
+
+  **These sum to 400 s = 114% of the 351.6 s wall, which is impossible for a single-threaded loop.**
+  The split is therefore not trustworthy as absolute numbers (cause unknown; possibly how cProfile
+  on Python 3.13 / sys.monitoring attributes time). The per-call values are individually plausible:
+  - `env.step`: 3.1 ms, matching the A100 node's 1-env rate of 320 steps/s;
+  - `learn`: 3.9 ms per gradient step;
+  - `select_action`: 1.2 ms (GPU forward + `.item()` sync).
+- **Learner timings**, median of 50, one Adam update of the MarioQNet online branch:
+
+| batch | 32 | 128 | 256 | 1024 | 4096 |
+|---|---|---|---|---|---|
+| ms | 1.61 | 1.78 | 1.90 | 4.74 | 17.02 |
+
+  10 target-network forwards at batch 1024: **16.50 ms**. Up to batch 256 the update costs about
+  the same (~1.6–1.9 ms); kernel-launch overhead dominates, not arithmetic.
+
+**Claims vs. reality.**
+- Part 1 holds: 155.8 steps/s is below 532 (the CPU node) and below 320 (this node's 1-env rate);
+  learning roughly halves the env-only speed.
+- Part 2, "learn > half the time", is **not confirmed**: cProfile gives 49.6%, but the split
+  overcounts, so neither yes nor no is supported.
+- A cleaner check for step02b, from separate measurements: env 3.1 ms + learn ~3.9 ms +
+  select_action ~1.2 ms ≈ 8.2 ms per step. That is close to the measured 6.4 ms per step
+  unprofiled, but the parts are inflated by profiling. Learn is roughly half.
