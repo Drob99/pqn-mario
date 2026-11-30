@@ -409,3 +409,53 @@ start x for K >= 136 concentrated near the start like k = 0, or a phase share ou
 - GPU types so far (from the .out files): **56792597 (DDQN ref): Tesla V100-SXM2-32GB, gpu211-10**,
   started 22:59:45. **56792596_0: Tesla V100-SXM2-32GB, gpu214-18**, started 22:59:45. Tasks 1–5
   pending at 23:02.
+
+**Decisions (Omar, on step05).**
+- Timed-out PQN tasks are not resubmitted unless necessary. The smoke analysis compares all runs up
+  to the largest env-step count that every run reached. Resubmit (A100|V100, `--time=01:30:00`) only
+  if that common count is below 500k.
+- New CLAUDE.md compute rule (after my mistake with 56791457_0): never `scancel` a job that `squeue`
+  shows as running (R) without asking Omar first.
+- PQN measured ~760 env steps/s (A100, 16 CPUs, partial run 56791457_0) vs 1,792 modelled in step 02b.
+  **S6 will recompute the cost table from measured speeds.**
+
+## step04 — DRND smoke test, Part A: does the bonus track visit counts? (2026-11-30)
+
+**Prediction (written before reading the appendices or writing code).** The bonus decreases with the
+visit count n for both DRND and RND. DRND's b2 tracks 1/sqrt(n) only for bins with large n. DRND's
+correlation with n is at most modestly stronger than RND's. What would count against it: a bonus
+that does not fall with n; b2 following 1/sqrt(n) across all n; or DRND's Spearman correlation far
+above RND's (or below it).
+
+**PQN smoke runs finished (56792596, all tasks on Tesla V100-SXM2-32GB, 12 CPUs; analysis is 03b).**
+All 6 tasks COMPLETED in 12–16 min, each at 1,000,448 env steps, with **0 guard events** and no
+tracebacks. GPU nodes: gpu214-18, gpu210-10, gpu210-06 (x2), gpu208-14, gpu210-14. steps/s for
+tasks 0–5: 1,104 / 1,402 / 1,327 / 1,375 / 1,378 / 1,085.
+- **Correction to my earlier "~760 steps/s" claim.** That number came from one partial run on an A100
+  node (AMD EPYC 7713P, 16 CPUs). The V100 nodes (Intel, 12 CPUs) ran PQN 1.4–1.8x faster. PQN's
+  speed depends on the node's CPU, not on the GPU. Measured range so far: 760–1,402 steps/s vs 1,792
+  modelled. S6 should use the per-node measurements.
+
+**step04 observed** (`scripts/bench_drnd.py`, CPU, 12 min 19 s; `results/smoke/drnd_bonus.md`):
+- Stream: 100k steps of pretrained + ε = 0.1 over 1-1..1-3; 111 bins (stage, x // 64); n from 1 to
+  2,332.
+- Spearman(bonus, n) at 10k / 25k / 50k / 100k:
+  - DRND b: −0.35 / −0.37 / −0.45 / −0.47;
+  - DRND b2: −0.16 / −0.06 / −0.11 / −0.13;
+  - RND b: −0.37 / −0.41 / −0.50 / −0.51.
+- Log-log slope of b2 vs n at 100k: −0.02 (n ≥ 100), against −0.5 predicted by Lemma 4.3. b2 is nearly
+  constant (~100–135 of 512).
+- Normalised bonus per step (the authors' scaling): DRND mean 0.019, RND 0.011. Extrinsic reward in
+  the stream: mean +10.5, std 20.1.
+
+**Claims vs. reality (step04).**
+- "The bonus decreases with n for both": **holds, moderately** (ρ ≈ −0.35 to −0.51, large scatter).
+- "DRND's b2 tracks 1/sqrt(n) only for bins with large n": **fails.** b2 doesn't track n at all,
+  even for n ≥ 100 (slope −0.02). Lemma 4.3 needs exact repeated states (Eq. 4); Mario frames in a
+  bin differ, and the predictor generalises.
+- "DRND's correlation with n is at most modestly stronger than RND's": **fails in direction.** RND's
+  is slightly stronger at every checkpoint (by 0.02–0.05). The paper's §5.1 result (one-hot toy
+  data) does not carry over to this test.
+- With the authors' coefficients, the bonus is ~1–2% of a clipped extrinsic step and ~0.2% of our
+  unclipped one: exploration bonuses would barely move the learning signal unless the intrinsic
+  coefficient is raised.
