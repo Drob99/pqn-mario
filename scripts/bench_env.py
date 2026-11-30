@@ -90,6 +90,9 @@ def reward_stats(cfg: BenchConfig) -> dict:
         rewards.append(reward)
         life_lost = real_info(infos, 'life_lost', done, default=False).astype(bool)
         stalled = real_info(infos, 'killed_by_stall', done, default=False).astype(bool)
+        # Game over = life counter wrapped to 255. The episode can end one step AFTER the step that
+        # lost the last life (info['life'] lags by one step), so test the counter, not life_lost.
+        game_over = done & (real_info(infos, 'lives', done) == 255)
         death_rewards.extend(reward[life_lost])
         stall_rewards.extend(reward[stalled & ~life_lost])
         lengths += 1
@@ -97,7 +100,7 @@ def reward_stats(cfg: BenchConfig) -> dict:
             trackers[i].update(step_info)
         reset_infos = info_dicts(no_done)
         for i in np.flatnonzero(done):
-            reason = 'game_over' if life_lost[i] else 'stall' if stalled[i] else 'other'
+            reason = 'game_over' if game_over[i] else 'stall' if stalled[i] else 'other'
             reason = 'truncated' if truncated[i] else reason
             episodes.append({'length': int(lengths[i]), 'stage': trackers[i].stage_name(),
                              'max_x': trackers[i].max_x, 'cleared': trackers[i].cleared, 'end': reason})
