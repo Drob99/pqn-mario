@@ -195,3 +195,38 @@ Note that 532 steps/s was measured on the EPYC 9655 CPU node. The A100 node's CP
   that contains the baseline runs is the longest one in the makespan.
 - What would count against it: PQN below 1,246 steps/s; or a paper whose method runs are slower
   than 155.8 steps/s, so that its method batches take longer than the baseline batch.
+
+**Paper settings checked against docs/papers/ (corrections to the prompt's inputs).**
+- PQN: as given. Table 5 (Atari): 128 envs x 32 steps, 2 epochs x 32 minibatches, so minibatch 128
+  and 1 gradient step per 64 env steps. At 16 envs: 2 x 4 minibatches of 128 per 512.
+- DRND: Table 6's **M = 128 is the number of environments**, not a minibatch size. In the authors'
+  code (github.com/yk7333/DRND, commit e1ea983):
+  - `online/config.conf`: NumStep 256, MiniBatch 4, Epoch 4;
+  - `online/agents.py` `train_model` **re-runs all targets in every minibatch** (so a sample goes
+    through the targets 1 + K = 5 times, not once), and does one Adam step on PPO + predictor loss;
+  - the default `num_target=5` is never overridden, while the paper says N = 10. We use 10.
+- Explore-Go: as given (Algorithm 1, App. H; K = 8 for a 20-step timeout, K = 200 for 525,
+  App. F). The starter env has **no timeout** (step01b: 0 truncations), so K = 0.4 x p95 length
+  (341) = 136.
+
+**Observed** (`python scripts/cost_model.py`, CPU allocation 56786990; `results/smoke/cost_table.md`):
+
+| run type | ms / env step | steps/s | x DDQN |
+|---|---|---|---|
+| DDQN baseline (measured) | 6.418 | 156 | 1.00 |
+| PQN | 0.558 | 1,792 | 11.50 |
+| DRND | 0.649 | 1,540 | 9.88 |
+| Explore-Go, exploration counted in B | 5.332 | 188 | 1.20 |
+| Explore-Go, not counted (paper) | 7.951 | 126 | 0.81 |
+
+- Largest B (sweep) with makespan <= 0.7 H: PQN and DRND reach 5M at H = 24 h for every P, and
+  10M at 48 h. Explore-Go reaches 1–2M at 24 h and 2–10M at 72 h.
+- Baseline share of the makespan: PQN 74–92%, DRND 71–91%, Explore-Go 17–55%.
+
+**Claims vs. reality.**
+- "PQN >= 8x faster than DDQN": **holds**, 11.5x. It is an estimate built from measured parts, and
+  it is mostly emulator time. If action selection costs a third of the bound used, it rises to
+  about 13x.
+- "The 3 baseline runs set the largest B for every paper": **holds for PQN and DRND, fails for
+  Explore-Go.** Explore-Go keeps DDQN's one update per learning step, so its 12 runs are about as
+  slow as (counted in B) or slower than (not counted) the baseline runs, and they dominate.
