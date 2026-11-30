@@ -42,8 +42,10 @@ rollout (03a-2): obs, prev_action, action, reward, terminal, truncated, real nex
   LayerNorm only when the switch is on. With the switch off, the `nn.Sequential` indices, and so the
   parameter names (`cnn.0`, `cnn.2`, `cnn.4`, `head.0`, `head.2`), are identical to the starter's.
   The test loads a `MarioQNet.online` state dict into it and gets identical outputs.
-  - Weight initialisation stays PyTorch's default, as in the starter. The authors use He-normal.
-    We keep the starter's, so that the LayerNorm switch is the only difference.
+  - **Deviation from the authors' code: initialisation.** We keep PyTorch's default init (as in
+    the starter); the authors use He-normal (`pqn_atari.py` l.44, 53, 62, 67). Algorithm 1 and §4
+    don't specify an init. Keeping the starter's makes LayerNorm the only network difference from
+    the baseline, which the "LN off == starter online branch" test checks (Omar's decision).
 - **`final_layer_l2`**: ½‖w‖² of the output layer's weights. PQN Eq. (9) adds an ℓ2 term on the
   final layer; §3.2 says to use it "sparingly … initially only over the final layer weights". It is
   off by default (`l2_final = 0`): the paper found LayerNorm alone enough everywhere except Baird's

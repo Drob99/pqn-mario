@@ -3,16 +3,24 @@
 Why: PQN replaces DDQN's replay buffer and target network with short on-policy rollouts from
 parallel envs, lambda-returns and a LayerNorm Q-network. That makes it ~11x faster per env step
 than the starter DDQN (step02b cost model).
-Step 03a-1 has the learner: config, lambda-returns, epsilon schedule, acting and one update.
-The rollout/training loop comes in 03a-2.
+Learner (03a-1): config, lambda-returns, epsilon schedule, acting and one update.
+Training loop (03a-2): rollouts from src/vec_env.py, per-update and per-episode CSV logs, checkpoints.
 """
+import csv
+import dataclasses
+import time
 from dataclasses import dataclass
+from pathlib import Path
 
+import numpy as np
 import torch
 import torch.nn.functional as F
 
-from mario_env import DEVICE
+from agent import ACTIONS  # starter action set, as in the baseline
+from mario_env import DEVICE, StageTracker, seed_everything
 from src.pqn_net import build_pqn_net, final_layer_l2
+from src.runinfo import REPO_ROOT, git_commit, machine_info, write_json
+from src.vec_env import make_vec_env, real_info, real_next_obs
 
 
 @dataclass
@@ -35,6 +43,9 @@ class PQNConfig:
     total_steps: int = 1_000_000  # env steps summed over all envs
     seed: int = 0
     device: str = DEVICE
+    experiment: str = 'pqn_smoke'  # logs go to runs/<experiment>/<seed>/
+    start: str = '1-1'
+    checkpoint_every: int = 250_000  # env steps
 
 
 def epsilon(env_steps: int, cfg: PQNConfig) -> float:
@@ -111,3 +122,125 @@ class PQNAgent:
                     logs[key].append(value.detach())
         return {k: (torch.stack(v).max() if k == 'q_abs_max' else torch.stack(v).mean()).item()
                 for k, v in logs.items()}
+
+
+def transition_flags(terminated: np.ndarray, truncated: np.ndarray, life_lost: np.ndarray) -> tuple:
+    """(terminal, truncation) for learning. A lost life is terminal, as in starter/train.py l.57-58;
+    a truncation (2-1 guard) that is not also terminal is bootstrapped."""
+    terminal = terminated | life_lost
+    return terminal, truncated & ~terminal
+
+
+class EpisodeLog:
+    """Per-env episode statistics; writes one CSV row per finished episode."""
+
+    FIELDS = ('env_steps', 'env', 'return', 'length', 'lives_lost', 'max_x', 'furthest_stage',
+              'stages_cleared', 'end')
+
+    def __init__(self, path: Path, infos: dict, num_envs: int):
+        self.file = open(path, 'w', newline='')
+        self.writer = csv.DictWriter(self.file, self.FIELDS)
+        self.writer.writeheader()
+        self.trackers = [StageTracker({k: infos[k][i] for k in ('world', 'stage')}) for i in range(num_envs)]
+        self.returns, self.lengths, self.lives_lost = (np.zeros(num_envs) for _ in range(3))
+        self.count = 0
+
+    def step(self, raw_reward, infos, done, life_lost, env_steps) -> None:
+        """raw_reward: unscaled rewards (num_envs,); done = terminated | truncated."""
+        self.returns += raw_reward
+        self.lengths += 1
+        self.lives_lost += life_lost
+        step_info = {k: real_info(infos, k, done) for k in ('world', 'stage', 'x_pos', 'flag_get')}
+        for i, tracker in enumerate(self.trackers):
+            tracker.update({k: v[i] for k, v in step_info.items()})
+        for i in np.flatnonzero(done):
+            guard, stall, lives = (real_info(infos, k, done)[i] for k in ('held_out_guard', 'killed_by_stall', 'lives'))
+            end = '2-1_guard' if guard else 'stall_kill' if stall else 'game_over' if lives == 255 else 'other'
+            t = self.trackers[i]
+            self.writer.writerow({'env_steps': env_steps, 'env': i, 'return': self.returns[i],
+                                  'length': int(self.lengths[i]), 'lives_lost': int(self.lives_lost[i]),
+                                  'max_x': t.max_x, 'furthest_stage': t.stage_name(),
+                                  'stages_cleared': t.cleared, 'end': end})
+            self.trackers[i] = StageTracker({k: infos[k][i] for k in ('world', 'stage')})
+            self.returns[i] = self.lengths[i] = self.lives_lost[i] = 0
+            self.count += 1
+        self.file.flush()
+
+
+def collect_rollout(envs, agent: PQNAgent, state: dict, episodes: EpisodeLog, env_steps: int) -> dict:
+    """num_steps vector steps (Algorithm 1 l.4-8). state = {'obs', 'prev'} carries over between rollouts.
+    Returns tensors of shape (T, num_envs, ...) on the agent's device."""
+    cfg, dev = agent.cfg, agent.cfg.device
+    keys = ('obs', 'prev', 'action', 'reward', 'terminal', 'truncation', 'next_obs')
+    roll = {k: [] for k in keys}
+    for _ in range(cfg.num_steps):
+        obs_t = torch.as_tensor(state['obs'], device=dev)
+        action = agent.select_actions(obs_t, torch.as_tensor(state['prev'], device=dev),
+                                      epsilon(env_steps, cfg)).cpu().numpy()
+        obs, reward, terminated, truncated, infos = envs.step(action)
+        done = terminated | truncated
+        life_lost = real_info(infos, 'life_lost', done, default=False).astype(bool)
+        terminal, truncation = transition_flags(terminated, truncated, life_lost)
+        env_steps += cfg.num_envs
+        episodes.step(reward, infos, done, life_lost, env_steps)
+        for k, v in zip(keys, (state['obs'], state['prev'], action, cfg.reward_scale * reward, terminal,
+                               truncation, real_next_obs(obs, terminated, truncated, infos))):
+            roll[k].append(v)
+        # Starter train.py: prev_action = action, reset to 0 (NOOP) when a new episode starts.
+        state['obs'], state['prev'] = obs, np.where(done, 0, action)
+    return {k: torch.as_tensor(np.stack(v), device=dev) for k, v in roll.items()}
+
+
+def save_checkpoint(agent: PQNAgent, path: Path) -> None:
+    """Starter save_policy's fields, plus what is needed to rebuild the PQN network."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    torch.save({'state_dim': tuple(agent.state_dim), 'action_dim': agent.action_dim, 'actions': ACTIONS,
+                'agent_cfg': dataclasses.asdict(agent.cfg), 'online_state_dict': agent.net.state_dict(),
+                'use_layernorm': agent.cfg.use_layernorm, 'reward_scale': agent.cfg.reward_scale}, path)
+
+
+def load_checkpoint(path: Path, device: str = 'cpu') -> PQNAgent:
+    saved = torch.load(path, map_location=device, weights_only=True)
+    agent = PQNAgent(tuple(saved['state_dim']), saved['action_dim'],
+                     PQNConfig(**dict(saved['agent_cfg'], device=device)))
+    agent.net.load_state_dict(saved['online_state_dict'])
+    return agent
+
+
+def train_pqn(cfg: PQNConfig) -> dict:
+    """Run PQN for cfg.total_steps env steps; log to runs/<experiment>/<seed>/; return the summary."""
+    run_dir = REPO_ROOT / 'runs' / cfg.experiment / str(cfg.seed)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    seed_everything(cfg.seed)
+    agent, envs = PQNAgent((4, 64, 84), len(ACTIONS), cfg), make_vec_env(cfg.num_envs, cfg.start, seed=cfg.seed)
+    obs, infos = envs.reset(seed=cfg.seed)
+    state, episodes = {'obs': obs, 'prev': np.zeros(cfg.num_envs, np.int64)}, EpisodeLog(run_dir / 'episodes.csv', infos, cfg.num_envs)
+    update_file = open(run_dir / 'updates.csv', 'w', newline='')
+    writer, env_steps, q0, t0 = None, 0, None, time.perf_counter()
+    while env_steps < cfg.total_steps:
+        r = collect_rollout(envs, agent, state, episodes, env_steps)
+        env_steps += r['action'].numel()
+        T, N = r['action'].shape
+        flat = lambda x: x.reshape(T * N, *x.shape[2:])
+        next_q_max = agent.max_q(flat(r['next_obs']), flat(r['action'])).view(T, N)  # prev action of s' is a
+        targets = lambda_returns(r['reward'].float(), next_q_max, r['terminal'], r['truncation'], cfg.gamma, cfg.lam)
+        logs = agent.update(flat(r['obs']), flat(r['prev']), flat(r['action']), flat(targets))
+        q0 = q0 or logs['q_abs_max']
+        row = {'env_steps': env_steps, **logs, 'q_abs_max_ratio': logs['q_abs_max'] / q0,
+               'epsilon': epsilon(env_steps, cfg), 'steps_per_s': env_steps / (time.perf_counter() - t0)}
+        if writer is None:  # the columns are known after the first update
+            writer = csv.DictWriter(update_file, list(row))
+            writer.writeheader()
+        writer.writerow(row)
+        update_file.flush()
+        if env_steps % cfg.checkpoint_every < T * N:
+            save_checkpoint(agent, run_dir / 'checkpoints' / f'step_{env_steps:08d}.pt')
+    envs.close()
+    save_checkpoint(agent, run_dir / 'checkpoints' / 'final.pt')
+    wall = time.perf_counter() - t0
+    summary = {'config': dataclasses.asdict(cfg), 'git_commit': git_commit(), 'seed': cfg.seed, **machine_info(),
+               'total_env_steps': env_steps, 'episodes': episodes.count, 'wall_clock_s': round(wall, 1),
+               'steps_per_s': round(env_steps / wall, 1),
+               'peak_gpu_memory_bytes': torch.cuda.max_memory_allocated() if torch.cuda.is_available() else None}
+    write_json(run_dir / 'summary.json', summary)
+    return summary

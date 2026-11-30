@@ -27,3 +27,6 @@ dcgm/
 
 # Course papers: copyrighted PDFs, kept locally only
 docs/papers/*.pdf
+
+# test runs written by scripts/test_*.py
+runs/test_*/

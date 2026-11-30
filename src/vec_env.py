@@ -53,9 +53,28 @@ class LifeInfo(gym.Wrapper):
         return obs, reward, terminated, truncated, info
 
 
+class HeldOutGuard(gym.Wrapper):
+    """Ends an episode as *truncated* the moment it enters the held-out stage (default 2-1).
+
+    Why: with one_stage=False the game plays on past each flag, so a good agent would reach 2-1, the
+    held-out evaluation level (CLAUDE.md: never tune on it). Truncation, not termination: the
+    episode is cut, not lost, so the learner may still bootstrap (Omar's decision, PROJECT_LOG 03a).
+    Sets info['held_out_guard'] = True on that step.
+    """
+
+    def __init__(self, env: gym.Env, held_out: tuple[int, int] = (2, 1)):
+        super().__init__(env)
+        self.held_out = held_out
+
+    def step(self, action):
+        obs, reward, terminated, truncated, info = self.env.step(action)
+        info['held_out_guard'] = (int(info['world']), int(info['stage'])) == self.held_out and not terminated
+        return obs, reward, terminated, truncated or info['held_out_guard'], info
+
+
 def make_vec_env(num_envs: int, start: str = '1-1', one_stage: bool = False, actions=None,
                  seed: int = 0) -> gym.vector.VectorEnv:
-    """Build `num_envs` starter Mario games (LifeInfo(make_env(...))) that step together.
+    """Build `num_envs` starter Mario games (HeldOutGuard(LifeInfo(make_env(...)))) that step together.
 
     Returns a SyncVectorEnv when num_envs == 1 (no worker process needed), otherwise an
     AsyncVectorEnv with one worker process per game. Both use SAME_STEP auto-reset.
@@ -65,7 +84,7 @@ def make_vec_env(num_envs: int, start: str = '1-1', one_stage: bool = False, act
     only seeds envs.action_space (random actions). Call envs.reset(seed=seed) for the first reset.
     """
     def make_one():
-        return LifeInfo(make_env(start=start, one_stage=one_stage, actions=actions))
+        return HeldOutGuard(LifeInfo(make_env(start=start, one_stage=one_stage, actions=actions)))
 
     env_fns = [make_one] * num_envs
     if num_envs == 1:

@@ -270,3 +270,32 @@ CPU allocation. The hand-computed λ-return test was first written with λ = 0.5
 Design choice: next_q_max comes from one batched forward over the *real* next observations, so the
 2-1 truncation bootstraps from the right state. The authors reuse the acting Q-values, and treat
 every `done` from envpool as terminal (`pqn_atari.py` l.289), so they need no real next obs.
+
+**Decision (Omar, 2026-11-30): keep PyTorch default initialisation (as in the starter).**
+Deviation from the authors' code: they use He-normal (`pqn_atari.py` l.44, 53, 62, 67). PQN
+Algorithm 1 and §4 don't specify an init, and keeping the starter's makes LayerNorm the only network
+difference from the baseline (the "LN off == starter online branch" test).
+
+**LayerNorm prediction, update (appended; the original above stands).** At initialisation LN-on
+already has larger |Q| (mean 0.36 vs 0.03) and gradient norm (5.0 vs 0.11) than LN-off (03a-1 test).
+So the test is **growth and stability, not level**: max|Q|(t) / max|Q|(0) and the TD loss over time,
+plus max_x. The prediction: LN-off's max|Q| ratio grows more, its TD loss is less stable, and its
+max_x is lower; it need not diverge.
+
+**03a-2 done (training loop, CPU tests only).**
+- `src/pqn.py`: `collect_rollout` (16 envs x 32 steps by default), `transition_flags` (lost life =
+  terminal; 2-1 truncation bootstrapped), `EpisodeLog` (per-episode CSV), `train_pqn` (per-update
+  CSV, summary.json), `save_checkpoint` / `load_checkpoint`.
+- `src/vec_env.py`: `HeldOutGuard`, in every env that `make_vec_env` builds.
+- Guard check: the pretrained policy started at 1-4 never cleared it (3 tries: episodes ended at
+  steps 126, 219, 123; best max_x 1202). So the guard is unit-tested with a fake env that switches
+  from 1-4 to 2-1. The bootstrapped target for a truncation is covered by the λ-return hand test.
+- 2,000-step runs on 4 envs (CPU, reward_scale 1/15), 16 updates each, all finite:
+
+| LN | episodes | end causes | last TD loss | max\|Q\| ratio at the end | steps/s (CPU) |
+|---|---|---|---|---|---|
+| on | 16 | game_over, stall_kill | 0.6625 | 4.37 | 268 |
+| off | 24 | game_over, stall_kill | 0.4865 | 30.36 | 290 |
+
+  This is too short to test the prediction, but the ratio already moves in the predicted
+  direction (30x vs 4x).

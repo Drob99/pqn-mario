@@ -1,14 +1,22 @@
-"""CPU checks of the PQN learner (step 03a-1): lambda-returns, network shapes, one update.
+"""CPU checks of PQN (steps 03a-1/2): lambda-returns, networks, update, 2-1 guard, training loop.
 
 Why: the lambda-return recursion and the LayerNorm switch are easy to get subtly wrong, and a wrong
 target still trains, just badly. These tests compare against numbers computed by hand.
 Run: source scripts/env.sh && python scripts/test_pqn.py
 """
+import csv
+import math
+
+import gymnasium as gym
+import numpy as np
 import torch
 
 from ddqn import MarioQNet
-from src.pqn import PQNAgent, PQNConfig, epsilon, lambda_returns
+from src.pqn import (PQNAgent, PQNConfig, epsilon, lambda_returns, load_checkpoint, save_checkpoint,
+                     train_pqn, transition_flags)
 from src.pqn_net import ChannelLayerNorm, build_pqn_net
+from src.runinfo import REPO_ROOT
+from src.vec_env import HeldOutGuard
 
 STATE, ACTIONS = (4, 64, 84), 8
 
@@ -74,8 +82,58 @@ def test_epsilon_and_update() -> None:
         print(f'  update ok, use_layernorm={use_ln}:', {k: round(v, 4) for k, v in logs.items()})
 
 
+class FakeStages(gym.Env):
+    """Stands in for Mario: reports stage 1-4 for 2 steps, then 2-1 (the pretrained policy never clears 1-4)."""
+    observation_space, action_space = gym.spaces.Discrete(1), gym.spaces.Discrete(1)
+
+    def reset(self, **kwargs):
+        self.t = 0
+        return 0, {'world': 1, 'stage': 4}
+
+    def step(self, action):
+        self.t += 1
+        return 0, 0.0, False, False, {'world': 1 if self.t < 3 else 2, 'stage': 4 if self.t < 3 else 1}
+
+
+def test_guard_and_flags() -> None:
+    env = HeldOutGuard(FakeStages())
+    env.reset()
+    flags = [env.step(0)[3] for _ in range(3)]
+    assert flags == [False, False, True], flags
+    # A guard truncation is bootstrapped; a lost life or a real termination stays terminal.
+    terminal, truncation = transition_flags(np.array([False, False, True]), np.array([True, True, True]),
+                                            np.array([False, True, False]))
+    assert terminal.tolist() == [False, True, True] and truncation.tolist() == [True, False, False]
+
+
+def test_short_runs_and_checkpoint() -> None:
+    """2,000 env steps on 4 envs per LayerNorm setting: finite logs, CSVs written, checkpoint reloads."""
+    for use_ln in (True, False):
+        cfg = PQNConfig(device='cpu', num_envs=4, total_steps=2000, use_layernorm=use_ln, reward_scale=1 / 15,
+                        experiment=f'test_pqn_ln{int(use_ln)}', checkpoint_every=10**9)
+        summary = train_pqn(cfg)
+        run = REPO_ROOT / 'runs' / cfg.experiment / '0'
+        updates = list(csv.DictReader(open(run / 'updates.csv')))
+        episodes = list(csv.DictReader(open(run / 'episodes.csv')))
+        assert summary['total_env_steps'] >= 2000 and len(updates) == math.ceil(2000 / (4 * 32))
+        assert all(math.isfinite(float(u[k])) for u in updates for k in ('td_loss', 'grad_norm', 'q_abs_max'))
+        assert float(updates[0]['q_abs_max_ratio']) == 1.0
+        agent = load_checkpoint(run / 'checkpoints' / 'final.pt')  # trained weights, then a save/load round trip
+        save_checkpoint(agent, run / 'checkpoints' / 'roundtrip.pt')
+        again = load_checkpoint(run / 'checkpoints' / 'roundtrip.pt')
+        obs = torch.randint(0, 256, (6, *STATE), dtype=torch.uint8)
+        prev = torch.randint(0, ACTIONS, (6,))
+        assert torch.equal(agent.net(obs, prev), again.net(obs, prev))
+        assert again.cfg.use_layernorm == use_ln and again.cfg.reward_scale == 1 / 15
+        last = updates[-1]
+        print(f'  use_layernorm={use_ln}: {len(updates)} updates, {len(episodes)} episodes '
+              f'({sorted({e["end"] for e in episodes})}), last td_loss {float(last["td_loss"]):.4f}, '
+              f'|Q|max ratio {float(last["q_abs_max_ratio"]):.2f}, {summary["steps_per_s"]} steps/s')
+
+
 if __name__ == '__main__':
-    for test in (test_lambda_hand_example, test_lambda_zero_is_one_step, test_networks, test_epsilon_and_update):
+    for test in (test_lambda_hand_example, test_lambda_zero_is_one_step, test_networks, test_epsilon_and_update,
+                 test_guard_and_flags, test_short_runs_and_checkpoint):
         test()
         print('passed', test.__name__)
     print('PQN_TESTS_OK')
