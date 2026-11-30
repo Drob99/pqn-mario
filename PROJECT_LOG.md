@@ -339,3 +339,36 @@ max_x is lower; it need not diverge.
 - Risk: the PQN walltime (20 min) is only 2x an *estimate*, and the extra Python per step
   (EpisodeLog, real_info) was not in the cost model. A run slower than 833 steps/s times out. The
   checkpoint every 250k steps is the fallback, but there is no resume yet.
+- **Resubmission (Omar's decision: no resume code; longer walltime).** 2026-11-30 22:46: `scancel 56790763`
+  (still pending, never ran). Resubmitted the same file and code (HEAD 3543ed5 = c116ab3 code +
+  docs) as `sbatch --time=00:45:00 slurm/pqn_smoke.sbatch` → **56791457**, array 0–5, same 6
+  tasks. The file still says 20 min; the command-line flag overrides it. 56790764 (DDQN) unchanged.
+  While these jobs are pending, the code they run (src/pqn.py, src/pqn_net.py, src/vec_env.py,
+  src/runinfo.py, scripts/train_pqn.py, scripts/ddqn_ref.py) is not edited, because jobs run from
+  the working tree.
+
+## step05 — Explore-Go smoke test: start-state diversity and budget cost, CPU only (2026-11-30)
+
+**Prediction (written before reading the appendices or writing code).** Given step 01 (random play
+in 1-1: median max_x 597), right-biased random exploration with K >= 136 spreads start states over a
+large part of 1-1. But the stall kill ends a sizeable share of exploration phases early, so 20–40%
+of all env steps go to the phase (exploration + discarded resets). What would count against it:
+start x for K >= 136 concentrated near the start like k = 0, or a phase share outside 20–40%.
+- **Accept A100 or V100 (Omar's decision, 2026-11-30 ~22:55; jobs still pending).**
+  `sbatch --test-only` probes (no jobs created):
+
+| script | --constraint | --cpus-per-task | result |
+|---|---|---|---|
+| pqn_smoke | a100\|v100 | 12 | accepted |
+| pqn_smoke | v100 | 12 | accepted, with warning "requested number of CPUs per GPU is 6 or less" (soft cap) |
+| pqn_smoke | a100\|v100 | 8 | accepted |
+| pqn_smoke | v100 | 8 | accepted, same warning |
+| ddqn_ref | a100\|v100 / v100 | 4 | accepted |
+
+  Chosen: PQN `--constraint="a100|v100" --cpus-per-task=12 --time=00:45:00`; DDQN
+  `--constraint="a100|v100"`, 4 CPUs, 3:45:00, otherwise as before.
+  - **The budget is counted in env steps, so the GPU type affects only wall-clock time.**
+    `num_envs` is fixed at 16 for all conditions: it is an algorithm setting, not a hardware one.
+    With 12 CPUs, 16 env workers share 12 cores, so steps/s will be lower than at 16 CPUs.
+  - Each task's GPU is in its .out file (the `nvidia-smi --query-gpu=name` line) and in the
+    `sacct` node list.
