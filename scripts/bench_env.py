@@ -4,10 +4,11 @@ Why: the emulator runs on the CPU, and PQN/DRND want ~128 parallel envs. Before 
 and how many CPUs a training job requests, we measure how steps/s grows with num_envs on an Ibex
 allocation, and what the (shaped) training reward looks like.
 
-Run inside an allocation:  source scripts/env.sh && python scripts/bench_env.py
+Run inside an allocation:  source scripts/env.sh && python scripts/bench_env.py --num-envs 1 8 16 32
 Writes results/smoke/env_throughput_cpus<C>.csv, results/smoke/reward_stats_cpus<C>.json and
 runs/bench_env_cpus<C>/<seed>/summary.json (C = CPUs allocated).
 """
+import argparse
 import csv
 import math
 import os
@@ -23,7 +24,7 @@ from src.vec_env import make_vec_env, real_info
 
 @dataclass
 class BenchConfig:
-    num_envs_list: tuple = (1, 8, 16, 32, 64)  # sizes above the allocated CPU count are skipped
+    num_envs_list: tuple = (1, 8, 16, 32)      # override with --num-envs
     min_total_steps: int = 20_000              # env steps summed over all envs, per size
     warmup_vector_steps: int = 50              # not timed: lets workers start and caches warm up
     stats_num_envs: int = 16                   # size used for the reward-statistics run
@@ -122,13 +123,14 @@ def reward_stats(cfg: BenchConfig) -> dict:
 
 
 def main() -> None:
-    cfg = BenchConfig()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--num-envs', type=int, nargs='+', default=list(BenchConfig.num_envs_list))
+    cfg = BenchConfig(num_envs_list=tuple(parser.parse_args().num_envs))
     machine = machine_info()
     cpus = machine['cpus_allocated']
-    sizes = [s for s in cfg.num_envs_list if s <= cpus]  # "64 only if the allocation has the cores"
     t_start = time.perf_counter()
     rows = []
-    for num_envs in sizes:
+    for num_envs in cfg.num_envs_list:  # sizes above `cpus` oversubscribe the cores on purpose
         rows.append(measure_throughput(num_envs, cfg, cpus))
         print(rows[-1], flush=True)
     stats = reward_stats(cfg)
