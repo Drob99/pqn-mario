@@ -21,3 +21,6 @@ runs/**
 
 # Slurm output files
 slurm-*.out
+
+# Per-job GPU stats that the Ibex job epilogue writes into the submit directory (see docs/ibex_notes.md)
+dcgm/

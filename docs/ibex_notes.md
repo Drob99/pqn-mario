@@ -204,3 +204,10 @@ Because `/ibex/user` is not described as backed up, the git history should also 
 **[observed] Actual queue wait, job 56770543** (1 A100, 16 CPUs, 64 GB, 15 min): submitted
 17:29:04, started 17:43:14 (`sacct`), so the wait was **14 min 10 s**. The `--test-only` estimate
 for the same request was "2026-12-02 09:23", about 40 h out.
+
+**[observed, not in docs] DCGM job reports.** After a GPU job, Ibex writes
+`<submit dir>/dcgm/<job name>/<job id>/dcgm-gpu-stats-<node>-<job id>.out`. It contains
+execution time, energy, power, "Max GPU Memory Used", and SM and memory utilisation. For job
+56770543 it reported 0 bytes max memory and 0% SM utilisation, although the CUDA check allocated
+277 MB and ran matmuls, probably because the sampling missed a ~2 s GPU burst. Don't use it for peak
+memory of short jobs; use `torch.cuda.max_memory_allocated()` and `nvidia-smi`. `dcgm/` is git-ignored.
