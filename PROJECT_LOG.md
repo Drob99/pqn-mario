@@ -541,3 +541,28 @@ effect), or Explore-Go below DDQN on 3-1.
 
 Measured DDQN speed for the walltime: the reference 56792597 is at 570,602 steps after 71.9 min on a
 V100 = 132 steps/s, so 1M takes ~126 min. With 2x margin, the DDQN-family runs get 4 h 30 min.
+
+**step06a: CPU checks (cn509-07-l) and submissions.**
+- `train_pqn.py --grid diag --array-index 0 --total-env-steps 2000` → 2,048 steps, config
+  num_epochs 8, γ 0.99. The smoke-grid mapping is unchanged (printed for all 6 indices).
+- `ddqn_explore_go.py --budget 2000` → stopped at **2,002 counted steps** (839 agent + 1,163
+  exploration; 6 phases discarded for life_lost), `final.pt` saved, and episodes.csv logs counted
+  steps.
+  - Seen: an agent episode lasting 3 steps. The shaped env's stall counter keeps running through the
+    exploration phase, so a phase that ends stalled leaves the agent little time. This is how
+    Explore-Go behaves on Mario, not a bug.
+- `ddqn_ref.py --seed 1 --total-env-steps 2000` → fine. The `LoggedEpisodes` change logs counted steps
+  only when the wrapped env has `counted()`, so plain DDQN logs agent steps as before.
+- `eval_validation.evaluate` on the test checkpoint, 2 episodes per stage → it works.
+  `make_env(start='3-1')` starts at world 3, stage 1, x = 40.
+- **Submitted 2026-12-01 00:14:57 from cn509-07-l, code at b00f621 (Omar's approval for exactly
+  these):**
+  - **56801439** `pqn_diag.sbatch`, array 0–5, A100|V100, 12 CPUs, 45 min → `runs/pqn_diag/<variant>/<seed>`:
+    0/1 = v1_reuse seeds 0/1; 2/3 = v2_gamma seeds 0/1; 4/5 = v3_eps seeds 0/1.
+  - **56801440** `ddqn_family.sbatch`, array 0–2, A100|V100, 4 CPUs, 4 h 30 min:
+    0 = DDQN + Explore-Go seed 0; 1 = DDQN + Explore-Go seed 1 → `runs/ddqn_explore_go/<seed>`;
+    2 = plain DDQN seed 1 → `runs/ddqn_ref/1`.
+  - **56801441** `eval_validation.sbatch` (CPU, batch, 1 h), `--dependency=afterok:56792597:56801440`
+    → `results/smoke/eval_validation.json`.
+- Still to do when 56792597 finishes: `source scripts/env.sh && python scripts/analyse_pqn_smoke.py`
+  (~1 min, CPU).
