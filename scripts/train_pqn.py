@@ -60,13 +60,18 @@ CONFIGS = {'pqn_mario': {**MARIO, 'use_layernorm': True}}
 CONFIGS |= {f'pqn_lambda{tag}': {**CONFIGS['pqn_mario'], 'lam': lam}
             for tag, lam in (('0', 0.0), ('035', 0.35), ('050', 0.5), ('090', 0.9), ('100', 1.0))}
 CONFIGS |= {f'pqn_epochs{e}': {**CONFIGS['pqn_mario'], 'num_epochs': e} for e in (2, 4)}
+CONFIGS |= {f'pqn_ln_{site}': {**CONFIGS['pqn_mario'], 'placement': site}
+            for site in ('dense', 'conv')}
 # Experiment B (run from Abdou's account): task order = §i priority, lambda 1 -> 0.9 -> 0.35 -> 0.5; 3 seeds each.
 LAMBDA_SWEEP_GRID = [{'name': f'lam{tag}', **CONFIGS[f'pqn_lambda{tag}'], 'seed': seed}
                      for tag in ('100', '090', '035', '050') for seed in (0, 1, 2)]
 # Experiment C: epochs 2 first (§i tier 1), then 4; 3 seeds each.
 VAR_EPOCHS_GRID = [{'name': f'e{e}', **CONFIGS[f'pqn_epochs{e}'], 'seed': seed} for e in (2, 4) for seed in (0, 1, 2)]
+VAR_LNPLACE_GRID = [{'name': f'ln_{site}', **CONFIGS[f'pqn_ln_{site}'], 'seed': seed}
+                    for site in ('dense', 'conv') for seed in (0, 1, 2)]
 GRIDS = {'smoke': SMOKE_GRID, 'diag': DIAG_GRID, 'mario': MARIO_GRID, 'stress': STRESS_GRID, 'cand5m': CAND5M_GRID,
-         'var_lambda': VAR_LAMBDA_GRID, 'lambda_sweep': LAMBDA_SWEEP_GRID, 'var_epochs': VAR_EPOCHS_GRID}
+         'var_lambda': VAR_LAMBDA_GRID, 'lambda_sweep': LAMBDA_SWEEP_GRID, 'var_epochs': VAR_EPOCHS_GRID,
+         'var_lnplace': VAR_LNPLACE_GRID}
 
 
 def parse_args() -> argparse.Namespace:
