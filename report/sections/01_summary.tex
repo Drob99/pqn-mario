@@ -1,0 +1,13 @@
+% Owner: Omar | Budget: 0.9 page | Figures/tables: none; equations: TD stability condition (Thm 1, in words +
+% one line), Q(x) = w^T sigma(LN(Mx)) (Eq. 5), the lambda-return.
+% Replace the draft box with prose (docs/writing_style.md). Cite as \parencite[§3]{gallici2025pqn}.
+\section{Paper summary}\label{sec:summary}
+\prose{0.86}{Omar}{\begin{itemize}
+\item The problem: off-policy TD with function approximation can diverge (the deadly triad, Lecture 11; \cite{sutton2018rl}). DQN \parencite{mnih2015dqn}
+  patches this with a target network and replay buffer, which cost memory and wall-clock time.
+\item The core idea: LayerNorm \parencite{ba2016layernorm} (+ $\ell_2$) makes TD provably stable, so both can be removed \parencite[§3; Thm 1,
+  Thm 2; Eq. 5]{gallici2025pqn}.
+\item The algorithm: online Q($\lambda$) with many parallel envs (Algorithm 1, $\lambda$-return).
+\item Assumptions: wide final layer, LN placement, on-policy-ish data from parallel envs. State them, because
+  §7.2 tests one of them.
+\end{itemize}}

@@ -1152,3 +1152,24 @@ Not submitted: waiting for Omar's approval.
   Tasks 0–2 are E = 2, seeds 0–2; tasks 3–5 are E = 4, seeds 0–2.
 - At submission: task 0 running, tasks 1–5 pending (Priority).
 - var_lambda 56868178: all 3 tasks COMPLETED (unread; analysis is Abdou's).
+
+## step10 — report skeleton (2026-12-01)
+
+- `docs/writing_style.md` was committed alone (step10-0, 26c1fcc). The local CLAUDE.md gained "Report
+  prose follows docs/writing_style.md."
+- The `report_plan.md` copied into incoming/ was byte-identical to the committed one, with no rule 9,
+  so it was not re-committed (question for Omar).
+- **`report/`.**
+  - KOMA scrartcl, 11pt, A4, 2.2 cm margins.
+  - Fonts: Libertinus (serif, sans, mono and maths, Type 1 via pdfLaTeX).
+  - Palette: `palette.md` / `palette.tex`.
+  - Headings: Slate, via titlesec, with a thin rule under each section title.
+  - Packages: claimbox (tcolorbox, Sand), booktabs, cleveref, hyperref (Slate links).
+  - References: biblatex author–date with biber.
+  - No table of contents.
+- **One file per owner** in `sections/`. Tables are in `tables/` (tabular only), figure slots in
+  `figures/`.
+- **Build:** TeX Live 2022 is an Ibex module. With placeholders the body fills **8 pages**; the
+  references are on page 9.
+- **`refs.bib`:** only fields read from a source we checked. Two gaps remain: Double DQN's AAAI
+  booktitle/pages, and the page range of Machado et al. (JAIR 61).

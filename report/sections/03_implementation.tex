@@ -1,0 +1,16 @@
+% Owner: Omar | Budget: 1.0 page | Table 0 (tables/hyperparams.tex, written by hand): hyperparameters, ours
+% vs. PQN Table 5, with the reason for each change.
+\section{Implementation}\label{sec:impl}
+\prose{0.68}{Omar}{\begin{itemize}
+\item Architecture (starter CNN + previous-action branch, LN per pixel over channels after each conv and after
+  the 512 layer), rollout (16 envs), $\lambda$-returns, loss, $\varepsilon$ schedule.
+\item Changes for Mario, each with its reason: reward scale 1/15, 8 epochs, $\varepsilon$ over 300k steps,
+  life-loss as terminal, truncation bootstrapped, PyTorch default init.
+\item \Cref{tab:hyper}.
+\item Reward: the starter course reward (stage bonus 500). No extra shaping.
+\end{itemize}}
+\begin{table}[htbp]
+  \centering
+  \caption{Hyperparameters: ours vs.\ PQN Table~5 (Atari), with the reason for each change.}\label{tab:hyper}
+  \input{tables/hyperparams}
+\end{table}

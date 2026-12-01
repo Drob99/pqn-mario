@@ -1,0 +1,114 @@
+% Owner: Omar | Budget: title + abstract 0.3 page (whole report <= 8 pages before the references)
+% Build: cd report && latexmk   (pdfLaTeX + biber; output in report/build/main.pdf). See report/latexmkrc.
+% Every section lives in its own file in sections/, owned by one person (docs/report_plan.md). Edit only your own.
+% Prose style: docs/writing_style.md.
+\documentclass[11pt,a4paper,parskip=half-]{scrartcl}
+
+% ---------- page and fonts ----------
+\usepackage[a4paper,margin=2.2cm,footskip=1cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{libertinus}            % Libertinus Serif / Sans / Mono (Type 1, pdfLaTeX)
+\usepackage{libertinust1math}      % matching maths
+\usepackage{microtype}
+\usepackage[british]{babel}        % British spelling and hyphenation (docs/writing_style.md)
+\usepackage{csquotes}
+
+% ---------- colour ----------
+\usepackage[table]{xcolor}
+\input{palette.tex}                % names and values from report/palette.md
+\color{Ink}
+
+% ---------- headings: Slate, thin rule under section titles ----------
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{Slate}}{\thesection}{0.6em}{}[{\color{Slate!40}\titlerule[0.4pt]}]
+\titleformat{\subsection}{\normalsize\bfseries\color{Slate}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.2ex plus .5ex minus .2ex}{0.8ex plus .2ex}
+\titlespacing*{\subsection}{0pt}{1ex plus .4ex minus .2ex}{0.3ex plus .1ex}
+
+% ---------- floats, tables, boxes ----------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{caption}
+\captionsetup{font={color=Ink},labelfont={bf,color=Slate},skip=4pt}
+\captionsetup[table]{position=top}   % table titles above the table (docs/writing_style.md)
+
+% Let floats share pages with text: the default leaves half-empty float-only pages, which 8 pages cannot afford.
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+
+% The one "claim vs. reality" box (§6) uses this environment.
+\newtcolorbox{claimbox}[1][]{colback=Sand,colframe=Slate,boxrule=0.4pt,arc=1pt,left=6pt,right=6pt,
+  top=4pt,bottom=4pt,fonttitle=\bfseries,coltitle=Slate,colbacktitle=Sand,#1}
+
+% ---------- placeholders (removed as sections and figures arrive) ----------
+% \prose{<fraction of a page>}{<owner>}{<bullets>}: the planned space for a section's prose, with the owner's
+% bullets from docs/report_plan.md, in grey, then faint dotted lines up to about #1 x \textheight.
+% Deliberately plain paragraphs at body size, not a box: they break across pages exactly like the real prose
+% will, so headings keep with their text and the page count with placeholders is realistic.
+\newsavebox{\prosemeasure}
+\newcount\proselines
+\newcommand{\proseline}{\noindent\textcolor{WarmGrey!35}{\leaders\hbox to 0.8em{\hss.\hss}\hfill}\par}
+\newcommand{\prose}[3]{%
+  \sbox{\prosemeasure}{\parbox{\linewidth}{\textbf{Draft space, #2, about #1 page.}\par #3}}%
+  \proselines=\numexpr(\dimexpr#1\textheight-\ht\prosemeasure-\dp\prosemeasure\relax)/\baselineskip\relax
+  {\color{WarmGrey}\textbf{Draft space, #2, about #1 page.}\par #3\par}%
+  {\setlength{\parskip}{0pt}% one dotted line = one line of prose, no paragraph gap between them
+   \ifnum\proselines>0 \foreach \i in {1,...,\the\proselines}{\proseline}\fi\par}}
+% \figslot{<file name in figures/, no extension>}{<height>}{<what it shows>}: the PDF if it exists, else a box
+% of the planned size. Ans's scripts/make_figures.py writes figures/<name>.pdf.
+\newcommand{\figslot}[3]{%
+  \IfFileExists{figures/#1.pdf}{\includegraphics[width=\textwidth,height=#2,keepaspectratio]{figures/#1.pdf}}{%
+    \fcolorbox{WarmGrey}{white}{\parbox[c][#2][c]{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\centering
+      \color{WarmGrey}\small \texttt{figures/\detokenize{#1}.pdf} (Ans), full width $\times$ #2\\[2pt] #3}}}}
+
+% ---------- references: author-date, "(Gallici et al., 2025, §5.5)" ----------
+\usepackage[style=authoryear,maxcitenames=2,uniquelist=false,uniquename=init,giveninits=true,backend=biber,
+  doi=true,eprint=true,url=false,isbn=false]{biblatex}
+\renewcommand*{\nameyeardelim}{\addcomma\space}
+\addbibresource{refs.bib}
+
+% ---------- links and cross-references (hyperref, then cleveref) ----------
+\usepackage[colorlinks=true,linkcolor=Slate,citecolor=Slate,urlcolor=Slate]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% ---------- title block ----------
+\title{\color{Slate}Simplifying Temporal Difference Learning for Super Mario Bros:\\
+  PQN Without Target Networks or Replay}   % working title (Omar)
+\subtitle{CS224 Introduction to Reinforcement Learning, KAUST, Fall 2026}
+\author{Omar \and Muhammet \and Abdou \and Selim \and Ans}   % full names: each member checks their own
+\date{}
+\titlehead{\vspace*{-7ex}}   % KOMA leaves a tall empty band above the title; 8 pages cannot spare it
+\publishers{\small\url{https://github.com/Drob99/pqn-mario}}
+\addtokomafont{title}{\rmfamily\bfseries}
+\addtokomafont{subtitle}{\normalsize\rmfamily\color{Ink}}
+\addtokomafont{author}{\normalsize}
+\addtokomafont{publishers}{\normalsize}
+
+\begin{document}
+\maketitle
+\vspace{-4ex}
+\begin{abstract}
+\prose{0.07}{Omar}{Abstract, at most 120 words: the problem, PQN in one sentence, our setting (Mario, 5M env
+steps, 3 seeds), the main result vs.\ DDQN, the ablation verdict, and the most surprising finding.}
+\end{abstract}
+
+\input{sections/01_summary}
+\input{sections/02_why_mario}
+\input{sections/03_implementation}
+\input{sections/04_results}
+\input{sections/05_ablation}
+\input{sections/06_claims}
+\input{sections/07_variations}
+\input{sections/08_contributions}
+\input{sections/09_limitations}
+
+\printbibliography[heading=bibintoc,title={References}]
+\end{document}

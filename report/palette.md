@@ -1,0 +1,21 @@
+# Report palette
+
+One line per colour: `Name #RRGGBB use`. `report/palette.tex` defines the same names for LaTeX, and
+Ans's `scripts/palette.py` tests against this file. Change a colour here and in `palette.tex` together.
+
+Ink #2E3440 text
+Slate #4C6A92 headings, links
+Sage #7FA38A method (pqn)
+DustyRose #C48B8B ablation (pqn_noln)
+WarmGrey #8C8C8C baseline (ddqn)
+Ochre #C9A66B variation 1, λ sweep (pqn_lambda*)
+Plum #8E7BA6 variation 2, LN placement (pqn_ln_dense, pqn_ln_conv)
+Teal #6A9FA0 variation 3, epochs (pqn_epochs2, pqn_epochs4)
+Sand #F5F1E8 box backgrounds (claimbox)
+
+## Line styles
+
+method solid
+ablation dashed
+baseline dotted
+variations dash-dot

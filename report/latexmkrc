@@ -1,0 +1,7 @@
+# latexmk setup for the report.  From report/:  latexmk        (build)   latexmk -c   (clean)
+# pdfLaTeX + biber; build files and main.pdf go to report/build/ (git-ignored).
+@default_files = ('main.tex');
+$pdf_mode = 1;          # pdflatex
+$bibtex_use = 2;        # run biber when the .bcf changes; delete .bbl on clean
+$out_dir = 'build';
+$pdflatex = 'pdflatex -interaction=nonstopmode -halt-on-error -file-line-error %O %S';
