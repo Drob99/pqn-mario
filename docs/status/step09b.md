@@ -41,8 +41,17 @@ Surprises / risks:
   - Five λ tests and two epoch tests on 3 seeds, no multiple-comparison correction (stated in §f).
   - B runs live in Abdou's clone; until access is set (09c) Omar and Muhammet cannot read them.
 
-Questions for Omar:
-  1. Submit Experiment C now?  sbatch slurm/var_epochs.sbatch  (6 tasks x <= 3 h, <= 18 GPU-h, all 6 at once)
+Submission (after Omar's approval):
+  git log -1 -> cdf534f 2026-12-01 18:47:53 +0300 step09b: pre-registration B and C + configs
+  git ls-remote origin main -> cdf534f (contains §f–§j; checked with git show origin/main:docs/preregistration.md)
+  sbatch slurm/var_epochs.sbatch -> job 56875247 at 18:59:25; task 0 RUNNING, tasks 1-5 PENDING (Priority)
+  job id recorded in docs/conditions.md and PROJECT_LOG (34befbc); var_lambda 56868178: 3/3 COMPLETED (unread)
+  Step 09b commits: b37ac4f (report plan A–C), cdf534f (pre-registration B and C + configs),
+                    34befbc (Experiment C submitted), and this status update.
+  Go-signal: "pre-registration B/C pushed at cdf534f, Abdou may launch the λ sweep"
 
-Suggested next step: on approval, submit var_epochs and record the job id; post the message below.
+Questions for Omar:
+  None.
+
+Suggested next step: 09c, teammate access (option A) once you send the Ibex usernames.
 Walkthrough:             docs/walkthroughs/step09b.md
