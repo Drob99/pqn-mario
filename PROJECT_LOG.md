@@ -782,3 +782,79 @@ result yet):**
 
   LN-on is ahead of LN-off in both clipping settings, but with 2 seeds the seed spread overlaps
   (unclipped LN-on seed 1 is 0.12).
+
+## step07c — final-candidate runs at 5M: pre-registration (2026-12-01)
+
+**Omar's answers to step07b (logged as given).**
+1. Pre-flight **failed as written**: seed 0's first clear was 419,264 > 400k, a single-episode statistic.
+   It **passed on share** (0.690, 0.682 ≥ 0.5). We adopt pqn_mario as the method config, recorded
+   as a narrow miss.
+2. **Post-hoc observation.** Pooled over clipping (which showed no effect), all 4 LN-on runs have a
+   higher last-100k clear share than all 4 LN-off runs (0.625–0.769 vs 0.270–0.516). One-sided
+   permutation p = 1/C(8,4) = 1/70 ≈ 0.014. This is **suggestive only**: the metric was chosen after
+   seeing the results. The final ablation pre-registers clear share (below).
+3. The |Q| bound must include stage bonuses: 1,200 + 500 × (stages reachable before the 2-1 guard).
+   From 1-1 that is 1-1…1-4, so 1,200 + 4 × 500 = 3,200 raw (already plotted as `BOUND_STAGES`).
+4. Training-level max_x is not comparable between runs that clear stages, because it restarts per
+   stage. **Primary training metrics from now on:** 1-1 clear share per 100k window, and stages
+   cleared per episode.
+- **Rule from now on:** criteria use window shares, never "first clear".
+
+**Budget independence, checked before using 250k snapshots as shorter budgets.** A run cut at step
+b equals a run of budget b if nothing in training reads the total budget.
+- **Starter DDQN.** `DDQNAgent.epsilon(step)` = max(0.05, eps_start × 0.99999^step), with
+  eps_decay = 0.99999 from `train.CONFIG` and eps_start = 1.0 set by `ddqn_ref.py`. There is no
+  total-steps term; the floor is reached at step 299,572.
+  - Adam has a fixed lr of 2.5e-4 and no scheduler (`starter/ddqn.py` l.317).
+  - `train.TOTAL_STEPS` is only the loop bound. EVAL_EVERY = budget + 1 means no evaluation in
+    either case.
+- **pqn_mario.** `epsilon` uses `eps_decay_steps = 300,000`, so the fallback `eps_decay × total_steps`
+  is never read.
+  - Adam has a fixed lr of 2.5e-4 and no scheduler (`src/pqn.py` l.90).
+  - `total_steps` is only the loop bound.
+- **Logged configs agree:** all pqn_mario/pqn_stress summary.json files have lr 0.00025 and
+  eps_decay_steps 300000; all ddqn_ref/ddqn_explore_go files have eps_decay 0.99999.
+- **Test:** `test_budget_independence` (scripts/test_pqn.py) checks that:
+  - PQN ε is identical at budgets 1M and 5M;
+  - the lr is unchanged after updates;
+  - the DDQN ε floor starts at 299,572.
+
+**Runs (from scratch; labelled for the case "group chooses PQN and B ≤ 5M").**
+
+| role | experiment | config | seeds | budget | snapshots |
+|---|---|---|---|---|---|
+| baseline | `runs/cand5m_ddqn/<seed>` | starter train_agent unchanged (`ddqn_ref.py`), eps_start 1.0, guarded + logged env, starter evaluation off | 0, 1, 2 | 5M env steps | save_policy every 250k |
+| method | `runs/cand5m_pqn/ln_on/<seed>` | pqn_mario, max_grad_norm 10 (Table 5), LayerNorm on | 0, 1, 2 | 5M env steps | every 250k |
+| ablation | `runs/cand5m_pqn/ln_off/<seed>` | pqn_mario, max_grad_norm 10, LayerNorm off | 0, 1, 2 | 5M env steps | every 250k |
+
+- No evaluation on 2-1 inside training. The 2-1 guard is on in all runs.
+- The snapshots are for held-out evaluation curves later. Nothing is evaluated or tuned on 2-1 now.
+
+**Pre-registered criterion for the final ablation (Omar, step07c; committed before submission).**
+- **Primary metric:** 1-1 clear share per 100k window. That is, the fraction of training episodes
+  ending in the window whose `stages_cleared ≥ 1`. Windows are [0,100k), [100k,200k), … of env steps
+  at episode end.
+- **Per run:** m = mean of the five 100k-window shares over the last 500k env steps
+  ([4.5M, 5M)).
+- **Verdict "LN-on > LN-off"** if both hold:
+  - (a) m(LN-on, seed s) > m(LN-off, seed s) for all three seed pairs s = 0, 1, 2; AND
+  - (b) mean over seeds of m(LN-on) − mean over seeds of m(LN-off) > max(spread_on, spread_off),
+    where spread = max − min of the three m values within a condition.
+- **Otherwise:** "LN-on not shown better than LN-off".
+- Stages cleared per episode is reported alongside as the second training metric (no criterion).
+
+**Prediction (mine, before submission).**
+- At 1M, LN-on led by ~0.24 in clear share. By 4.5–5M, I expect both conditions to approach a
+  ceiling on 1-1 (the plain DDQN seeds were already at ~0.8 by 1M).
+- So I expect (a) to hold in 2 or 3 pairs, but (b) to fail, because the gap shrinks to the size of
+  the seed spread.
+- **Predicted verdict: "LN-on not shown better than LN-off"** (~55%).
+- What would count against it: (a) and (b) both hold.
+- Baseline vs method (a prediction, not a criterion): last-500k 1-1 clear share within ±0.1 of each
+  other. Stages cleared per episode is higher for PQN LN-on (γ = 0.99 values progress past 1-1 more
+  than DDQN's γ = 0.9).
+
+**Compute.**
+- PQN: 6 × ≤ 3 h; slowest measured pqn_mario-type speed 834 steps/s → 1.7 h.
+- DDQN: 3 × ≤ 16 h; slowest measured 128 steps/s → 10.9 h.
+- Both arrays were approved in the step07c prompt.

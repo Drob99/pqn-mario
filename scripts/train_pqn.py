@@ -8,6 +8,7 @@ Runs log to runs/<experiment>/<name>/<seed>/.
   python scripts/train_pqn.py --grid diag --array-index 2 --experiment pqn_diag   # step-06a task 2
   python scripts/train_pqn.py --grid mario --array-index 0 --experiment pqn_mario  # step-07 task 0
   python scripts/train_pqn.py --grid stress --array-index 0 --experiment pqn_stress  # step-07b task 0
+  python scripts/train_pqn.py --grid cand5m --array-index 0 --experiment cand5m_pqn --total-env-steps 5000000  # 07c
   python scripts/train_pqn.py --print-grid             # show all tasks
   python scripts/train_pqn.py --name x --no-layernorm --total-env-steps 2000   # a custom run
 """
@@ -42,7 +43,11 @@ MARIO_GRID = [{'name': f'ln_{"on" if ln else "off"}', **MARIO, 'use_layernorm': 
               for ln in (True, False) for seed in (0, 1)]
 # Step 07b stress test (PROJECT_LOG): pqn_mario with gradient clipping OFF, same 4 tasks.
 STRESS_GRID = [dict(run, max_grad_norm=None) for run in MARIO_GRID]
-GRIDS = {'smoke': SMOKE_GRID, 'diag': DIAG_GRID, 'mario': MARIO_GRID, 'stress': STRESS_GRID}
+# Step 07c final candidates (PROJECT_LOG): pqn_mario (clipping 10), LN on = method, LN off = ablation,
+# seeds 0, 1, 2; run at 5M env steps. Indices 0-2: LN on, seeds 0-2; 3-5: LN off, seeds 0-2.
+CAND5M_GRID = [{'name': f'ln_{"on" if ln else "off"}', **MARIO, 'use_layernorm': ln, 'seed': seed}
+               for ln in (True, False) for seed in (0, 1, 2)]
+GRIDS = {'smoke': SMOKE_GRID, 'diag': DIAG_GRID, 'mario': MARIO_GRID, 'stress': STRESS_GRID, 'cand5m': CAND5M_GRID}
 
 
 def parse_args() -> argparse.Namespace:

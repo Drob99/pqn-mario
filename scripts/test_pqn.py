@@ -155,10 +155,33 @@ def test_no_clipping_and_nonfinite_stop() -> None:
     print(f"  lr=1e6, no clipping: stopped at {summary['stopped_nonfinite_at']} env steps")
 
 
+def test_budget_independence() -> None:
+    """Step 07c: a run cut at step b must equal a run of budget b, so 250k snapshots of one 5M run can stand
+    in for shorter budgets. That holds if nothing in training reads the total budget: epsilon and the lr."""
+    import train  # starter/train.py: the DDQN baseline's config
+    from scripts.train_pqn import MARIO
+    steps = (0, 150_000, 299_999, 300_000, 1_000_000, 4_900_000)
+    short, long = (PQNConfig(**MARIO, total_steps=b, device='cpu') for b in (1_000_000, 5_000_000))
+    assert [epsilon(s, short) for s in steps] == [epsilon(s, long) for s in steps]
+    assert math.isclose(epsilon(300_000, long), 0.05) and epsilon(300_000, long) == epsilon(4_900_000, long)
+    agent = PQNAgent(STATE, ACTIONS, short)  # no lr scheduler: the lr stays cfg.lr after updates
+    B = short.num_envs * short.num_steps
+    obs = torch.randint(0, 256, (B, *STATE), dtype=torch.uint8)
+    for _ in range(2):
+        agent.update(obs, torch.zeros(B, dtype=torch.long), torch.zeros(B, dtype=torch.long), torch.randn(B))
+    assert [g['lr'] for g in agent.optimizer.param_groups] == [short.lr]
+    # Starter DDQN: eps = max(0.05, 1.0 * 0.99999^step); no total-steps argument. Floor at ln 0.05 / ln 0.99999.
+    cfg = train.CONFIG
+    floor_step = math.ceil(math.log(cfg.eps_end) / math.log(cfg.eps_decay))
+    ddqn_eps = lambda s: max(cfg.eps_end, 1.0 * cfg.eps_decay ** s)  # DDQNAgent.epsilon with eps_start = 1.0
+    assert cfg.eps_decay == 0.99999 and ddqn_eps(floor_step) == cfg.eps_end < ddqn_eps(floor_step - 1)
+    print(f'  PQN eps identical at budgets 1M/5M; lr fixed; DDQN eps floor 0.05 from step {floor_step:,}')
+
+
 if __name__ == '__main__':
     for test in (test_lambda_hand_example, test_lambda_zero_is_one_step, test_networks, test_epsilon_and_update,
                  test_guard_and_flags, test_short_runs_and_checkpoint,
-                 test_no_clipping_and_nonfinite_stop):
+                 test_no_clipping_and_nonfinite_stop, test_budget_independence):
         test()
         print('passed', test.__name__)
     print('PQN_TESTS_OK')
