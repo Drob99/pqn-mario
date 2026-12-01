@@ -1105,3 +1105,43 @@ PR text. `~/.claude/settings.json` now has `"attribution": {"commit": "", "pr": 
 - Five past runs had recorded a commit that landed during the run, but the training code was the
   same at both commits. Listed in `docs/history_commit_map.txt`.
 - The running jobs (56840882, 56868178) are untouched and will record their end-time HEAD.
+
+## step09b — pre-registration of Experiments B and C, configs (2026-12-01, ~18:50)
+
+**Context.** The group adopted Selim's proposal:
+- A = LayerNorm placement (§c; runs after Selim's PR, step 11);
+- B = λ sweep (Abdou's account);
+- C = number of update epochs (Omar's account).
+
+The updated task files are in `docs/tasks/` (ignored), and the report plan was committed in
+step09b-0 (b37ac4f).
+
+**Frozen before any B or C run starts:** `docs/preregistration.md` §f–§j.
+- (f) B: each λ ∈ {0, 0.35, 0.5, 0.9, 1} vs `pqn`, with the two-sided 08a criterion.
+- (g) C: E = 2, 4 vs E = 8 per env step (two-sided 08a criterion). Wall-clock and per-update
+  curves are descriptive only.
+- (h) Activation norms: descriptive.
+- (i) Priority tiers, and "every started run is reported".
+- (j) Held-out: final checkpoints only, protocol as §d.
+
+§a–§e are byte-identical.
+
+**Configs.**
+- `scripts/train_pqn.py` `CONFIGS`: `pqn_mario` plus `pqn_lambda{0,035,050,090,100}` and
+  `pqn_epochs{2,4}`.
+- Grids: `lambda_sweep` (12 tasks, §i order λ 1 → 0.9 → 0.35 → 0.5) and `var_epochs` (6 tasks,
+  E = 2 first).
+- `test_variation_configs` checks:
+  - each config differs from `pqn_mario` in exactly one field;
+  - `pqn_mario` equals the cand5m ln_on config;
+  - `pqn_lambda0` equals the step-08c config;
+  - the grid order.
+- The old grids are unchanged (`--print-grid` output identical).
+
+**Dry run (one synthetic 512-transition rollout).** Optimizer steps per update phase are +8 / +16 /
++32 for E = 2 / 4 / 8, which equals E × 4 minibatches.
+
+**Limits** (`sacctmgr` QoS `global_limits`, matching the Ibex policy page): per user at most 24 GPUs,
+1,300 CPUs, 16 TB and 1,300 running jobs. In use at 18:45: 5 GPUs and 44 CPUs.
+`slurm/var_epochs.sbatch` uses array 0-5%6, the same resources as cand5m_pqn, and 3 h.
+Not submitted: waiting for Omar's approval.

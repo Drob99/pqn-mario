@@ -12,10 +12,16 @@ uses. The facts below were read from `runs/`, the `summary.json` configs, the Sl
 | `pqn_lambda0` | **Variation 1**: `pqn` with λ = 0 (one-step targets), nothing else changed | `--grid var_lambda` (`VAR_LAMBDA_GRID`, entry `lam0`) | `runs/var_lambda/lam0/<seed>/` | 0, 1, 2 | running, job 56868178 (2.72–3.32M of 5M at 18:05) | as `pqn` (`step_00250368.pt` … so far) |
 | `pqn_ln_dense` | **Variation 2**: LayerNorm only after the 512-unit dense layer (Eq. 5 of the paper) | `pqn_ln_dense` (Selim's placement switch, `placement="dense"`) | planned: `runs/var_lnplace/ln_dense/<seed>/` | 0, 1, 2 | to run (after Selim's PR; Omar step 11) | as `pqn` |
 | `pqn_ln_conv` | **Variation 2, optional arm**: LayerNorm only after the conv layers | `pqn_ln_conv` (`placement="conv"`) | planned: `runs/var_lnplace/ln_conv/<seed>/` | 0, 1, 2 | to run, if time allows | as `pqn` |
+| `pqn_lambda035` | **Experiment B**: `pqn` with λ = 0.35 | `pqn_lambda035` (`--grid lambda_sweep`, tasks 6–8) | Abdou's clone: `runs/var_lambda/lam035/<seed>/` | 0, 1, 2 | to run (run by Abdou) | as `pqn` |
+| `pqn_lambda050` | **Experiment B**: `pqn` with λ = 0.5 | `pqn_lambda050` (`--grid lambda_sweep`, tasks 9–11) | Abdou's clone: `runs/var_lambda/lam050/<seed>/` | 0, 1, 2 | to run (run by Abdou) | as `pqn` |
+| `pqn_lambda090` | **Experiment B**: `pqn` with λ = 0.9 | `pqn_lambda090` (`--grid lambda_sweep`, tasks 3–5) | Abdou's clone: `runs/var_lambda/lam090/<seed>/` | 0, 1, 2 | to run (run by Abdou) | as `pqn` |
+| `pqn_lambda100` | **Experiment B**: `pqn` with λ = 1 (32-step truncated return) | `pqn_lambda100` (`--grid lambda_sweep`, tasks 0–2) | Abdou's clone: `runs/var_lambda/lam100/<seed>/` | 0, 1, 2 | to run (run by Abdou) | as `pqn` |
+| `pqn_epochs2` | **Experiment C**: `pqn` with 2 update epochs (Table 5) | `pqn_epochs2` (`--grid var_epochs`, tasks 0–2) | `runs/var_epochs/e2/<seed>/` | 0, 1, 2 | to run (`slurm/var_epochs.sbatch`) | as `pqn` |
+| `pqn_epochs4` | **Experiment C**: `pqn` with 4 update epochs | `pqn_epochs4` (`--grid var_epochs`, tasks 3–5) | `runs/var_epochs/e4/<seed>/` | 0, 1, 2 | to run (`slurm/var_epochs.sbatch`) | as `pqn` |
 
 Notes:
-- **`pqn` serves three roles.** It is the method, the λ = 0.65 arm of variation 1, and the "LN
-  everywhere" arm of variation 2's 2 × 2 design:
+- **`pqn` serves four roles.** It is the method, the λ = 0.65 arm of variation 1 and Experiment B,
+  the "LN everywhere" arm of variation 2's 2 × 2 design, and the E = 8 arm of Experiment C:
 
   | | no LN in the convs | LN in the convs |
   |---|---|---|
@@ -23,6 +29,9 @@ Notes:
   | **LN at the dense layer** | `pqn_ln_dense` | `pqn` |
 
   No separate runs exist for these roles.
+- **Config names** (step 09b) are keys of `CONFIGS` in `scripts/train_pqn.py`: `pqn_mario` (= `pqn`) and
+  one entry per variation. `test_variation_configs` checks that each differs from `pqn_mario` in exactly one
+  field. `pqn_ln_dense` and `pqn_ln_conv` are added with Selim's switch.
 - **Shared settings.** All PQN conditions use the same budget (5M env steps summed over 16 envs),
   start at 1-1 and have the 2-1 guard on. They differ from `pqn` in exactly one setting.
   `ddqn` has the same budget with 1 env.

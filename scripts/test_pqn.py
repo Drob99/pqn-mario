@@ -178,10 +178,32 @@ def test_budget_independence() -> None:
     print(f'  PQN eps identical at budgets 1M/5M; lr fixed; DDQN eps floor 0.05 from step {floor_step:,}')
 
 
+
+def test_variation_configs() -> None:
+    """Step 09b: each variation config differs from pqn_mario (the method) in exactly the one field it is about."""
+    from dataclasses import asdict
+    from scripts.train_pqn import CAND5M_GRID, CONFIGS, LAMBDA_SWEEP_GRID, VAR_EPOCHS_GRID, VAR_LAMBDA_GRID
+    strip = lambda run: {k: v for k, v in run.items() if k not in ('name', 'seed')}
+    assert strip(CAND5M_GRID[0]) == CONFIGS['pqn_mario']   # pqn_mario is what the cand5m ln_on runs used
+    assert strip(VAR_LAMBDA_GRID[0]) == CONFIGS['pqn_lambda0']  # ... and lam0 what the step-08c runs used
+    base = asdict(PQNConfig(**CONFIGS['pqn_mario']))
+    expected = {'pqn_lambda0': ('lam', 0.0), 'pqn_lambda035': ('lam', 0.35), 'pqn_lambda050': ('lam', 0.5),
+                'pqn_lambda090': ('lam', 0.9), 'pqn_lambda100': ('lam', 1.0),
+                'pqn_epochs2': ('num_epochs', 2), 'pqn_epochs4': ('num_epochs', 4)}
+    assert set(CONFIGS) == {'pqn_mario', *expected}
+    for name, (field, value) in expected.items():
+        cfg = asdict(PQNConfig(**CONFIGS[name]))
+        assert [k for k in base if cfg[k] != base[k]] == [field] and cfg[field] == value, name
+    assert [(r['name'], r['seed']) for r in LAMBDA_SWEEP_GRID] == [
+        (n, s) for n in ('lam100', 'lam090', 'lam035', 'lam050') for s in (0, 1, 2)]  # §i priority order
+    assert [(r['name'], r['seed']) for r in VAR_EPOCHS_GRID] == [(n, s) for n in ('e2', 'e4') for s in (0, 1, 2)]
+    print(f'  {len(expected)} variation configs: one field each vs pqn_mario; grids in §i order')
+
+
 if __name__ == '__main__':
     for test in (test_lambda_hand_example, test_lambda_zero_is_one_step, test_networks, test_epsilon_and_update,
                  test_guard_and_flags, test_short_runs_and_checkpoint,
-                 test_no_clipping_and_nonfinite_stop, test_budget_independence):
+                 test_no_clipping_and_nonfinite_stop, test_budget_independence, test_variation_configs):
         test()
         print('passed', test.__name__)
     print('PQN_TESTS_OK')

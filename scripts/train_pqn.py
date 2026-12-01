@@ -10,6 +10,8 @@ Runs log to runs/<experiment>/<name>/<seed>/.
   python scripts/train_pqn.py --grid stress --array-index 0 --experiment pqn_stress  # step-07b task 0
   python scripts/train_pqn.py --grid cand5m --array-index 0 --experiment cand5m_pqn --total-env-steps 5000000  # 07c
   python scripts/train_pqn.py --grid var_lambda --array-index 0 --experiment var_lambda --total-env-steps 5000000  # 08c
+  python scripts/train_pqn.py --grid lambda_sweep --array-index 0 --experiment var_lambda --total-env-steps 5000000  # 09b B
+  python scripts/train_pqn.py --grid var_epochs --array-index 0 --experiment var_epochs --total-env-steps 5000000  # 09b C
   python scripts/train_pqn.py --print-grid             # show all tasks
   python scripts/train_pqn.py --name x --no-layernorm --total-env-steps 2000   # a custom run
 """
@@ -51,8 +53,20 @@ CAND5M_GRID = [{'name': f'ln_{"on" if ln else "off"}', **MARIO, 'use_layernorm':
 # Step 08c Variation 1 (PROJECT_LOG): the method (cand5m ln_on) with one-step targets, lambda = 0, seeds 0-2, 5M.
 # The lambda = 0.65 arm is the existing cand5m_pqn/ln_on runs.
 VAR_LAMBDA_GRID = [{'name': 'lam0', **MARIO, 'use_layernorm': True, 'lam': 0.0, 'seed': seed} for seed in (0, 1, 2)]
+# Step 09b (docs/preregistration.md §f, §g): named configs, one per condition id in docs/conditions.md.
+# pqn_mario is the method (= cand5m ln_on); every variation differs from it in exactly one PQNConfig field
+# (checked by test_variation_configs in scripts/test_pqn.py).
+CONFIGS = {'pqn_mario': {**MARIO, 'use_layernorm': True}}
+CONFIGS |= {f'pqn_lambda{tag}': {**CONFIGS['pqn_mario'], 'lam': lam}
+            for tag, lam in (('0', 0.0), ('035', 0.35), ('050', 0.5), ('090', 0.9), ('100', 1.0))}
+CONFIGS |= {f'pqn_epochs{e}': {**CONFIGS['pqn_mario'], 'num_epochs': e} for e in (2, 4)}
+# Experiment B (run from Abdou's account): task order = §i priority, lambda 1 -> 0.9 -> 0.35 -> 0.5; 3 seeds each.
+LAMBDA_SWEEP_GRID = [{'name': f'lam{tag}', **CONFIGS[f'pqn_lambda{tag}'], 'seed': seed}
+                     for tag in ('100', '090', '035', '050') for seed in (0, 1, 2)]
+# Experiment C: epochs 2 first (§i tier 1), then 4; 3 seeds each.
+VAR_EPOCHS_GRID = [{'name': f'e{e}', **CONFIGS[f'pqn_epochs{e}'], 'seed': seed} for e in (2, 4) for seed in (0, 1, 2)]
 GRIDS = {'smoke': SMOKE_GRID, 'diag': DIAG_GRID, 'mario': MARIO_GRID, 'stress': STRESS_GRID, 'cand5m': CAND5M_GRID,
-         'var_lambda': VAR_LAMBDA_GRID}
+         'var_lambda': VAR_LAMBDA_GRID, 'lambda_sweep': LAMBDA_SWEEP_GRID, 'var_epochs': VAR_EPOCHS_GRID}
 
 
 def parse_args() -> argparse.Namespace:

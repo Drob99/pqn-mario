@@ -129,3 +129,114 @@ What I searched, and what I found:
 `starter/verify.py` is run once on `submission/final.pt`, by Muhammet, after rule (a) is applied.
 The output is saved verbatim (`results/heldout/verify_submission.txt`). It is never used to choose
 anything. `verify.py` plays from 1-1 and continues into 2-1 for a model that clears 1-4.
+
+---
+
+# Extension (step 09b): Selim's Experiments B and C
+
+Sections f–j were added in step 09b. §a–§e above are unchanged.
+- Experiment A (LayerNorm placement) is §c; it runs after Selim's PR.
+- Experiment B is the λ sweep (§f). Abdou runs it from his account.
+- Experiment C is the number of update epochs (§g). Omar runs it.
+
+These sections were committed before any of their runs started. S, S̄, seed pairing and "the 08a
+criterion" are as defined above.
+
+**The 08a criterion, two-sided form, for a condition X vs `pqn`:**
+- **"X beats `pqn`"** if:
+  - (a) S(X, s) > S(`pqn`, s) for all three seeds s; AND
+  - (b) S̄(X) − S̄(`pqn`) > max(spread_X, spread_pqn), where spread = max − min of the three S values.
+- **"`pqn` beats X"** is the same with the roles swapped.
+- **Otherwise:** "no difference by our criterion".
+
+At most one of the two can hold.
+
+## (f) Experiment B: λ sweep
+
+- **Conditions.** Only `lam` changes from `pqn`.
+
+  | condition | λ |
+  |---|---|
+  | `pqn_lambda0` (existing, step 08c) | 0 |
+  | `pqn_lambda035` | 0.35 |
+  | `pqn_lambda050` | 0.5 |
+  | `pqn` (method) | 0.65 |
+  | `pqn_lambda090` | 0.9 |
+  | `pqn_lambda100` | 1 |
+
+- **Note on λ = 1.** It is not the full Monte-Carlo episode return. Each rollout is 32 steps per env,
+  and the recursion bootstraps from max Q at the rollout end (and after a 2-1-guard truncation). So
+  λ = 1 gives a 32-step-truncated return, bootstrapped at step 32.
+- **Paper claim** (PQN §5.5, Fig. 6c): λ = 0.65 is best, "by a significant margin" over λ = 0.
+- **Test.** Each λ ∈ {0, 0.35, 0.5, 0.9, 1} vs `pqn`, with the two-sided 08a criterion. The
+  verdicts are:
+  - "λ=X beats 0.65";
+  - "0.65 beats λ=X";
+  - "no difference by our criterion".
+
+  For λ = 0 this is the same rule as §b, so the two verdicts cannot disagree: "0.65 beats λ=0" here
+  ⇔ "λ 0.65 > λ 0" there.
+- **Descriptive only (no verdict):** the λ with the highest S̄ across the six values.
+- **Prediction:** no λ beats 0.65; 0.65 beats λ = 0 and λ = 1. The other comparisons are not
+  predicted.
+- **Caveat.** These are five tests with 3 seeds each and no multiple-comparison correction. Every
+  verdict is reported, including the ones that go against the prediction.
+
+## (g) Experiment C: number of update epochs
+
+- **Conditions.** Only `num_epochs` changes from `pqn`:
+  - `pqn_epochs2` (E = 2, PQN Table 5's value);
+  - `pqn_epochs4` (E = 4);
+  - `pqn` (E = 8, the method).
+- **Unchanged:** 4 minibatches of 128, rollout 16 envs × 32 steps, lr 2.5e-4, the ε schedule (1.0 →
+  0.05 over 300k env steps) and the 5M env-step budget.
+  - So E sets the number of optimizer steps per rollout: 4E (8 / 16 / 32, checked in step 09b).
+  - It also sets the number of times each transition is reused: E.
+- **Primary test (per env step):** `pqn_epochs2` vs `pqn` and `pqn_epochs4` vs `pqn`, with the
+  two-sided 08a criterion. Verdicts: "E=X beats E=8", "E=8 beats E=X", "no difference by our
+  criterion".
+- **Prediction:**
+  - "E=8 beats E=2". We observed this at 1M (step 06b: 8 epochs, v1, helped). Here it is tested at
+    the matched 5M budget with the same ε schedule.
+  - E = 4 lies in between: S̄(E=2) < S̄(E=4) < S̄(E=8). That is descriptive; no criterion verdict is
+    predicted for E = 4.
+- **Secondary, descriptive only (no verdict).** S plotted against:
+  - **Wall-clock hours.** From `updates.csv` (`steps_per_s`) and `summary.json` (`wall_clock_s`).
+    Speeds depend on the node, so the node and GPU type are reported next to each curve.
+  - **Optimizer updates** = (env steps / 512) × 4E.
+
+  These two curves show whether extra reuse is worth its compute. They do not change the verdict.
+
+## (h) Experiment A diagnostics
+
+- **What.** The per-layer mean activation norm *before* normalisation, on one fixed batch of
+  observations.
+  - Computed from the final checkpoint of each condition in the LN-placement 2 × 2: `pqn`,
+    `pqn_noln`, `pqn_ln_dense`, `pqn_ln_conv`.
+  - Script: `scripts/activation_norms.py` (Selim), run in step 12.
+- **Descriptive only.** It explains the §c verdict; it never changes it.
+- The fixed batch must come from training levels (1-1), never 2-1.
+
+## (i) Priority if compute or time runs short
+
+This is fixed now, so dropping a run later is not a choice made after seeing results.
+
+| tier | conditions |
+|---|---|
+| 1 | `pqn_ln_dense`, `pqn_lambda100`, `pqn_epochs2` |
+| 2 | `pqn_lambda090`, `pqn_lambda035`, `pqn_epochs4`, `pqn_ln_conv` |
+| 3 | `pqn_lambda050` |
+
+- Within an experiment, runs are launched in this order (the sbatch task order follows it).
+- **Every run that starts is reported**, whether it finishes or not. An unfinished run is reported
+  with the env steps it reached, and it gets no verdict.
+- **Accounts.** B runs from Abdou's account; its run paths are in his clone
+  (`runs/var_lambda/lam<value>/<seed>/`). If his account cannot finish them by Wed 2 Dec 16:00,
+  Omar runs the end of the list (in §i order) from his account.
+
+## (j) Held-out for the new conditions
+
+- Only the final checkpoint of every new condition is evaluated: `pqn_lambda035`, `pqn_lambda050`,
+  `pqn_lambda090`, `pqn_lambda100`, `pqn_epochs2` and `pqn_epochs4`.
+- The protocol is §d exactly: 2-1, K = 10, the same n_i, metrics and aggregation.
+- It runs once, by Muhammet, after the submission is fixed. It is never used to choose anything.
