@@ -30,3 +30,8 @@ docs/papers/*.pdf
 
 # test runs written by scripts/test_*.py
 runs/test_*/
+
+# Model packages for teammates (step07): large files stay local; only each package's README is tracked
+share/**
+!share/**/
+!share/**/README.md

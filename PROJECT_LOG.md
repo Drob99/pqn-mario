@@ -640,3 +640,36 @@ Runs: 4 tasks, LayerNorm on/off × seeds 0 and 1, 1M env steps each.
   - no clear before 500k in either LN-on seed (the combination does not add up);
   - a clear share above 0.7 (much better than predicted);
   - LN-off diverging (|Q| above 1,200).
+
+**step07 (a): checks and submission.**
+- `python scripts/test_pqn.py` → PQN_TESTS_OK. New check: absolute ε at 0/150/300/9,000 steps →
+  1.0 / 0.525 / 0.05 / 0.05 with total_steps 10,000.
+- `train_pqn.py --grid mario --print-grid` → 0 ln_on s0, 1 ln_on s1, 2 ln_off s0, 3 ln_off s1.
+  The smoke and diag grids are unchanged.
+- CPU, 2,000 steps, tasks 0 and 3 → 2,048 steps each. Config as intended (num_epochs 8, eps_finish
+  0.05, eps_decay_steps 300,000, scale 1/15, LN on/off). Logged ε at 2,048 = 0.99351 (expected
+  1 − 0.95 × 2048/300k).
+- **Submitted 56818353** `slurm/pqn_mario.sbatch` (array 0–3, A100|V100, 12 CPUs, 55 min) at
+  2026-12-01T03:50 from cn509-07-l, code e49d438 → `runs/pqn_mario/ln_{on,off}/{0,1}`.
+  - All 4 tasks landed on V100.
+  - Task 0 was at 675k steps after 10 min (1,112 steps/s); ε stays at 0.05 after 300k.
+
+**step07 (b): submission/agent.py and share/smoke_models/.**
+- `submission/agent.py` rebuilds the Q-network with `pqn_net.build_pqn_net`.
+  - `use_layernorm` is read from the checkpoint; it defaults to False for starter DDQN checkpoints,
+    which have the same parameter names.
+  - So one file loads both kinds of checkpoint.
+- Q-values equal the original loaders' on 64 random inputs: max |ΔQ| = 0.0 for all four models.
+- `verify.py`, run from a fresh copy of starter/ with agent.py + pqn_net.py and PYTHONPATH unset:
+
+  | model | stages cleared | score |
+  |---|---|---|
+  | ddqn_scratch_s1 | 1 | 18,800 |
+  | ddqn_explorego_s0 | 2 | 42,250 |
+  | pqn_explore_s1 | 1 | 18,800 |
+  | pqn_reuse_s0 | 1 | 19,850 |
+
+  The starter's own agent.py gives identical results on the two DDQN models. No game reached 2-1
+  (≤ 2 stages cleared).
+- Package: `share/smoke_models.zip`, 21,159,644 bytes. Only README.md is tracked; the checksums
+  were re-checked from the extracted zip (all OK).
