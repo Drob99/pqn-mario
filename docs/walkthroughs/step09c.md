@@ -42,3 +42,8 @@
 5. **`docs/checkpoint_access.md`.** How access works, that the top folder cannot be listed, the
    exact checkpoint file names (PQN rounded to 512-step rollouts, DDQN on round numbers), one row
    per condition with its path and status, and the three `ls` commands Muhammet runs himself.
+
+## Follow-up (Omar approved)
+
+`.cache` and `cs224-mario/.claude` were made private (chmod 700). The same walk now finds 22,711 readable
+files, all inside the `cs224-mario` working tree. The submission checkpoint is still readable at every level.

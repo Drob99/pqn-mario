@@ -1214,3 +1214,4 @@ Not submitted: waiting for Omar's approval.
 - **Two leftovers, not changed** (they need Omar's OK): `.cache/` (public package files) and
   `cs224-mario/.claude/scheduled_tasks.lock` (a Claude Code session lock).
 - `docs/checkpoint_access.md` lists every checkpoint path that §d/§j need, and Muhammet's own check.
+- 2026-12-02 02:04 (Omar approved): chmod 700 on /ibex/user/abdaob0b/.cache and cs224-mario/.claude. annayem can now read only cs224-mario working files: 22,711 files (.venv, runs, results, docs, dcgm, scripts, report, src, slurm, starter, share, submission, 5 top-level files). The submission checkpoint is still readable.

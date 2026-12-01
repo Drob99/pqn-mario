@@ -45,3 +45,11 @@ Questions for Omar:
 
 Suggested next step: Muhammet runs his access check (muhammet-01) and posts the result.
 Walkthrough:             docs/walkthroughs/step09c.md
+
+FOLLOW-UP (Omar approved Q1)
+  chmod 700 /ibex/user/abdaob0b/.cache /ibex/user/abdaob0b/cs224-mario/.claude -> drwx------ both
+  walk of what "other" can reach -> 22,711 files, all under cs224-mario: .venv 21,624, runs 766, results 95,
+    docs 63, dcgm 37, scripts 34, report 34, src 15, slurm 15, starter 14, share 8, submission 1, + 5 top-level
+    files (README.md, PROJECT_LOG.md, requirements.lock.txt, .gitignore, CS224_Final_Project_v1.1.zip)
+  runs/cand5m_pqn/ln_on/1/checkpoints/final.pt -> still readable
+  Questions for Omar: none.
