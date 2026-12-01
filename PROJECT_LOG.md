@@ -1194,3 +1194,23 @@ Not submitted: waiting for Omar's approval.
   grid; the tree was clean with HEAD = origin/main = 12d0e5b; the end is before Wed 08:00 if the tasks start by
   05:00, because of the 3 h limit). `sbatch slurm/var_lambda_sweep.sbatch` gave job **56893916** at
   2026-12-02 01:38:43, array 0-11%12, pending (Priority) at submission.
+
+## step09c — checkpoint read access for Muhammet (2026-12-02)
+
+- This is option A from step 09, approved: `setfacl -m u:annayem:x /ibex/user/abdaob0b`
+  (traverse only). The getfacl output now has the line `user:annayem:--x`, with mask `--x` and
+  `other::---`. Abdou has no Ibex account, so only one user is added.
+- **Audit before opening.** No tokens, keys, `.env` files or credentials were found anywhere.
+  CLAUDE.md, CLAUDE.md.bak, .bashrc.bak and docs/tasks/*.md were already 600.
+- **Made private (Omar approved).**
+  - chmod 600: the history bundle, claude-settings.json.bak, idents_before.txt and idents_after.txt;
+  - chmod 700: pqn-mario-clean/ and cs224/ (hw6);
+  - chmod o-rx: cs224-mario/.git.
+- **What annayem can now read:** 22,719 files, of which 22,700 are inside cs224-mario
+  (21,624 in .venv, 757 in runs) and 19 are in .cache/uv (the git-filter-repo wheel).
+  - That includes 538 `.pt` files.
+  - The submission checkpoint `runs/cand5m_pqn/ln_on/1/checkpoints/final.pt` is readable at every
+    level of its path.
+- **Two leftovers, not changed** (they need Omar's OK): `.cache/` (public package files) and
+  `cs224-mario/.claude/scheduled_tasks.lock` (a Claude Code session lock).
+- `docs/checkpoint_access.md` lists every checkpoint path that §d/§j need, and Muhammet's own check.
