@@ -8,6 +8,7 @@ Training loop (03a-2): rollouts from src/vec_env.py, per-update and per-episode 
 """
 import csv
 import dataclasses
+import math
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -33,7 +34,7 @@ class PQNConfig:
     gamma: float = 0.99
     lam: float = 0.65            # lambda of the lambda-returns
     lr: float = 2.5e-4
-    max_grad_norm: float = 10.0
+    max_grad_norm: float | None = 10.0  # None: no clipping (step07b stress test); the norm is still logged
     eps_start: float = 1.0
     eps_finish: float = 0.001
     eps_decay: float = 0.1       # fraction of the run over which epsilon decays linearly
@@ -119,7 +120,9 @@ class PQNAgent:
                 loss = td_loss + cfg.l2_final * final_layer_l2(self.net)
                 self.optimizer.zero_grad()
                 loss.backward()
-                grad_norm = torch.nn.utils.clip_grad_norm_(self.net.parameters(), cfg.max_grad_norm)
+                # max_norm = inf never rescales, but still returns the pre-clip norm for the log
+                max_norm = math.inf if cfg.max_grad_norm is None else cfg.max_grad_norm
+                grad_norm = torch.nn.utils.clip_grad_norm_(self.net.parameters(), max_norm)
                 self.optimizer.step()
                 for key, value in (('td_loss', td_loss), ('grad_norm', grad_norm),
                                    ('q_abs_mean', q.abs().mean()), ('q_abs_max', q.abs().max())):
@@ -239,7 +242,7 @@ def train_pqn(cfg: PQNConfig) -> dict:
     for i in range(cfg.num_envs):
         episodes.start(i, {k: infos[k][i] for k in ('world', 'stage')})
     update_file = open(run_dir / 'updates.csv', 'w', newline='')
-    writer, env_steps, q0, t0 = None, 0, None, time.perf_counter()
+    writer, env_steps, q0, t0, stopped_at = None, 0, None, time.perf_counter(), None
     while env_steps < cfg.total_steps:
         r = collect_rollout(envs, agent, state, episodes, env_steps)
         env_steps += r['action'].numel()
@@ -257,14 +260,20 @@ def train_pqn(cfg: PQNConfig) -> dict:
             writer.writeheader()
         writer.writerow(row)
         update_file.flush()
+        if not all(math.isfinite(v) for v in logs.values()):  # diverged: a result to record, not a crash
+            stopped_at = env_steps
+            print(f'non-finite update at {env_steps} env steps: {logs}; stopping', flush=True)
+            break
         if env_steps % cfg.checkpoint_every < T * N:
             save_checkpoint(agent, run_dir / 'checkpoints' / f'step_{env_steps:08d}.pt')
     envs.close()
-    save_checkpoint(agent, run_dir / 'checkpoints' / 'final.pt')
+    if stopped_at is None:  # a diverged network is not worth saving
+        save_checkpoint(agent, run_dir / 'checkpoints' / 'final.pt')
     wall = time.perf_counter() - t0
     summary = {'config': dataclasses.asdict(cfg), 'git_commit': git_commit(), 'seed': cfg.seed, **machine_info(),
                'total_env_steps': env_steps, 'episode_end_counts': episodes.end_counts,
                'guard_events': episodes.end_counts['2-1_guard'], 'q_bound_raw': q_bound_raw(cfg),
+               'stopped_nonfinite_at': stopped_at,
                'wall_clock_s': round(wall, 1),
                'steps_per_s': round(env_steps / wall, 1),
                'peak_gpu_memory_bytes': torch.cuda.max_memory_allocated() if torch.cuda.is_available() else None}

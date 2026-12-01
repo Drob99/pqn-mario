@@ -7,6 +7,7 @@ Runs log to runs/<experiment>/<name>/<seed>/.
   python scripts/train_pqn.py --array-index 3          # smoke task 3
   python scripts/train_pqn.py --grid diag --array-index 2 --experiment pqn_diag   # step-06a task 2
   python scripts/train_pqn.py --grid mario --array-index 0 --experiment pqn_mario  # step-07 task 0
+  python scripts/train_pqn.py --grid stress --array-index 0 --experiment pqn_stress  # step-07b task 0
   python scripts/train_pqn.py --print-grid             # show all tasks
   python scripts/train_pqn.py --name x --no-layernorm --total-env-steps 2000   # a custom run
 """
@@ -39,7 +40,9 @@ DIAG_GRID = [
 MARIO = {'reward_scale': 1 / 15, 'num_epochs': 8, 'eps_finish': 0.05, 'eps_decay_steps': 300_000}
 MARIO_GRID = [{'name': f'ln_{"on" if ln else "off"}', **MARIO, 'use_layernorm': ln, 'seed': seed}
               for ln in (True, False) for seed in (0, 1)]
-GRIDS = {'smoke': SMOKE_GRID, 'diag': DIAG_GRID, 'mario': MARIO_GRID}
+# Step 07b stress test (PROJECT_LOG): pqn_mario with gradient clipping OFF, same 4 tasks.
+STRESS_GRID = [dict(run, max_grad_norm=None) for run in MARIO_GRID]
+GRIDS = {'smoke': SMOKE_GRID, 'diag': DIAG_GRID, 'mario': MARIO_GRID, 'stress': STRESS_GRID}
 
 
 def parse_args() -> argparse.Namespace:

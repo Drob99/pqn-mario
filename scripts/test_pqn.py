@@ -133,9 +133,32 @@ def test_short_runs_and_checkpoint() -> None:
               f'|Q|max ratio {float(last["q_abs_max_ratio"]):.2f}, {summary["steps_per_s"]} steps/s')
 
 
+def test_no_clipping_and_nonfinite_stop() -> None:
+    """Step 07b. max_grad_norm=None gives the same update as an unreachable clip (1e12), unlike a tight one;
+    a run with an absurd learning rate goes non-finite and stops cleanly, without a final.pt."""
+    batch = [torch.randint(0, 256, (128, *STATE), dtype=torch.uint8), torch.randint(0, ACTIONS, (128,)),
+             torch.randint(0, ACTIONS, (128,)), 100 * torch.randn(128)]
+    params = {}
+    for clip in (None, 1e12, 1e-3):
+        torch.manual_seed(0)  # same initial weights and minibatch order for all three
+        agent = PQNAgent(STATE, ACTIONS, PQNConfig(device='cpu', max_grad_norm=clip, num_epochs=1, num_minibatches=1))
+        logs = agent.update(*batch)
+        params[clip] = torch.cat([p.flatten() for p in agent.net.parameters()])
+    assert torch.equal(params[None], params[1e12]) and not torch.equal(params[None], params[1e-3])
+    assert logs['grad_norm'] > 1e-3  # the pre-clip norm is what is logged
+    cfg = PQNConfig(device='cpu', num_envs=4, total_steps=4000, use_layernorm=False, max_grad_norm=None,
+                    lr=1e6, experiment='test_pqn_nonfinite', checkpoint_every=10**9)
+    summary = train_pqn(cfg)
+    run = REPO_ROOT / 'runs' / cfg.experiment / '0'
+    assert summary['stopped_nonfinite_at'] is not None and summary['total_env_steps'] < 4000, summary
+    assert not (run / 'checkpoints' / 'final.pt').exists()
+    print(f"  lr=1e6, no clipping: stopped at {summary['stopped_nonfinite_at']} env steps")
+
+
 if __name__ == '__main__':
     for test in (test_lambda_hand_example, test_lambda_zero_is_one_step, test_networks, test_epsilon_and_update,
-                 test_guard_and_flags, test_short_runs_and_checkpoint):
+                 test_guard_and_flags, test_short_runs_and_checkpoint,
+                 test_no_clipping_and_nonfinite_stop):
         test()
         print('passed', test.__name__)
     print('PQN_TESTS_OK')
