@@ -67,6 +67,8 @@ def test_networks() -> None:
 def test_epsilon_and_update() -> None:
     cfg = PQNConfig(device='cpu', total_steps=1000)
     assert [round(epsilon(s, cfg), 4) for s in (0, 50, 100, 500)] == [1.0, 0.5005, 0.001, 0.001]
+    absolute = PQNConfig(eps_finish=0.05, eps_decay_steps=300, total_steps=10_000, device='cpu')  # step07
+    assert [round(epsilon(s, absolute), 4) for s in (0, 150, 300, 9_000)] == [1.0, 0.525, 0.05, 0.05]
     for use_ln in (True, False):
         cfg.use_layernorm, cfg.l2_final = use_ln, 1e-3
         agent = PQNAgent(STATE, ACTIONS, cfg)

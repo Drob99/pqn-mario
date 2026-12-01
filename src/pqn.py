@@ -37,6 +37,7 @@ class PQNConfig:
     eps_start: float = 1.0
     eps_finish: float = 0.001
     eps_decay: float = 0.1       # fraction of the run over which epsilon decays linearly
+    eps_decay_steps: int = 0     # if > 0: decay over this many env steps instead (absolute; step07)
     use_layernorm: bool = True
     l2_final: float = 0.0        # eta of PQN Eq. (9) on the final layer only; off by default
     reward_scale: float = 1.0    # rewards are multiplied by this before learning
@@ -50,8 +51,10 @@ class PQNConfig:
 
 
 def epsilon(env_steps: int, cfg: PQNConfig) -> float:
-    """Linear from eps_start to eps_finish over the first eps_decay x total_steps env steps, then flat."""
-    frac = min(env_steps / (cfg.eps_decay * cfg.total_steps), 1.0)
+    """Linear from eps_start to eps_finish over the first eps_decay_steps env steps (or, if that is 0,
+    eps_decay x total_steps), then flat. Absolute steps keep the schedule fixed when the budget changes."""
+    decay_steps = cfg.eps_decay_steps or cfg.eps_decay * cfg.total_steps
+    frac = min(env_steps / decay_steps, 1.0)
     return cfg.eps_start + frac * (cfg.eps_finish - cfg.eps_start)
 
 
