@@ -38,3 +38,6 @@ share/**
 
 # Local working rules for the coding assistant; not part of the project (removed from history in step08d).
 CLAUDE.md
+
+# Task files are shared on WhatsApp, not in the repo (step09).
+docs/tasks/
