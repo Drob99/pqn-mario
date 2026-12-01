@@ -59,15 +59,15 @@ the most direct test of that claim on Mario.
 - **What S counts.**
   - No episode in the window cleared more than 2 stages. So S ≈ (share clearing 1-1) +
     (share also clearing 1-2).
-  - LN-on's lead comes mostly from 1-2: about 30% of its episodes clear 1-2, against 1–9% for LN-off.
+  - LN-on's lead comes mostly from 1-2: 30–36% of its episodes clear 1-2, against 0.5–9% for LN-off.
 - **Shape of the curves.**
   - Both conditions plateau from about 2M; LN-on is above LN-off throughout.
   - From about 3M, LN-on starts clearing 1-2 and climbs again. LN-off does not.
 - **Stability.**
   - No run diverged. Max |Q| is 1,360–1,470 raw in all runs, below the 3,200 bound that includes the
     stage bonuses.
-  - LN-off's pre-clip gradient norms are 3× larger (about 31 vs about 10). So clipping at 10 is active
-    in nearly every LN-off update, and in about half of the LN-on updates.
+  - LN-off's pre-clip gradient norms are 3× larger (median about 31 vs about 10). Clipping at 10 is
+    active in 99.4–99.9% of LN-off updates and in 48–51% of LN-on updates (counted from updates.csv).
   - That fits 07b, where clipping changed nothing visible: the LN effect here is on learning speed and
     progress, not on blow-ups.
 - **What this is not.** These are training episodes at ε = 0.05, started at 1-1. They are not
