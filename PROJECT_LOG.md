@@ -1145,3 +1145,10 @@ step09b-0 (b37ac4f).
 1,300 CPUs, 16 TB and 1,300 running jobs. In use at 18:45: 5 GPUs and 44 CPUs.
 `slurm/var_epochs.sbatch` uses array 0-5%6, the same resources as cand5m_pqn, and 3 h.
 Not submitted: waiting for Omar's approval.
+
+**step09b submitted.**
+- Omar approved, and the pre-registration commit cdf534f was confirmed on origin/main first.
+- `sbatch slurm/var_epochs.sbatch` gave job **56875247** at 2026-12-01 18:59:25 (array 0-5%6).
+  Tasks 0–2 are E = 2, seeds 0–2; tasks 3–5 are E = 4, seeds 0–2.
+- At submission: task 0 running, tasks 1–5 pending (Priority).
+- var_lambda 56868178: all 3 tasks COMPLETED (unread; analysis is Abdou's).
