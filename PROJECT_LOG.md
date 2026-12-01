@@ -858,3 +858,8 @@ b equals a run of budget b if nothing in training reads the total budget.
 - PQN: 6 × ≤ 3 h; slowest measured pqn_mario-type speed 834 steps/s → 1.7 h.
 - DDQN: 3 × ≤ 16 h; slowest measured 128 steps/s → 10.9 h.
 - Both arrays were approved in the step07c prompt.
+
+**step07c submitted** (after commit b1ee2e4, which holds the criterion above):
+- PQN job 56840622, array 0-5. Tasks 0–2: LN on, seeds 0–2; tasks 3–5: LN off, seeds 0–2.
+- DDQN job 56840623, array 0-2. Task i = seed i.
+- Both were pending (Priority) at submission. No result has been looked at.
