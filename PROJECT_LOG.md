@@ -1074,3 +1074,34 @@ PR text. `~/.claude/settings.json` now has `"attribution": {"commit": "", "pr": 
   - Jobs 56840882 (DDQN) and 56868178 (var_lambda) kept running and logging.
   - 56868178 started at the old 3b2ba3b. Its summary.json will record the new HEAD when it
     finishes, because `git_commit()` is called at the end. The training code is identical in both.
+
+## step09 — pre-registration and conditions, before any new result (2026-12-01, ~18:10)
+
+**Group.**
+- Omar (lead), Muhammet and Abdou (Ibex); Selim and Ans (no Ibex).
+- Deadline: Fri 4 Dec 23:59, on Blackboard.
+- Task files are in `docs/tasks/`. They are git-ignored, because they are shared on WhatsApp.
+- `docs/report_plan.md` and `docs/group/*.pdf` were committed unchanged (step09a, ab8b107).
+
+**Frozen in this commit, before the results they govern:**
+- `docs/conditions.md`: the six condition ids, with their paths and status.
+- `docs/preregistration.md`:
+  - (a) Submission rule: highest-S seed of `pqn`, final checkpoint. This selects **seed 1** (S 1.2826).
+  - (b) Variation 1 criterion: unchanged from f3a7998.
+  - (c) Variation 2: gap fraction f with thresholds 0.75 / 0.25, plus the 08a criterion (a)/(b).
+  - (d) Held-out protocol on 2-1: K = 10, NOOP starts with fixed n_i, every `pqn`/`ddqn` checkpoint,
+    final checkpoints for the others, a random reference, mean ± std over seeds.
+  - (e) `verify.py` run once on the submission.
+
+**Check before freezing.**
+- No 2-1 or `verify.py` number exists for any checkpoint governed by these rules.
+- The only `verify.py` outputs are on `pretrained.pt` and the four 1M smoke models; none reached 2-1.
+- The 06a evaluation used 3-1 and 1-1.
+- Every summary has 0 guard events, and no episode ever left world 1.
+- At commit time var_lambda (56868178) was still running and unread.
+
+**Provenance fix.**
+- `src/pqn.py` and `scripts/ddqn_ref.py` now read `git_commit` at the start of a run, not at the end.
+- Five past runs had recorded a commit that landed during the run, but the training code was the
+  same at both commits. Listed in `docs/history_commit_map.txt`.
+- The running jobs (56840882, 56868178) are untouched and will record their end-time HEAD.

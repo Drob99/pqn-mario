@@ -69,12 +69,13 @@ def main() -> None:
     run_dir.mkdir(parents=True, exist_ok=True)
     cfg, built = configure_starter(args.total_env_steps, args.seed, run_dir)
     seed_everything(args.seed)
+    commit = git_commit()  # at the start: the code that actually runs (commits may land during a run)
     t0 = time.perf_counter()
     agent, actions, _ = train.train_agent(cfg, args.total_env_steps)
     wall = time.perf_counter() - t0
     train.save_policy(agent, train.OUT_DIR / 'final.pt', actions)
     log = built[0].log
-    summary = {'config': dataclasses.asdict(cfg), 'git_commit': git_commit(), 'seed': args.seed, **machine_info(),
+    summary = {'config': dataclasses.asdict(cfg), 'git_commit': commit, 'seed': args.seed, **machine_info(),
                'total_env_steps': built[0].env_steps, 'episode_end_counts': log.end_counts,
                'guard_events': log.end_counts['2-1_guard'], 'wall_clock_s': round(wall, 1),
                'steps_per_s': round(built[0].env_steps / wall, 1),

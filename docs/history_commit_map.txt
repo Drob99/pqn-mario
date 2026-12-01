@@ -50,3 +50,21 @@ e49d4383fa1b2f8473d1d50b899c1f131b83b877 9514edc426ac9f18a3759332ddefed88c56d19c
 e8659b88b7139c02d1ddbfcd95cc890a9de31661 fc84ebc9ddad62b319d815e01489f712dcb0a92d
 f4203eab16824b843c647775b6d5986cb183e630 a2fc0386b0efef6b58a96b82e266853d411e6c01
 faaf0c0e6225fed5b573200cd3d8269e8194c1d7 dfc2a696c2dc7dccaaf542a11bc05b2988ec2adb
+
+# Provenance note (step 09). Until step 09, src/pqn.py and scripts/ddqn_ref.py read git_commit when the run ENDED
+# (summary.json is written last). A commit that landed during a run was therefore recorded instead of the code that
+# ran. Runs where the recorded hash differs from the commit at start (Slurm "START ... commit=" line, or the commit
+# history at start time); in every case the training code is the same at both commits (git diff of src/, starter/,
+# scripts/train_pqn.py, scripts/ddqn_ref.py), except as noted:
+#   runs/cand5m_pqn/ln_on/0          ran b1ee2e4 (new bd48de8), recorded c60d378 (aa81760): only slurm/cand5m_ddqn.sbatch changed
+#   runs/pqn_mario/ln_{on,off}/{0,1} ran e49d438 (9514edc), recorded dfd2da9 (5dd96c5): only submission/agent.py added
+#   runs/pqn_smoke/ln_on_rs15/0      ran 3b81354 (6fb1d77), recorded d881cbc (9601e42): only src/explore_go.py added (unused)
+#   runs/ddqn_ref/0                  ran 3b81354 (6fb1d77), recorded db4f5d9 (9f4ce21): scripts/ddqn_ref.py's episode-log
+#                                    line changed to log Explore-Go's counted steps; identical for plain DDQN
+#   runs/pqn_stress/*/*              ran c35c3ff (365c5d4), recorded "c35c3ff-dirty": uncommitted tracked files at the end
+#   runs/test_*                      CPU test runs, "-dirty" by design (made during development)
+# Running at step 09 (they still read the hash at the end; not touched):
+#   runs/cand5m_ddqn/{0,1,2}         job 56840882, started at c60d378 (aa81760)
+#   runs/var_lambda/lam0/{0,1,2}     job 56868178, started at 3b2ba3b (1ae9ef1)
+#   Their summary.json will hold the HEAD at their end time (new history). The training code is the same at both.
+# From step 09 on, both runners read git_commit at the START of the run.

@@ -235,6 +235,7 @@ def train_pqn(cfg: PQNConfig) -> dict:
     """Run PQN for cfg.total_steps env steps; log to runs/<experiment>/<seed>/; return the summary."""
     run_dir = REPO_ROOT / 'runs' / cfg.experiment / str(cfg.seed)
     run_dir.mkdir(parents=True, exist_ok=True)
+    commit = git_commit()  # at the start: the code that actually runs (commits may land during a run)
     seed_everything(cfg.seed)
     agent, envs = PQNAgent((4, 64, 84), len(ACTIONS), cfg), make_vec_env(cfg.num_envs, cfg.start, seed=cfg.seed)
     obs, infos = envs.reset(seed=cfg.seed)
@@ -270,7 +271,7 @@ def train_pqn(cfg: PQNConfig) -> dict:
     if stopped_at is None:  # a diverged network is not worth saving
         save_checkpoint(agent, run_dir / 'checkpoints' / 'final.pt')
     wall = time.perf_counter() - t0
-    summary = {'config': dataclasses.asdict(cfg), 'git_commit': git_commit(), 'seed': cfg.seed, **machine_info(),
+    summary = {'config': dataclasses.asdict(cfg), 'git_commit': commit, 'seed': cfg.seed, **machine_info(),
                'total_env_steps': env_steps, 'episode_end_counts': episodes.end_counts,
                'guard_events': episodes.end_counts['2-1_guard'], 'q_bound_raw': q_bound_raw(cfg),
                'stopped_nonfinite_at': stopped_at,
