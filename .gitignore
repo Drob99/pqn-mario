@@ -35,3 +35,6 @@ runs/test_*/
 share/**
 !share/**/
 !share/**/README.md
+
+# Local working rules for the coding assistant; not part of the project (removed from history in step08d).
+CLAUDE.md

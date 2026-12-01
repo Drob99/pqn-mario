@@ -1039,3 +1039,38 @@ clone without checkpoints.
 - Job **56868178**, array 0-2: task i = λ 0, seed i. Pending (Priority) at submission, 2026-12-01 ~17:13.
 - Logs: `runs/var_lambda/lam0/<seed>/`; Slurm output in `runs/var_lambda/var_lambda-56868178_<i>.out`.
 - No result has been looked at. Analysis: Abdou.
+
+## step08d — history cleaned before teammates clone (2026-12-01)
+
+**Rule from now on (Omar; added to the local CLAUDE.md, "Working protocol" item 8).** No Co-Authored-By,
+"Generated with Claude Code", Claude-Session or any other AI attribution line in commit messages or
+PR text. `~/.claude/settings.json` now has `"attribution": {"commit": "", "pr": ""}`.
+
+**What changed (one approved history rewrite + force-push).**
+- **Backup first.**
+  - `/ibex/user/abdaob0b/cs224-mario-backup-2026-12-01.bundle` (17.6 MB, all refs, old HEAD
+    3b2ba3b). `git bundle verify` passes and a clone of it has 49 commits.
+  - The rules file was copied to `/ibex/user/abdaob0b/CLAUDE.md.bak`.
+- **The rewrite** was done in a fresh clone with `git filter-repo` 2.47.0 (installed with
+  `uv tool install`, outside the project venv).
+  - The rules file was removed from every commit.
+  - 49 attribution lines were removed (all `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`).
+  - 5 content lines naming the rules file or the assistant were reworded neutrally (Omar's choice).
+  - Authors, committers and dates are unchanged (compared commit by commit).
+  - The final tree is identical to the old HEAD minus the rules file.
+- **One commit was dropped:** d13f018 (step01 housekeeping), which changed only the rules file. Its
+  PROJECT_LOG citation was reworded.
+- **Hash citations.**
+  - 79 citations of 26 old hashes in PROJECT_LOG.md, docs/ and results/ were replaced with the new
+    hashes, in commit b05eee5.
+  - `docs/history_commit_map.txt` lists old → new for all 49 commits. Use it for the `git_commit`
+    fields in `runs/**/summary.json`, which were written at run time and keep the old hashes.
+- **The step00 commit is now 0caf77d** (was 83456df). Starter checks use
+  `git diff --stat 0caf77d -- starter/`.
+- **Force-pushed** with a lease on 3b2ba3b. `git ls-remote origin` showed refs/heads/main = b05eee5.
+- **Working repo.** Reset to origin/main; the rules file was restored from the .bak and is now
+  git-ignored.
+  - `runs/` was untouched: 405 finished-run files have the same path, size and mtime.
+  - Jobs 56840882 (DDQN) and 56868178 (var_lambda) kept running and logging.
+  - 56868178 started at the old 3b2ba3b. Its summary.json will record the new HEAD when it
+    finishes, because `git_commit()` is called at the end. The training code is identical in both.
