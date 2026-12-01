@@ -1173,3 +1173,20 @@ Not submitted: waiting for Omar's approval.
   references are on page 9.
 - **`refs.bib`:** only fields read from a source we checked. Two gaps remain: Double DQN's AAAI
   booktitle/pages, and the page range of Machado et al. (JAIR 61).
+
+## step09d — Experiment B from Omar's account (2026-12-02)
+
+- **2026-12-02:** Abdou has no Ibex access, so B runs from Omar's account per the §i fallback.
+  The criteria are unchanged (docs/preregistration.md §a–§j are not edited).
+- `slurm/var_lambda_sweep.sbatch` is a copy of `var_epochs.sbatch` with:
+  - the job name;
+  - `--array=0-11%12`;
+  - `--output runs/var_lambda/`;
+  - `--grid lambda_sweep --experiment var_lambda`.
+
+  Its 12 tasks are in §i order: λ = 1, 0.9, 0.35, 0.5, each × seeds 0–2. Outputs go to
+  `runs/var_lambda/lam{100,090,035,050}/<seed>/`.
+  The new name keeps `slurm/var_lambda.sbatch` (the step-08c λ = 0 script, as run) unchanged.
+- **Usage at 01:36:** DDQN 56840882 and Experiment C 56875247 are all COMPLETED. Only the 8-CPU
+  allocation is running (0 GPUs). B needs 12 GPUs and 144 CPUs, within the per-user limits of 24 GPUs
+  and 1,300 CPUs, so the throttle is %12.
