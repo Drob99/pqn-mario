@@ -904,3 +904,57 @@ b equals a run of budget b if nothing in training reads the total budget.
   - What would count against it: either (a) or (b) failing.
   - This is the opposite of my step07c prediction for the old metric. The reason is the ceiling
     argument above, not any new data.
+
+## step08a — group decision; cand5m ablation verdict, PQN only (2026-12-01)
+
+**Group decision (1 Dec 2026, logged as given by Omar): we go with PQN.**
+- This is the group's decision. Its inputs were:
+  - the smoke-test memo, `results/smoke/SUMMARY.md` (step06b: measured cost table, decision table at
+    P = 6, H = 48);
+  - the step07b update (`docs/status/step07b.md`, `results/smoke/preflight.md`): the pre-flight failed
+    narrowly on first clear but passed on share; there was no instability without LN or clipping.
+- **The cand5m labels are now final:**
+  - baseline = `runs/cand5m_ddqn` (job 56840882);
+  - method = `runs/cand5m_pqn/ln_on`;
+  - ablation = `runs/cand5m_pqn/ln_off` (both from job 56840622).
+
+**Ablation verdict (amended criterion, 22e0d06, applied as written), before DDQN has finished.**
+- **Runs.** All 6 tasks of 56840622 COMPLETED (exit 0) at 5,000,192 env steps, git c60d378.
+  - 2-1 guard events: 0 in every run. The count from episodes.csv equals summary.json.
+  - Non-finite stops: none.
+- **S** (mean `stages_cleared` over episodes ending in (E − 500k, E]), seeds 0 / 1 / 2:
+
+  | condition | S | episodes in window |
+  |---|---|---|
+  | LN-on | 1.2404 / 1.2826 / 1.2706 | 811 / 789 / 787 |
+  | LN-off | 0.8922 / 0.8616 / 0.8323 | 918 / 925 / 972 |
+
+  - (a) LN-on is higher in all 3 pairs.
+  - (b) The difference of means is 0.4025, larger than the larger spread, 0.0599 (LN-off; LN-on's
+    is 0.0422).
+- **Verdict: "LN-on > LN-off".**
+- S was checked independently with awk on episodes.csv; it agrees to 4 decimals.
+
+**Secondary (not decisive), seeds 0 / 1 / 2:**
+
+| condition | 1-1 clear share, last 500k (mean of 5 windows) | max abs Q raw, whole run (bound with stage bonuses: 3,200) | TD loss raw, last 500k | median pre-clip grad norm |
+|---|---|---|---|---|
+| LN-on | 0.945 / 0.925 / 0.935 | 1,361 / 1,437 / 1,416 | 525 / 644 / 603 | 9.6 / 10.3 / 10.1 |
+| LN-off | 0.804 / 0.856 / 0.759 | 1,465 / 1,420 / 1,465 | 743 / 634 / 836 | 30.7 / 31.2 / 30.2 |
+
+- **No episode cleared more than 2 stages.** In the last 500k, the counts of stages cleared
+  (0 / 1 / 2) are:
+  - LN-on: 45/526/240, 59/445/283, 51/472/264;
+  - LN-off: 183/653/83, 133/787/5, 237/661/74.
+
+  So S measures clearing 1-1 and then 1-2. S's own cap of 4 is far away.
+- **The superseded clear-share criterion would have given the same verdict:**
+  - (a) all 3 pairs;
+  - (b) 0.935 − 0.806 = 0.129 > 0.098.
+- **Predictions.**
+  - My step07c prediction (a 1-1 ceiling makes (b) fail) was **wrong**: LN-off stays at about 0.8.
+  - My step07c-amend prediction ("LN-on > LN-off", ~55%) was **right**.
+- **Plot:** `results/smoke/cand5m_ablation_S.png`. Both conditions plateau from about 2M. LN-on sits
+  at ~0.9 and LN-off at ~0.75. LN-on climbs again from about 3M to ~1.25; LN-off stays near 0.85.
+- **Training curves only.** These are training episodes at ε = 0.05, on 1-1 starts. Nothing has
+  been evaluated on 2-1 or with verify.py.

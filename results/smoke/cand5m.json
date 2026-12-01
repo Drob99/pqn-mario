@@ -1,0 +1,65 @@
+{
+ "ablation": {
+  "(a) all 3 pairs": true,
+  "mean difference": 0.40254838807324855,
+  "larger spread": 0.05985233599612694,
+  "(b) difference > spread": true,
+  "verdict": "LN-on > LN-off"
+ },
+ "facts": {
+  "cand5m_pqn/ln_on/0": {
+   "S (last 500k)": 1.2404438964241677,
+   "clear share (last 500k, mean of 5 windows)": 0.9450482802211615,
+   "guard events": 0,
+   "stopped non-finite at": null,
+   "max abs Q raw (whole run)": 1361.1004257202148,
+   "TD loss raw (last 500k)": 525.3013571070369,
+   "median pre-clip grad norm": 9.58034896850586
+  },
+  "cand5m_pqn/ln_on/1": {
+   "S (last 500k)": 1.282636248415716,
+   "clear share (last 500k, mean of 5 windows)": 0.9249908387515575,
+   "guard events": 0,
+   "stopped non-finite at": null,
+   "max abs Q raw (whole run)": 1437.4123764038086,
+   "TD loss raw (last 500k)": 643.4595224801203,
+   "median pre-clip grad norm": 10.274384498596191
+  },
+  "cand5m_pqn/ln_on/2": {
+   "S (last 500k)": 1.2706480304955527,
+   "clear share (last 500k, mean of 5 windows)": 0.935431483829485,
+   "guard events": 0,
+   "stopped non-finite at": null,
+   "max abs Q raw (whole run)": 1415.7265090942383,
+   "TD loss raw (last 500k)": 602.522381164797,
+   "median pre-clip grad norm": 10.054112434387207
+  },
+  "cand5m_pqn/ln_off/0": {
+   "S (last 500k)": 0.8921568627450981,
+   "clear share (last 500k, mean of 5 windows)": 0.8041208992203032,
+   "guard events": 0,
+   "stopped non-finite at": null,
+   "max abs Q raw (whole run)": 1464.9632263183594,
+   "TD loss raw (last 500k)": 743.1638002990456,
+   "median pre-clip grad norm": 30.729068756103516
+  },
+  "cand5m_pqn/ln_off/1": {
+   "S (last 500k)": 0.8616216216216216,
+   "clear share (last 500k, mean of 5 windows)": 0.8563457145656098,
+   "guard events": 0,
+   "stopped non-finite at": null,
+   "max abs Q raw (whole run)": 1419.9419403076172,
+   "TD loss raw (last 500k)": 634.1996073776221,
+   "median pre-clip grad norm": 31.17914581298828
+  },
+  "cand5m_pqn/ln_off/2": {
+   "S (last 500k)": 0.8323045267489712,
+   "clear share (last 500k, mean of 5 windows)": 0.7585428493551849,
+   "guard events": 0,
+   "stopped non-finite at": null,
+   "max abs Q raw (whole run)": 1465.4243087768555,
+   "TD loss raw (last 500k)": 836.291388345991,
+   "median pre-clip grad norm": 30.22732162475586
+  }
+ }
+}
