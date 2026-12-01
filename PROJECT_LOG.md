@@ -830,6 +830,7 @@ b equals a run of budget b if nothing in training reads the total budget.
 - No evaluation on 2-1 inside training. The 2-1 guard is on in all runs.
 - The snapshots are for held-out evaluation curves later. Nothing is evaluated or tuned on 2-1 now.
 
+**[SUPERSEDED BEFORE RESULTS by step07c-amend below; kept as written.]**
 **Pre-registered criterion for the final ablation (Omar, step07c; committed before submission).**
 - **Primary metric:** 1-1 clear share per 100k window. That is, the fraction of training episodes
   ending in the window whose `stages_cleared ≥ 1`. Windows are [0,100k), [100k,200k), … of env steps
@@ -863,3 +864,43 @@ b equals a run of budget b if nothing in training reads the total budget.
 - PQN job 56840622, array 0-5. Tasks 0–2: LN on, seeds 0–2; tasks 3–5: LN off, seeds 0–2.
 - DDQN job 56840623, array 0-2. Task i = seed i.
 - Both were pending (Priority) at submission. No result has been looked at.
+
+## step07c-amend — walltime fix and amended ablation criterion (2026-12-01T11:30:21+03:00)
+
+**No cand5m result has been looked at.** As of 2026-12-01T11:30:21+03:00:
+- no file under runs/cand5m_pqn/ or runs/cand5m_ddqn/ has been opened or read, by me or by any
+  script;
+- PQN task 56840622_0 is running, and the other tasks are pending.
+
+**1. DDQN walltime.**
+- squeue showed every task of 56840623 pending (PD, Priority). So it was cancelled (Omar approved
+  this in the step07c-amend prompt) and resubmitted unchanged except for --time=24:00:00.
+- The new job is **56840882** (array 0-2, task i = seed i).
+- Reason: 16 h was only 1.47× the 10.9 h estimate (128 steps/s), and 06a showed ~40% slowdown on a
+  shared node. 24 h is 2.2×.
+- The PQN array 56840622 is unchanged.
+
+**2. Amended ablation criterion (replaces the step07c one, which is kept above, marked superseded).**
+- **Reason (Omar):** my own step07c prediction expects 1-1 clear share near a ceiling at 5M. A
+  ceiling could hide a real LayerNorm effect. Stages cleared per episode has no such ceiling before
+  4 (1-1…1-4, then the 2-1 guard).
+- **PRIMARY metric:** mean stages cleared per episode, over training episodes as logged (ε as
+  logged, i.e. 0.05 after 300k).
+  - Per run, S = mean of `stages_cleared` over all episodes in that run's `episodes.csv` whose
+    end-of-episode env_steps lies in (E − 500k, E], where E is the run's last logged env step.
+  - This is one average over the episodes, not an average of window averages.
+- **Decision rule (unchanged): "LN-on > LN-off"** if both hold:
+  - (a) S(LN-on, seed s) > S(LN-off, seed s) for all three seed pairs s = 0, 1, 2; AND
+  - (b) mean over seeds of S(LN-on) − mean over seeds of S(LN-off) > max(spread_on, spread_off),
+    where spread = max − min of the three S values within a condition.
+- **Otherwise:** "LN-on not shown better than LN-off".
+- **SECONDARY (reported, not decisive):**
+  - the 1-1 clear share per 100k window, and its last-500k mean (the old primary);
+  - the number of 2-1 guard events per run.
+- **Prediction (mine, before results).**
+  - At 1M, LN-on cleared 1-1 more often (0.69/0.68 vs 0.48/0.42). The amended metric keeps
+    counting past 1-1, so a real lead should show more clearly than in the 1-1 share.
+  - I expect (a) to hold in all 3 pairs and (b) to hold, so **"LN-on > LN-off"** (~55%).
+  - What would count against it: either (a) or (b) failing.
+  - This is the opposite of my step07c prediction for the old metric. The reason is the ceiling
+    argument above, not any new data.

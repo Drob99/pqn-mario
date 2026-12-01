@@ -2,12 +2,13 @@
 # Step 07c final candidates, DDQN baseline: the unchanged starter train_agent from scratch (scripts/ddqn_ref.py:
 # eps_start 1.0, guarded + logged env, starter evaluation off, save_policy snapshot every 250k).
 # 3 tasks: task i = seed i (0, 1, 2) -> runs/cand5m_ddqn/<seed>/. 5M env steps each.
-# Walltime: slowest measured DDQN 128.0 steps/s (ddqn_ref/1, V100) -> 10.9 h per 5M; 16 h (1.47x).
+# Walltime: slowest measured DDQN 128.0 steps/s (ddqn_ref/1, V100) -> 10.9 h per 5M; 24 h (2.2x; 07c-amend:
+# 16 h was only 1.47x, and 06a saw ~40% slowdown on a shared node).
 # 1 env, so 4 CPUs (as in 03a/06a).
 #   sbatch slurm/cand5m_ddqn.sbatch
 #SBATCH --job-name=cand5m_ddqn
 #SBATCH --array=0-2
-#SBATCH --time=16:00:00
+#SBATCH --time=24:00:00
 #SBATCH --gpus=1
 #SBATCH --constraint=a100|v100
 #SBATCH --cpus-per-task=4
