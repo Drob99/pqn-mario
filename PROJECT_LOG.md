@@ -566,3 +566,24 @@ V100 = 132 steps/s, so 1M takes ~126 min. With 2x margin, the DDQN-family runs g
     → `results/smoke/eval_validation.json`.
 - Still to do when 56792597 finishes: `source scripts/env.sh && python scripts/analyse_pqn_smoke.py`
   (~1 min, CPU).
+
+## step06b — analysis of the overnight runs and smoke-test summary (2026-12-01)
+
+**Answer to the step-06a question (Omar):** if the eval job is stuck because a dependency failed,
+scancel it and run eval_validation.py by hand on the checkpoints that exist; name any missing seed.
+(Not needed: all of 56792597, 56801439, 56801440 and 56801441 ended COMPLETED, exit 0.)
+
+**Pre-registered criteria (copied here before any analysis was run; Omar, step06b prompt):**
+- A PQN variant **"closes the gap"** to DDQN if, in BOTH seeds, its first 1-1 clear comes before
+  500k env steps AND its 1-1 clear share over env steps 300k–400k is at least half of the DDQN
+  reference's share over the same window.
+- Explore-Go shows a **"generalisation effect"** on V = 3-1 if the LOWER of the two DDQN+EG seeds'
+  mean max_x on 3-1 exceeds the HIGHER of the two plain-DDQN seeds'. Otherwise "not separable at 2 seeds".
+
+Implementation choices fixed with the criteria (before the numbers):
+- "1-1 clear" = an episode with `stages_cleared >= 1` in episodes.csv; "first clear" = the env_steps
+  value logged when that episode ended. Episodes are assigned to a window by the env_steps at their end.
+- "DDQN reference's share" = the share for each plain-DDQN seed (0 and 1); the PQN variant has to
+  reach half of the share of **each** of them to pass (the stricter reading). If the two readings
+  disagree, the report says so.
+- Explore-Go: env steps in episodes.csv are counted steps (agent + exploration), the same budget axis.
