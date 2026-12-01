@@ -1,0 +1,20 @@
+[
+  ["cnn.0.weight", [64, 4, 8, 8]],
+  ["cnn.0.bias", [64]],
+  ["cnn.1.norm.weight", [64]],
+  ["cnn.1.norm.bias", [64]],
+  ["cnn.3.weight", [64, 64, 4, 4]],
+  ["cnn.3.bias", [64]],
+  ["cnn.4.norm.weight", [64]],
+  ["cnn.4.norm.bias", [64]],
+  ["cnn.6.weight", [64, 64, 2, 2]],
+  ["cnn.6.bias", [64]],
+  ["cnn.7.norm.weight", [64]],
+  ["cnn.7.norm.bias", [64]],
+  ["head.0.weight", [512, 2568]],
+  ["head.0.bias", [512]],
+  ["head.1.weight", [512]],
+  ["head.1.bias", [512]],
+  ["head.3.weight", [8, 512]],
+  ["head.3.bias", [8]]
+]
