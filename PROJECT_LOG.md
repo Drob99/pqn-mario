@@ -1033,3 +1033,8 @@ clone without checkpoints.
 **Compute.**
 - 3 tasks × ≤ 3 h = ≤ 9 GPU-h. The slowest cand5m ln_on speed, 864 steps/s, gives 1.6 h.
 - A100 or V100, 12 CPUs, 64 GB. Approved in the step08c prompt.
+
+**step08c submitted** (after commit 8b96cd3, which holds the criterion above):
+- Job **56868178**, array 0-2: task i = λ 0, seed i. Pending (Priority) at submission, 2026-12-01 ~17:13.
+- Logs: `runs/var_lambda/lam0/<seed>/`; Slurm output in `runs/var_lambda/var_lambda-56868178_<i>.out`.
+- No result has been looked at. Analysis: Abdou.
