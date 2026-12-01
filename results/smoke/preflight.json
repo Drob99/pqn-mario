@@ -1,0 +1,130 @@
+{
+ "preflight": {
+  "first clear < 400k, both seeds": false,
+  "share >= 0.5, both seeds": true,
+  "passes": false
+ },
+ "ln_03b_clipping_on": {
+  "(i) LN-off above 1,200": true,
+  "condition gap": 237.0,
+  "seed gaps": {
+   "mario_ln_on": 22.200000000000045,
+   "mario_ln_off": 89.0
+  },
+  "(ii) gap > both seed gaps": true,
+  "visible": true
+ },
+ "ln_03b_clipping_off": {
+  "(i) LN-off above 1,200": false,
+  "condition gap": 187.4,
+  "seed gaps": {
+   "stress_ln_on": 16.200000000000045,
+   "stress_ln_off": 386.0999999999999
+  },
+  "(ii) gap > both seed gaps": false,
+  "visible": false
+ },
+ "stress": {
+  "LN-off unstable (>= 1 seed)": false,
+  "LN-on stable (both seeds)": true,
+  "verdict": "no instability without LN or clipping"
+ },
+ "facts": {
+  "mario_ln_off/0": {
+   "max |Q| raw (whole run)": 1241.1,
+   "max |Q| raw (last 100k)": 1098.7,
+   "TD loss raw (first 100k)": 309.07,
+   "TD loss raw (last 100k)": 902.0,
+   "grad norm (median, whole run)": 33.5,
+   "grad norm (max)": 367.7,
+   "first 1-1 clear": 490640,
+   "clear share (last 100k)": 0.479,
+   "mean max_x (last 100k)": 1291.4,
+   "stopped non-finite at": null
+  },
+  "mario_ln_off/1": {
+   "max |Q| raw (whole run)": 1111.5,
+   "max |Q| raw (last 100k)": 1111.5,
+   "TD loss raw (first 100k)": 274.49,
+   "TD loss raw (last 100k)": 976.6,
+   "grad norm (median, whole run)": 31.63,
+   "grad norm (max)": 244.1,
+   "first 1-1 clear": 592640,
+   "clear share (last 100k)": 0.419,
+   "mean max_x (last 100k)": 1380.4,
+   "stopped non-finite at": null
+  },
+  "mario_ln_on/0": {
+   "max |Q| raw (whole run)": 1104.8,
+   "max |Q| raw (last 100k)": 1104.8,
+   "TD loss raw (first 100k)": 181.84,
+   "TD loss raw (last 100k)": 598.8,
+   "grad norm (median, whole run)": 15.4,
+   "grad norm (max)": 79.8,
+   "first 1-1 clear": 419264,
+   "clear share (last 100k)": 0.69,
+   "mean max_x (last 100k)": 1110.0,
+   "stopped non-finite at": null
+  },
+  "mario_ln_on/1": {
+   "max |Q| raw (whole run)": 1046.1,
+   "max |Q| raw (last 100k)": 1046.1,
+   "TD loss raw (first 100k)": 180.71,
+   "TD loss raw (last 100k)": 566.63,
+   "grad norm (median, whole run)": 15.37,
+   "grad norm (max)": 61.7,
+   "first 1-1 clear": 322688,
+   "clear share (last 100k)": 0.682,
+   "mean max_x (last 100k)": 1087.8,
+   "stopped non-finite at": null
+  },
+  "stress_ln_off/0": {
+   "max |Q| raw (whole run)": 1084.5,
+   "max |Q| raw (last 100k)": 1083.2,
+   "TD loss raw (first 100k)": 238.0,
+   "TD loss raw (last 100k)": 835.23,
+   "grad norm (median, whole run)": 30.34,
+   "grad norm (max)": 292.3,
+   "first 1-1 clear": 412992,
+   "clear share (last 100k)": 0.516,
+   "mean max_x (last 100k)": 1097.7,
+   "stopped non-finite at": null
+  },
+  "stress_ln_off/1": {
+   "max |Q| raw (whole run)": 1106.6,
+   "max |Q| raw (last 100k)": 1057.7,
+   "TD loss raw (first 100k)": 282.99,
+   "TD loss raw (last 100k)": 888.48,
+   "grad norm (median, whole run)": 25.11,
+   "grad norm (max)": 173.5,
+   "first 1-1 clear": 122752,
+   "clear share (last 100k)": 0.27,
+   "mean max_x (last 100k)": 1483.8,
+   "stopped non-finite at": null
+  },
+  "stress_ln_on/0": {
+   "max |Q| raw (whole run)": 1113.3,
+   "max |Q| raw (last 100k)": 1113.3,
+   "TD loss raw (first 100k)": 154.44,
+   "TD loss raw (last 100k)": 465.85,
+   "grad norm (median, whole run)": 12.64,
+   "grad norm (max)": 50.9,
+   "first 1-1 clear": 241376,
+   "clear share (last 100k)": 0.769,
+   "mean max_x (last 100k)": 1095.2,
+   "stopped non-finite at": null
+  },
+  "stress_ln_on/1": {
+   "max |Q| raw (whole run)": 1020.8,
+   "max |Q| raw (last 100k)": 1020.8,
+   "TD loss raw (first 100k)": 169.06,
+   "TD loss raw (last 100k)": 584.62,
+   "grad norm (median, whole run)": 12.16,
+   "grad norm (max)": 36.6,
+   "first 1-1 clear": 118720,
+   "clear share (last 100k)": 0.625,
+   "mean max_x (last 100k)": 1111.4,
+   "stopped non-finite at": null
+  }
+ }
+}

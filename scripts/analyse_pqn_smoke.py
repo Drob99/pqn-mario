@@ -28,7 +28,9 @@ MIN_EPISODES = 5        # windows with fewer episodes are not plotted
 LAST = 100_000           # "end of training" = the last 100k env steps a run reached
 BOUND, BOUND_STAGES = 1_200, 3_200  # r_max / (1 - gamma); + 4 stage bonuses (PROJECT_LOG step03a)
 COLORS = {'ln_on_rs15': '#257de0', 'ln_off_rs15': '#f47230', 'ln_on_rs1': '#2a9d5c', 'ln_off_rs1': '#a33ea1',
-          'ddqn_ref': '#555555', 'v1_reuse': '#d62728', 'v2_gamma': '#e0a100', 'v3_eps': '#17a2b8'}  # 06b: diag
+          'ddqn_ref': '#555555', 'v1_reuse': '#d62728', 'v2_gamma': '#e0a100', 'v3_eps': '#17a2b8',  # 06b: diag
+          'mario_ln_on': '#257de0', 'mario_ln_off': '#f47230',      # 07b: pqn_mario (clipping on)
+          'stress_ln_on': '#2a9d5c', 'stress_ln_off': '#a33ea1'}    # 07b: pqn_stress (clipping off)
 
 
 def read_csv(path: Path) -> dict[str, np.ndarray]:
@@ -37,12 +39,16 @@ def read_csv(path: Path) -> dict[str, np.ndarray]:
             for k in rows[0]}
 
 
-def load_runs(experiments=('pqn_smoke',), ddqn_seeds=(0,)) -> dict[str, dict]:
-    """PQN runs under runs/<experiment>/<name>/<seed>, then the plain-DDQN runs runs/ddqn_ref/<seed>."""
+def load_runs(experiments=('pqn_smoke',), ddqn_seeds=(0,), prefixed=()) -> dict[str, dict]:
+    """PQN runs under runs/<experiment>/<name>/<seed>, then the plain-DDQN runs runs/ddqn_ref/<seed>.
+    Experiments in `prefixed` get their short name in front of the run name (pqn_mario/ln_on -> mario_ln_on),
+    because pqn_mario and pqn_stress use the same run names."""
     runs = {}
     for exp in experiments:
         for run_dir in sorted((REPO_ROOT / 'runs' / exp).glob('*/[0-9]')):
             name, seed = run_dir.parent.name, run_dir.name
+            if exp in prefixed:
+                name = f"{exp.removeprefix('pqn_')}_{name}"
             upd = read_csv(run_dir / 'updates.csv')
             scale = json.load(open(run_dir / 'summary.json'))['config']['reward_scale']
             upd['td_loss_raw'] = upd['td_loss'] / scale ** 2  # the loss is squared, so raw = scaled / scale^2
@@ -87,7 +93,7 @@ def plot_updates(runs: dict, tag: str = '') -> None:
         axes[0].plot(r['updates']['env_steps'], r['updates']['td_loss_raw'], alpha=0.8, **style(r))
         axes[1].plot(r['updates']['env_steps'], r['updates']['grad_norm'], alpha=0.8, **style(r))
     axes[0].set(yscale='log', xlabel='env steps', ylabel='TD loss, raw units (loss / reward_scale²)')
-    axes[1].set(yscale='log', xlabel='env steps', ylabel='gradient norm before clipping (clip = 10)')
+    axes[1].set(yscale='log', xlabel='env steps', ylabel='gradient norm before clipping (clip = 10 if on)')
     axes[0].legend(frameon=False, fontsize=7)
     fig.tight_layout()
     fig.savefig(OUT / f'pqn{tag}_td_loss_grad_norm.png', dpi=120)

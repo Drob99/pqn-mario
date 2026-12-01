@@ -711,3 +711,74 @@ result yet):**
   clipping".
 - Pre-clip gradient norms will be larger than in 03b, and learning may be noisier.
 - What would count against it: any LN-off seed above 1,200 or non-finite.
+
+**step07b (a): pre-flight results (job 56818353; all 4 tasks COMPLETED on V100 in 14–16 min,
+1,080–1,170 steps/s; 0 guard events).** Analysed with `scripts/analyse_preflight.py`, which uses the
+06b tools on the same axes as DDQN seeds 0/1 and v1/v3.
+
+| run | first 1-1 clear | clear share, last 100k | max \|Q\| raw (whole run) | TD loss raw, last 100k | median grad norm |
+|---|---|---|---|---|---|
+| mario LN-on s0 / s1 | 419,264 / 322,688 | 0.690 / 0.682 | 1,104.8 / 1,046.1 | 598.8 / 566.6 | 15.4 / 15.4 |
+| mario LN-off s0 / s1 | 490,640 / 592,640 | 0.479 / 0.419 | **1,241.1** / 1,111.5 | 902.0 / 976.6 | 33.5 / 31.6 |
+| DDQN s0 / s1 | 151,894 / 105,424 | 0.806 / 0.783 | — | — | — |
+
+- **Pre-flight verdict: FAILS narrowly.**
+  - The share condition passes in both seeds (0.690, 0.682 ≥ 0.5).
+  - The first-clear condition fails in seed 0: 419,264, against the 400k limit. Seed 1 passes at
+    322,688.
+- **LN on vs off (03b criterion): "visible" — both (i) and (ii) hold as written.**
+  - (i) LN-off seed 0 exceeds 1,200 at exactly **one** update of 1,954 (1,241 at 602,624 steps).
+    Over the last 100k it is 1,099, so (i) is fragile.
+  - (ii) The max_x gap between conditions is 237, against seed gaps of 22 (on) and 89 (off).
+- **Direction, stated plainly.** LN-off has the *higher* last-100k mean max_x (1,291/1,380 vs
+  1,110/1,088). That is the 03b max_x caveat: LN-on clears 1-1 more often, and a clearing episode
+  reports x in 1-2. On every learning measure LN-on is better:
+  - clear share 0.69/0.68 vs 0.48/0.42;
+  - earlier first clears;
+  - half the pre-clip gradient norm;
+  - ~35% lower TD loss.
+- **Prediction (6b594f5):**
+  - "near miss or narrow pass": right, a near miss.
+  - LN-on first clear ~250–450k: right (419k, 323k).
+  - Share 0.4–0.6: LN-on was higher (0.69, 0.68), though not above 0.7.
+  - "LN on vs off not visibly different": **wrong**.
+- Combined (8 epochs + slow ε), LN-on reaches a DDQN-like clear share (~0.7–0.8 per 20k window) by
+  ~900k steps (`pqn_preflight_max_x_vs_ddqn.png`). It is still ~200–300k steps later than DDQN to its
+  first clear.
+
+**step07b (b): clipping stress test results.**
+- Job 56819624, all 4 tasks COMPLETED: tasks 0–2 on A100-SXM4-80GB, task 3 on V100; 14–20 min;
+  834–1,234 steps/s.
+- No task went non-finite; 0 guard events.
+
+| LayerNorm | clipping | max \|Q\| raw (whole run) | TD loss raw, last 100k | first 1-1 clear | clear share, last 100k | median grad norm (max) |
+|---|---|---|---|---|---|---|
+| on | on (10) | 1,104.8 / 1,046.1 | 598.8 / 566.6 | 419,264 / 322,688 | 0.690 / 0.682 | 15.4 / 15.4 (80 / 62) |
+| off | on (10) | 1,241.1 / 1,111.5 | 902.0 / 976.6 | 490,640 / 592,640 | 0.479 / 0.419 | 33.5 / 31.6 (368 / 244) |
+| on | off | 1,113.3 / 1,020.8 | 465.9 / 584.6 | 241,376 / 118,720 | 0.769 / 0.625 | 12.6 / 12.2 (51 / 37) |
+| off | off | 1,084.5 / 1,106.6 | 835.2 / 888.5 | 412,992 / 122,752 | 0.516 / 0.270 | 30.3 / 25.1 (292 / 174) |
+
+(Cells are seed 0 / seed 1.)
+
+- **Stress verdict (faaf0c0): "no instability without LN or clipping".**
+  - LN-off without clipping stays below 1,200 in both seeds (1,085, 1,107) and stays finite.
+  - LN-on without clipping also stays below the bound (1,113, 1,021).
+  - The prediction was right.
+- 03b criterion with clipping off: **not visible**. (i) is false; for (ii), the condition gap of 187
+  is below LN-off's seed gap of 386.
+- **Clipping is not doing LayerNorm's job here.**
+  - Removing it changes neither stability nor learning visibly.
+  - Unclipped pre-clip norms are about the same as clipped ones (median 12–30).
+- **First clears are single episodes.** Every run has 0–3 1-1 clears before 400k. Sustained clearing
+  starts at ~500–600k in all eight runs. So the early no-clip first clears (119k, 123k) are isolated
+  episodes at high ε, not earlier learning. Equally, the pre-flight's seed-0 failure (419k vs 400k)
+  turns on one episode.
+- **Clear share per 100k, 600–700k:**
+
+  | | LN-on | LN-off |
+  |---|---|---|
+  | clipped | 0.38 / 0.44 | 0.13 / 0.01 |
+  | unclipped | 0.42 / 0.12 | 0.08 / 0.02 |
+
+  LN-on is ahead of LN-off in both clipping settings, but with 2 seeds the seed spread overlaps
+  (unclipped LN-on seed 1 is 0.12).
