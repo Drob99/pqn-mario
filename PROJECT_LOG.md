@@ -607,3 +607,36 @@ Implementation choices fixed with the criteria (before the numbers):
   each kind): PQN 11.97M, DRND 11.61M (estimate), Explore-Go 4.93M. Full table: results/smoke/SUMMARY.md.
 - Plot fix: windows with < 5 episodes are no longer plotted (the last 20k window held only the few
   episodes logged past 1M and showed a spurious spike to 1.0 clear share).
+
+## step07 — PQN pre-flight ("pqn_mario") and a smoke-model package for teammates (2026-12-01)
+
+**Paper status:** the group has NOT chosen yet. **PQN is the coach's recommendation for discussion
+(recommended, pending group decision).** Step 07 runs anyway: its results are part of the evidence.
+
+**Config "pqn_mario"** = PQN Table 5 at 16 envs (as in 03a), except:
+- reward_scale 1/15;
+- NUM_EPOCHS 8 (v1);
+- ε linear 1.0 → 0.05 over the first 300k env steps, **absolute**, so it stays 300k when B changes
+  (v3; in 06a it was a fraction of the run).
+
+Runs: 4 tasks, LayerNorm on/off × seeds 0 and 1, 1M env steps each.
+
+**Pre-registered criteria (Omar, step07 prompt; written before any code or run):**
+- **Pre-flight passes** if LN-on clears 1-1 before 400k env steps in BOTH seeds AND has a 1-1 clear
+  share ≥ 0.5 over the last 100k env steps of each seed. Definitions as in 06b: first clear = env
+  steps logged at the end of the first episode with stages_cleared ≥ 1; share = fraction of episodes
+  ending in the window that cleared 1-1.
+- **LN on vs off** is judged with the 03b criterion. They differ "visibly" if
+  - (i) LN-off max|Q| (raw) exceeds the 1,200 bound, or its TD loss grows without settling; OR
+  - (ii) the max_x gap between conditions (mean over seeds, last 100k) exceeds the gap between the
+    two seeds of one condition.
+
+**Prediction (before any run).**
+- Combining v1 and v3 helps more than either alone: LN-on's first clear comes at ~250–450k, and the
+  last-100k clear share is 0.4–0.6. The pre-flight is a near miss or a narrow pass: at least one of
+  its four conditions is close to its threshold.
+- LN on vs off is again not visibly different (no divergence in 1M steps).
+- What would count against it:
+  - no clear before 500k in either LN-on seed (the combination does not add up);
+  - a clear share above 0.7 (much better than predicted);
+  - LN-off diverging (|Q| above 1,200).
