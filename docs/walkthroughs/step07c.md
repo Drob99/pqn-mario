@@ -18,7 +18,7 @@ Why one 5M run per seed, rather than a separate run for every budget we might ch
   training looks at the total budget.
 - So the step's first job was to **check that claim**.
 - The second was to **write the ablation criterion down and commit it before submitting**
-  (b1ee2e4).
+  (bd48de8).
 
 ## Checking that a cut run equals a shorter run
 

@@ -1,7 +1,7 @@
 STATUS REPORT — step07
 Goal of this step:
   (a) PQN pre-flight "pqn_mario" (Table 5 except scale 1/15, 8 epochs, eps 1.0 -> 0.05 over 300k
-      absolute), LN on/off x 2 seeds, criteria pre-registered first (6b594f5).
+      absolute), LN on/off x 2 seeds, criteria pre-registered first (777f8da).
   (b) submission/agent.py for our PQN checkpoints, and a smoke-model package for teammates.
   PQN logged as "recommended, pending group decision".
 
@@ -27,10 +27,10 @@ How I verified it (cn509-07-l, CPU):
     pqn_explore_s1    STAGES CLEARED: 1  GAME SCORE: 18800
     pqn_reuse_s0      STAGES CLEARED: 1  GAME SCORE: 19850
   zip extracted to scratch, sha256sum -c against README -> 6/6 OK
-  git diff --stat 83456df -- starter/  -> empty
+  git diff --stat 0caf77d -- starter/  -> empty
 
 Results / measurements:
-  Job 56818353 (pqn_mario) submitted 2026-12-01T03:50 at e49d438; 4 tasks on V100:
+  Job 56818353 (pqn_mario) submitted 2026-12-01T03:50 at 9514edc; 4 tasks on V100:
     0 ln_on/0  1 ln_on/1  2 ln_off/0  3 ln_off/1 -> runs/pqn_mario/<ln_on|ln_off>/<seed>
     Task 0 at 675k env steps after 10 min (1,112 steps/s); eps = 0.05 from 300k on.
   Package: /ibex/user/abdaob0b/cs224-mario/share/smoke_models.zip, 21,159,644 bytes (20.2 MiB)

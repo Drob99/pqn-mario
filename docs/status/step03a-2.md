@@ -22,7 +22,7 @@ How I verified it:
   python scripts/test_vec_env.py -> VEC_ENV_TESTS_OK (lockstep test still passes with the guard)
   Guard on real Mario: pretrained policy from 1-4, 3 tries -> episodes ended at steps 126/219/123,
     best max_x 1202, 1-4 never cleared -> guard unit-tested with a fake env (1-4, 1-4, 2-1 -> flags F, F, T)
-  git diff --stat 83456df -- starter/  -> empty
+  git diff --stat 0caf77d -- starter/  -> empty
 
 Results / measurements (2,000 env steps, 4 envs, CPU, reward_scale 1/15, 16 updates each):
   LN   episodes  end causes             last TD loss  max|Q| ratio  steps/s

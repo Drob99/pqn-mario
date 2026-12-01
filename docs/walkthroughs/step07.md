@@ -12,7 +12,7 @@ within 1M env steps?**
   - a slower ε schedule with a 0.05 floor (v3).
 - "pqn_mario" combines them. Its LN on/off pair also re-runs the paper's central ablation in the
   config that matters.
-- Criteria and a prediction were committed first (6b594f5).
+- Criteria and a prediction were committed first (777f8da).
 
 **(b) A package teammates can run without our repo.**
 - Four smoke models.

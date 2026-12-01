@@ -17,8 +17,8 @@ How I verified it:
   squeue: 56840882_[0-2] PD, TIME_LIMIT 1-00:00:00; 56840622_0 R (gpu210-14), 56840622_[1-5] PD
   stages_cleared column present in the episodes.csv format (header checked on runs/pqn_mario/ln_on/0 and
     runs/ddqn_ref/0 only; no runs/cand5m_* file opened)
-  Amendment committed (22e0d06) before any cand5m result was opened.
-  git diff --stat 83456df -- starter/  -> empty
+  Amendment committed (f3a7998) before any cand5m result was opened.
+  git diff --stat 0caf77d -- starter/  -> empty
 
 Results / measurements:
   Jobs now: PQN 56840622 (array 0-5, unchanged); DDQN 56840882 (array 0-2, 24 h), replacing 56840623.

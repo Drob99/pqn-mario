@@ -5,7 +5,7 @@
 - **Job ID 56771672**, `slurm/bench_step02.sbatch`: 1 A100, 4 CPUs, 32 GB, walltime 45 min.
 - Submitted from glogin at **2026-11-30 17:53:21**. At 17:58 it was still `PENDING (Priority)`.
   It is an sbatch job, so it survives this session ending.
-- It runs `scripts/bench_learner.py`, then `scripts/bench_ddqn.py`, at commit 2dfe9b8 (code) or
+- It runs `scripts/bench_learner.py`, then `scripts/bench_ddqn.py`, at commit 6924378 (code) or
   later (the docs-only WIP commits don't change code).
 
 ## Where its outputs land
@@ -35,14 +35,14 @@ cat results/smoke/learner_times.csv results/smoke/ddqn_bench.json
 - `PROJECT_LOG.md`: prediction written before running. The DDQN baseline runs below 532 steps/s
   (532 was the CPU node; the A100 node's 1-env rate is 320, so compare against 320), and
   `agent.learn` takes more than half the time.
-- `scripts/bench_ddqn.py` (commit 2dfe9b8): runs the starter `train.train_agent` unchanged, with
+- `scripts/bench_ddqn.py` (commit 6924378): runs the starter `train.train_agent` unchanged, with
   settings changed only through module attributes and `eps_start=1.0` on a copy of `CONFIG`.
   - A 300-step warm-up, then an unprofiled 50k run (steps/s) and a cProfile 50k run (split by
     direct callee of `train_agent`).
   - Records peak memory via `torch.cuda.max_memory_allocated` and `nvidia-smi`, and the GPU name.
   - Dev-checked on the CPU node with 600 steps: the split works (learn / select_action / env.step /
     store).
-- `scripts/bench_learner.py` (commit 2dfe9b8): the starter MarioQNet online branch.
+- `scripts/bench_learner.py` (commit 6924378): the starter MarioQNet online branch.
   - Times one Adam update at batch 32, 128, 256, 1024 and 4096.
   - Times 10 separate networks' forward passes at batch 1024.
   - 10 warm-up calls, then the median of 50 with `cuda.synchronize`.

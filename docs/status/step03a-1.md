@@ -22,7 +22,7 @@ How I verified it:
     update, LN off: td_loss 0.4849, grad_norm 0.114,  |Q| mean 0.0342, max 0.0882
   Mutation check of the hand example: first version (lambda 0.5) did NOT catch swapped lambda/(1-lambda);
     with lambda 0.8: swapped lambda caught, ignored truncation caught, ignored terminal caught.
-  git diff --stat 83456df -- starter/  -> empty
+  git diff --stat 0caf77d -- starter/  -> empty
 
 Results / measurements:
   Tests only; no training runs in this part.

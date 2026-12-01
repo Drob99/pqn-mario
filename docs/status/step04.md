@@ -21,7 +21,7 @@ How I verified it (cn509-07-l, CPU):
   Spearman helper: [1..4] vs increasing -> 1.0, vs decreasing -> -1.0, ties handled (0.949)
   Dev run, 3,000 steps -> 76 bins, finite bonuses; timing scaled to ~16 min -> run on CPU
   source scripts/env.sh && python scripts/bench_drnd.py   (12 min 19 s) -> exit 0, plot inspected
-  git diff --stat 83456df -- starter/  -> empty
+  git diff --stat 0caf77d -- starter/  -> empty
 
 Results / measurements:
   Stream: 100k steps over 1-1..1-3, 111 bins, n from 1 to 2,332 (median 983)

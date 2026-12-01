@@ -16,7 +16,7 @@ What I built:
 How I verified it:
   Dev check on CPU node (cn504-24): 600-step profiled run, split by callee works.
   sbatch slurm/bench_step02.sbatch (job 56771672, A100-SXM4-80GB, EPYC 7713P, gpu202-02-r) -> COMPLETED 0:0
-  git diff --stat 83456df -- starter/  -> empty
+  git diff --stat 0caf77d -- starter/  -> empty
 
 Results / measurements:
   Queue wait 30 min 34 s (submit 17:53:21, start 18:23:55); run 11 min 28 s.

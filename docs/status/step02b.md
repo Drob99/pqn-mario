@@ -22,7 +22,7 @@ How I verified it:
   source scripts/env.sh && python scripts/cost_model.py   (on cn509-07-l, 0.76 s)
   Hand check, PQN P=3 H=24: (16.8 - 5 x 0.5) / ((6.418 + 4 x 0.558) ms / 3600) = 5.95M -> table 5.95M
   Re-run after adding the hand-written section: output file byte-identical (diff empty)
-  git diff --stat 83456df -- starter/  -> empty
+  git diff --stat 0caf77d -- starter/  -> empty
 
 Results / measurements:
   run type                          ms/env step  steps/s  x DDQN

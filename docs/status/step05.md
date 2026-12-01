@@ -20,7 +20,7 @@ How I verified it:
     phase steps 82 > K/2 (discards counted).
   source scripts/env.sh && python scripts/bench_explore_go.py   (CPU allocation, 12 min 54 s) -> exit 0
   Plot inspected: piles at ~580-600, nothing past ~900.
-  git diff --stat 83456df -- starter/  -> empty
+  git diff --stat 0caf77d -- starter/  -> empty
 
 Results / measurements (500 starts each; phase share for an untrained agent):
   policy        K    start x p25/p50/p95   discarded (of attempts)  causes                  phase share

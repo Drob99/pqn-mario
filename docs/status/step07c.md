@@ -12,7 +12,7 @@ What I built:
   slurm/cand5m_ddqn.sbatch  array 0-2 (seed = task id), A100|V100, 4 CPUs, 32G, 16 h, scripts/ddqn_ref.py
                             unchanged (from scratch, guarded + logged env, eval off, snapshot every 250k)
   PROJECT_LOG.md            07b answers (1)-(4), budget-independence check, roles table, pre-registered
-                            criterion and prediction (commit b1ee2e4, before submission), job IDs
+                            criterion and prediction (commit bd48de8, before submission), job IDs
   docs/walkthroughs/step07c.md
 
 How I verified it (cn509-07-l, CPU):
@@ -26,8 +26,8 @@ How I verified it (cn509-07-l, CPU):
   ddqn_ref.py --total-env-steps 2000 --seed 2 -> 2,000 steps; summary seed 2, eps_start 1.0,
     eps_decay 0.99999, lr 0.00025; episodes.csv + final.pt; 0 guard events
   Check runs deleted afterwards (runs/check07c_*).
-  Criterion committed (b1ee2e4) before sbatch; squeue after submit: both arrays PD (Priority).
-  git diff --stat 83456df -- starter/  -> empty
+  Criterion committed (bd48de8) before sbatch; squeue after submit: both arrays PD (Priority).
+  git diff --stat 0caf77d -- starter/  -> empty
 
 Results / measurements:
   Jobs:   PQN 56840622 (array 0-5) -> runs/cand5m_pqn/ln_{on,off}/{0,1,2}/

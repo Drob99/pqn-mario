@@ -11,14 +11,14 @@ What I built:
   results/smoke/pqn_smoke.md     table snapshot + hand-written answers (a)-(d)
   runs/pqn_smoke/*/*/summary.json   the 6 run summaries
   PROJECT_LOG.md                 DRND conclusion (+ Lemma 4.3 exact-repeat explanation), criterion (before
-                                 plots, commit 72d52e7), results, claims vs. reality
+                                 plots, commit cf2994c), results, claims vs. reality
 
 How I verified it:
-  Criterion committed (72d52e7) before the script existed.
+  Criterion committed (cf2994c) before the script existed.
   source scripts/env.sh && python scripts/analyse_pqn_smoke.py   (cn509-07-l, 1 min 8 s) -> table + 3 plots;
     re-run after a label fix -> same PQN numbers, DDQN advanced (386,606 -> 398,561 steps)
   Plots inspected. Greedy games: env HeldOutGuard(LifeInfo(make_env(start='1-1', shaped=False))); no 2-1 start.
-  git diff --stat 83456df -- starter/  -> empty
+  git diff --stat 0caf77d -- starter/  -> empty
 
 Results / measurements (last 100k env steps of each run):
   run            mean max_x  1-1 clear share  max|Q| raw  TD loss raw  greedy (stages, max_x)

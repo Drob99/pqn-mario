@@ -5,7 +5,7 @@ Goal of this step:
   No paper chosen.
 
 What I built:
-  PROJECT_LOG.md                criteria committed first (c7ad9ce), then the results entry
+  PROJECT_LOG.md                criteria committed first (ed76d3e), then the results entry
   scripts/analyse_pqn_smoke.py  load_runs(experiments, ddqn_seeds), reward scale from summary.json,
                                 plot file tag, windows with < 5 episodes not plotted (03b defaults unchanged)
   scripts/analyse_overnight.py  (158 lines) criteria, diag plots/table, eval table + plot, early stall
@@ -21,7 +21,7 @@ How I verified it (cn509-07-l, CPU):
   python scripts/analyse_overnight.py   -> exit 0 (2m05s); figures looked at; last-window spike found and
                                            fixed (MIN_EPISODES), plots redrawn
   Spot checks against eval_validation.json (3-1 end points 340-420: 9/14/14/16 of 20)
-  git diff --stat 83456df -- starter/  -> empty
+  git diff --stat 0caf77d -- starter/  -> empty
 
 Results / measurements:
   PQN (first clear | share 300-400k | share last 100k), seed 0 / 1:

@@ -30,7 +30,7 @@ How I verified it (cn504-24, Slurm job 56766110, AMD EPYC 9655, 8 CPUs, 1 thread
     VEC_ENV_TESTS_OK
   Mutation check: replacing real_next_obs with "use obs" -> test_lockstep fails (caught)
   python scripts/bench_env.py --num-envs 1 4 8                 (75.8 s, 110,000 env steps)
-  git diff --stat 83456df -- starter/                          -> empty
+  git diff --stat 0caf77d -- starter/                          -> empty
 
 Results / measurements:
   Throughput, random actions, 20,000 env steps each (results/smoke/env_throughput_cpus8.csv):
@@ -45,7 +45,7 @@ Results / measurements:
     on stall kill: n=211, mean -15.7, range -22..-15
     episodes: 236 (211 stall kill, 25 game over); length median 187, p5 100, p95 341, range 39..495
     furthest x: 899 in 1-1 (median episode max 597); 0 stages cleared
-  Run summary: runs/bench_env_cpus8/0/summary.json (config, commit c66079d, seed, steps, wall, steps/s)
+  Run summary: runs/bench_env_cpus8/0/summary.json (config, commit e34a4f3, seed, steps, wall, steps/s)
 
 Expected vs. observed:
   Expected: throughput linear in N up to the number of allocated physical cores (8), then flat.

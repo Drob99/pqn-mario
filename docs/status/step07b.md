@@ -3,7 +3,7 @@ Goal of this step:
   (a) Apply the pre-registered pre-flight and 03b LN criteria to pqn_mario (56818353), on the 06b axes.
       Add the verify.py reporting rule to PROJECT_LOG.
   (b) Gradient-clipping stress test: pqn_mario with clipping OFF, LN on/off x 2 seeds, criterion
-      pre-registered before code (faaf0c0); report the 2x2 (LN x clipping) table.
+      pre-registered before code (dfc2a69); report the 2x2 (LN x clipping) table.
 
 What I built:
   src/pqn.py                    max_grad_norm: float | None (None = no clip, pre-clip norm still logged);
@@ -23,7 +23,7 @@ How I verified it (cn509-07-l, CPU):
   stress tasks 0 and 3 for 2,000 steps -> 2,048 steps, max_grad_norm None, LN on / off, finite
   sacct: 56818353_0-3 and 56819624_0-3 COMPLETED; 0 non-finite stops, 0 guard events
   python scripts/analyse_preflight.py -> exit 0; plots looked at; per-100k clear shares checked by hand
-  git diff --stat 83456df -- starter/  -> empty
+  git diff --stat 0caf77d -- starter/  -> empty
 
 Results / measurements (seed 0 / seed 1):
   LN   clip | max|Q| raw whole run | TD loss raw last100k | first 1-1 clear   | clear share last100k

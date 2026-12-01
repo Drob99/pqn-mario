@@ -47,7 +47,8 @@ was downloading to and copying onto WekaIO, since uv cannot hardlink from its ca
 
 ## step01 — vectorised env, correctness tests, throughput on 8 CPUs; A100 job queued (2026-11-30)
 
-**Housekeeping** (commit d13f018):
+**Housekeeping** (its commit changed only the project rules file, which is no longer tracked; it was
+removed in the step08d history rewrite):
 - Repo-local git identity is now Omar Bahaeldin Abdalla <omar.abdalla.1@kaust.edu.sa>.
 - `UV_CACHE_DIR=/ibex/user/$USER/.cache/uv` added to `~/.bashrc` (backup at
   `/ibex/user/abdaob0b/.bashrc.bak-2026-11-30`). The old cache in /home was deleted: home quota went
@@ -104,7 +105,7 @@ The 16-CPU A100 run (1, 8, 16, 32 envs) will show whether more cores help.
 **Job.** 1 A100-SXM4-80GB, 16 CPUs (AMD EPYC 7713P, 1 thread per core), node gpu203-23-r.
 - Submitted 17:29:04, started 17:43:14: **queue wait 14 min 10 s** (`sacct`). The `--test-only`
   estimate had said about 40 h.
-- Ran 2 min 6 s. Commit 4d95727.
+- Ran 2 min 6 s. Commit d288d46.
 - CUDA check passed: 4096² fp32 matmul in 8.8 ms (15.6 TFLOP/s), max |GPU − CPU| on 64 rows
   7.6e-4, peak GPU memory 277 MB.
 
@@ -148,7 +149,7 @@ What would count against it: steps/s ≥ 532, or `env.step` taking more time tha
 Note that 532 steps/s was measured on the EPYC 9655 CPU node. The A100 node's CPU gives only
 320 steps/s for 1 env, so the comparison on the A100 node is against 320.
 
-**Observed** (job 56771672, A100-SXM4-80GB, AMD EPYC 7713P, 4 CPUs, node gpu202-02-r, commit 4461475):
+**Observed** (job 56771672, A100-SXM4-80GB, AMD EPYC 7713P, 4 CPUs, node gpu202-02-r, commit 30ec403):
 - Submitted 17:53:21, started 18:23:55: **queue wait 30 min 34 s**. Ran 11 min 28 s.
 - **DDQN baseline**, starter `train_agent`, from scratch, 50,000 env steps (45,001 gradient steps):
   **155.8 steps/s** unprofiled (321.0 s); 142.2 steps/s with cProfile (351.6 s).
@@ -321,7 +322,7 @@ max_x is lower; it need not diverge.
   16/24 episodes).
 - `--test-only` accepted both scripts (start estimate 2026-12-02 13:33; these estimates have been
   pessimistic).
-- **Submitted 2026-11-30 22:40:45 from cn509-07-l, code at commit c116ab3:**
+- **Submitted 2026-11-30 22:40:45 from cn509-07-l, code at commit fe66da5:**
   - **56790763**: `slurm/pqn_smoke.sbatch`, array 0–5, each 1 A100 + 16 CPUs, 64 GB, 20 min,
     1M env steps:
 
@@ -340,7 +341,7 @@ max_x is lower; it need not diverge.
   (EpisodeLog, real_info) was not in the cost model. A run slower than 833 steps/s times out. The
   checkpoint every 250k steps is the fallback, but there is no resume yet.
 - **Resubmission (Omar's decision: no resume code; longer walltime).** 2026-11-30 22:46: `scancel 56790763`
-  (still pending, never ran). Resubmitted the same file and code (HEAD 3543ed5 = c116ab3 code +
+  (still pending, never ran). Resubmitted the same file and code (HEAD a90678f = fe66da5 code +
   docs) as `sbatch --time=00:45:00 slurm/pqn_smoke.sbatch` → **56791457**, array 0–5, same 6
   tasks. The file still says 20 min; the command-line flag overrides it. 56790764 (DDQN) unchanged.
   While these jobs are pending, the code they run (src/pqn.py, src/pqn_net.py, src/vec_env.py,
@@ -374,7 +375,7 @@ start x for K >= 136 concentrated near the start like k = 0, or a phase share ou
     `sacct` node list.
 - **Resubmitted 2026-11-30 22:58:55** (approved): **56792596** = `pqn_smoke.sbatch` array 0–5 with
   `--constraint="a100|v100" --cpus-per-task=12 --time=00:45:00`; **56792597** = `ddqn_ref.sbatch`
-  with `--constraint="a100|v100"`. Code commit 6882c2f (same code as c116ab3). GPU type per task:
+  with `--constraint="a100|v100"`. Code commit cd0a000 (same code as fe66da5). GPU type per task:
   to be read from the .out files when they run.
 - **Mistake: I cancelled a running task.** 56791457_0 had started at 22:54:14 (A100, gpu110-16,
   16 CPUs). The `squeue` I ran just before `scancel` showed it as R, and I cancelled anyway, at
@@ -555,7 +556,7 @@ V100 = 132 steps/s, so 1M takes ~126 min. With 2x margin, the DDQN-family runs g
   only when the wrapped env has `counted()`, so plain DDQN logs agent steps as before.
 - `eval_validation.evaluate` on the test checkpoint, 2 episodes per stage → it works.
   `make_env(start='3-1')` starts at world 3, stage 1, x = 40.
-- **Submitted 2026-12-01 00:14:57 from cn509-07-l, code at b00f621 (Omar's approval for exactly
+- **Submitted 2026-12-01 00:14:57 from cn509-07-l, code at d80088e (Omar's approval for exactly
   these):**
   - **56801439** `pqn_diag.sbatch`, array 0–5, A100|V100, 12 CPUs, 45 min → `runs/pqn_diag/<variant>/<seed>`:
     0/1 = v1_reuse seeds 0/1; 2/3 = v2_gamma seeds 0/1; 4/5 = v3_eps seeds 0/1.
@@ -588,7 +589,7 @@ Implementation choices fixed with the criteria (before the numbers):
   disagree, the report says so.
 - Explore-Go: env steps in episodes.csv are counted steps (agent + exploration), the same budget axis.
 
-**step06b results (analysed on cn509-07-l; criteria above were committed first, c7ad9ce).**
+**step06b results (analysed on cn509-07-l; criteria above were committed first, ed76d3e).**
 - All jobs COMPLETED; all 16 training runs analysed (6 smoke, 6 diag, 4 DDQN-family) ran on
   V100-SXM2-32GB; 0 guard events anywhere.
 - `analyse_pqn_smoke.py` re-run with the finished DDQN reference: DDQN seed 0 clears 1-1 in 0.806
@@ -650,7 +651,7 @@ Runs: 4 tasks, LayerNorm on/off × seeds 0 and 1, 1M env steps each.
   0.05, eps_decay_steps 300,000, scale 1/15, LN on/off). Logged ε at 2,048 = 0.99351 (expected
   1 − 0.95 × 2048/300k).
 - **Submitted 56818353** `slurm/pqn_mario.sbatch` (array 0–3, A100|V100, 12 CPUs, 55 min) at
-  2026-12-01T03:50 from cn509-07-l, code e49d438 → `runs/pqn_mario/ln_{on,off}/{0,1}`.
+  2026-12-01T03:50 from cn509-07-l, code 9514edc → `runs/pqn_mario/ln_{on,off}/{0,1}`.
   - All 4 tasks landed on V100.
   - Task 0 was at 675k steps after 10 min (1,112 steps/s); ε stays at 0.05 after 300k.
 
@@ -737,7 +738,7 @@ result yet):**
   - earlier first clears;
   - half the pre-clip gradient norm;
   - ~35% lower TD loss.
-- **Prediction (6b594f5):**
+- **Prediction (777f8da):**
   - "near miss or narrow pass": right, a near miss.
   - LN-on first clear ~250–450k: right (419k, 323k).
   - Share 0.4–0.6: LN-on was higher (0.69, 0.68), though not above 0.7.
@@ -760,7 +761,7 @@ result yet):**
 
 (Cells are seed 0 / seed 1.)
 
-- **Stress verdict (faaf0c0): "no instability without LN or clipping".**
+- **Stress verdict (dfc2a69): "no instability without LN or clipping".**
   - LN-off without clipping stays below 1,200 in both seeds (1,085, 1,107) and stays finite.
   - LN-on without clipping also stays below the bound (1,113, 1,021).
   - The prediction was right.
@@ -860,7 +861,7 @@ b equals a run of budget b if nothing in training reads the total budget.
 - DDQN: 3 × ≤ 16 h; slowest measured 128 steps/s → 10.9 h.
 - Both arrays were approved in the step07c prompt.
 
-**step07c submitted** (after commit b1ee2e4, which holds the criterion above):
+**step07c submitted** (after commit bd48de8, which holds the criterion above):
 - PQN job 56840622, array 0-5. Tasks 0–2: LN on, seeds 0–2; tasks 3–5: LN off, seeds 0–2.
 - DDQN job 56840623, array 0-2. Task i = seed i.
 - Both were pending (Priority) at submission. No result has been looked at.
@@ -918,8 +919,8 @@ b equals a run of budget b if nothing in training reads the total budget.
   - method = `runs/cand5m_pqn/ln_on`;
   - ablation = `runs/cand5m_pqn/ln_off` (both from job 56840622).
 
-**Ablation verdict (amended criterion, 22e0d06, applied as written), before DDQN has finished.**
-- **Runs.** All 6 tasks of 56840622 COMPLETED (exit 0) at 5,000,192 env steps, git c60d378.
+**Ablation verdict (amended criterion, f3a7998, applied as written), before DDQN has finished.**
+- **Runs.** All 6 tasks of 56840622 COMPLETED (exit 0) at 5,000,192 env steps, git aa81760.
   - 2-1 guard events: 0 in every run. The count from episodes.csv equals summary.json.
   - Non-finite stops: none.
 - **S** (mean `stages_cleared` over episodes ending in (E − 500k, E]), seeds 0 / 1 / 2:
@@ -984,7 +985,7 @@ evidence citation. The group decided on WhatsApp, so there is no group file to c
 **3. `README.md` (draft) and 4. `docs/TEAM.md`.** Written; see the walkthrough.
 
 **step08b finished (2026-12-01).** Omar set up a deploy key with write access; the repo is private.
-`git push -u origin --all` pushed `main`, and `git ls-remote origin` shows `refs/heads/main` at e8659b8,
+`git push -u origin --all` pushed `main`, and `git ls-remote origin` shows `refs/heads/main` at fc84ebc,
 equal to the local HEAD. Rule kept in docs/TEAM.md: never commit `results/smoke/*` regenerated in a
 clone without checkpoints.
 
@@ -1004,15 +1005,15 @@ clone without checkpoints.
   - Seeds 0, 1, 2; 5M env steps; checkpoints every 250k; from scratch; the 2-1 guard is on; no 2-1
     evaluation.
 - λ = 0.65 arm: the existing method runs `runs/cand5m_pqn/ln_on/<seed>` (job 56840622, commit
-  c60d378).
+  aa81760).
   - A 2,000-step check run's config differs from theirs only in `lam` (0.65 → 0.0) and the expected
     `total_steps`, `device` and `experiment`.
-  - The code paths are unchanged since c60d378. The only later changes are a grid entry, the export
+  - The code paths are unchanged since aa81760. The only later changes are a grid entry, the export
     script and analysis scripts.
 - λ = 0 means R_t = r_t + γ (1 − terminal_t) max_a Q(s_{t+1}, a): one-step Q-learning targets.
   `test_lambda_zero_is_one_step` checks this at γ = 0.99.
 
-**Pre-registered criterion (same rule as the ablation, 22e0d06).**
+**Pre-registered criterion (same rule as the ablation, f3a7998).**
 - **Primary metric:** S = mean `stages_cleared` over training episodes ending in (E − 500k, E], where
   E is the run's last logged env step.
 - **"λ 0.65 > λ 0"** if both hold:
@@ -1034,7 +1035,7 @@ clone without checkpoints.
 - 3 tasks × ≤ 3 h = ≤ 9 GPU-h. The slowest cand5m ln_on speed, 864 steps/s, gives 1.6 h.
 - A100 or V100, 12 CPUs, 64 GB. Approved in the step08c prompt.
 
-**step08c submitted** (after commit 8b96cd3, which holds the criterion above):
+**step08c submitted** (after commit 4149a91, which holds the criterion above):
 - Job **56868178**, array 0-2: task i = λ 0, seed i. Pending (Priority) at submission, 2026-12-01 ~17:13.
 - Logs: `runs/var_lambda/lam0/<seed>/`; Slurm output in `runs/var_lambda/var_lambda-56868178_<i>.out`.
 - No result has been looked at. Analysis: Abdou.

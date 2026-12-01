@@ -53,4 +53,4 @@ reaches the jump in one go.
      differs, plus the expected `total_steps`, `device` and `experiment`.
    - This proves that `lam` reaches `PQNConfig` and that nothing else drifted. The check run was
      deleted afterwards.
-4. The criterion was committed (8b96cd3) before `sbatch`.
+4. The criterion was committed (4149a91) before `sbatch`.

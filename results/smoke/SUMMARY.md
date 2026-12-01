@@ -11,7 +11,7 @@ Generated numbers come from:
 All overnight runs ran on V100-SXM2-32GB nodes and had 0 guard events (no episode entered 2-1). Each
 run had 1M env steps; for Explore-Go these are counted steps, agent plus exploration.
 
-Pre-registered criteria are in PROJECT_LOG step06b (commit c7ad9ce, written before this analysis):
+Pre-registered criteria are in PROJECT_LOG step06b (commit ed76d3e, written before this analysis):
 
 | criterion | verdict |
 |---|---|

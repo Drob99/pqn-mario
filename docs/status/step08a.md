@@ -1,6 +1,6 @@
 STATUS REPORT — step08a
 Goal of this step:
-  Record the group decision (PQN; cand5m labels final). Apply the amended ablation criterion (22e0d06)
+  Record the group decision (PQN; cand5m labels final). Apply the amended ablation criterion (f3a7998)
   to the finished cand5m PQN runs (56840622), before DDQN (56840882) finishes. Secondary table; one plot.
 
 What I built:
@@ -14,12 +14,12 @@ What I built:
 
 How I verified it (cn509-07-l, CPU):
   sacct -j 56840622 -> tasks 0-5 COMPLETED, exit 0:0; summary.json total_env_steps 5,000,192 in all 6,
-    use_layernorm/seed as expected (ln_on 0-2, ln_off 0-2), git c60d378
+    use_layernorm/seed as expected (ln_on 0-2, ln_off 0-2), git aa81760
   python scripts/analyse_cand5m.py -> exit 0; "not finished: cand5m_ddqn/0,1,2" (still running, as expected)
   guard events: episodes.csv count == summary.json count (assert) -> 0 in all 6
   awk on episodes.csv (independent of the script) -> S = 1.2404 1.2826 1.2706 | 0.8922 0.8616 0.8323 (identical)
   plot opened and checked
-  git diff --stat 83456df -- starter/  -> empty
+  git diff --stat 0caf77d -- starter/  -> empty
 
 Results / measurements (seeds 0 / 1 / 2):
   run     | S last 500k          | clear share last 500k | max abs Q raw (bound 3,200) | TD loss raw last 500k | median grad norm

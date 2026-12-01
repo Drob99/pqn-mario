@@ -16,7 +16,7 @@
   "int_gamma": 0.99,
   "seed": 0
  },
- "git_commit": "d881cbcae6ccbda9cdafc92807d64f4488f433c4-dirty",
+ "git_commit": "9601e4260a6264193e94746e05a8c84a45e16517-dirty",
  "host": "cn509-07-l",
  "cpu_model": "Intel(R) Xeon(R) Gold 6248 CPU @ 2.50GHz",
  "cpus_allocated": 8,

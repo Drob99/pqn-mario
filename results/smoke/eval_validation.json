@@ -8,7 +8,7 @@
   "epsilon": 0.05,
   "seed": 0
  },
- "git_commit": "db4f5d96250c6ca551ac312782fba0b9bf69bccf",
+ "git_commit": "9f4ce21d448a3c7ac845e8b92d75b7a5449b7589",
  "host": "cn511-21",
  "cpu_model": "AMD EPYC 9655 96-Core Processor",
  "cpus_allocated": 8,

@@ -3,7 +3,7 @@ STATUS REPORT — step06a
 Goal of this step:
   Overnight decision runs. Part A: why PQN learns less per env step than DDQN (one variable per
   variant). Part B: Explore-Go's central claim (generalisation) on a validation stage V = 3-1.
-  Predictions and V fixed in PROJECT_LOG before any code (commit f4203ea).
+  Predictions and V fixed in PROJECT_LOG before any code (commit a2fc038).
 
 What I built:
   scripts/train_pqn.py          DIAG_GRID (v1 reuse: 8 epochs; v2 gamma 0.9; v3 eps 1.0->0.05 over 300k), --grid
@@ -19,7 +19,7 @@ How I verified it (cn509-07-l, CPU, 2,000 steps each):
   ddqn_ref.py --seed 1 --total-env-steps 2000 -> as before
   eval_validation.evaluate(test checkpoint, 2 episodes) -> works; make_env(start='3-1') starts at world 3 stage 1
   sbatch --test-only on all three -> accepted
-  git diff --stat 83456df -- starter/  -> empty
+  git diff --stat 0caf77d -- starter/  -> empty
 
 Results / measurements:
   Index mapping:
@@ -28,10 +28,10 @@ Results / measurements:
     56801440 ddqn_family (A100|V100, 4 CPUs, 4 h 30 min)
       0 ddqn_explore_go/0   1 ddqn_explore_go/1   2 ddqn_ref/1 (plain DDQN seed 1)
     56801441 eval_validation (CPU, 1 h), --dependency=afterok:56792597:56801440 -> results/smoke/eval_validation.json
-  Submitted 2026-12-01 00:14:57 at commit b00f621. DDQN reference 56792597 at 570,602 steps (00:11), 132 steps/s.
+  Submitted 2026-12-01 00:14:57 at commit d80088e. DDQN reference 56792597 at 570,602 steps (00:11), 132 steps/s.
 
 Expected vs. observed:
-  Predictions logged (f4203ea): v1 closes most of the gap to DDQN, v2/v3 less; DDQN+Explore-Go higher on 3-1
+  Predictions logged (a2fc038): v1 closes most of the gap to DDQN, v2/v3 less; DDQN+Explore-Go higher on 3-1
   than DDQN by less than the seed gap. No results yet.
 
 Surprises / risks:

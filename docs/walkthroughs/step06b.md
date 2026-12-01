@@ -8,7 +8,7 @@ Step 06a launched three things overnight:
 - an evaluation of the four DDQN-family checkpoints on the validation stage 3-1 and on 1-1.
 
 This step turns their logs into answers. It does so in four moves:
-1. **Criteria first.** The two pass/fail rules were copied into PROJECT_LOG and committed (c7ad9ce)
+1. **Criteria first.** The two pass/fail rules were copied into PROJECT_LOG and committed (ed76d3e)
    before any number was looked at, so the verdicts cannot be bent to fit the data.
 2. **Same plots as 03b.** The diag runs are drawn on the same axes as the smoke base and both DDQN
    seeds, at equal env steps.

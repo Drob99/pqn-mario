@@ -11,7 +11,7 @@ The group chose PQN on 1 Dec 2026. That fixes the meaning of the three cand5m ex
 | ablation | `cand5m_pqn/ln_off` |
 
 The PQN array finished long before the DDQN one (about 1.5 h against about 11 h), so the ablation
-can be judged now. The rule was fixed before any of these logs was opened (22e0d06, step07c-amend).
+can be judged now. The rule was fixed before any of these logs was opened (f3a7998, step07c-amend).
 This step only applies it. The DDQN comparison comes once 56840882 finishes, by re-running the same
 script.
 

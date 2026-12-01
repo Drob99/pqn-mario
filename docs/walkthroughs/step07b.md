@@ -5,7 +5,7 @@
 Step 07 launched the PQN configuration we would actually use ("pqn_mario": reward × 1/15, 8 epochs,
 ε 1.0 → 0.05 over 300k steps), with LayerNorm on and off. This step does two things.
 
-1. **Judges those runs** with the rules written down before they ran (commit 6b594f5), using the
+1. **Judges those runs** with the rules written down before they ran (commit 777f8da), using the
    same tools and axes as 06b.
 2. **Asks whether gradient clipping hid LayerNorm's effect.**
    - PQN's argument for LayerNorm (Theorem 2) is about plain TD updates. Table 5 also clips every
@@ -14,8 +14,8 @@ Step 07 launched the PQN configuration we would actually use ("pqn_mario": rewar
    - The stress test turns clipping off and looks again: 2 × 2 = LayerNorm × clipping.
 
 Order matters, as in 06b:
-- the criterion was committed (faaf0c0) before any code;
-- the code was committed (c35c3ff) before submission;
+- the criterion was committed (dfc2a69) before any code;
+- the code was committed (365c5d4) before submission;
 - the analysis came last.
 
 ## Code
@@ -77,7 +77,7 @@ Read it top to bottom.
   - (ii) The gap between condition means of last-100k max_x exceeds the seed gap of *each*
     condition (the stricter reading).
   - It reports its parts, so a reader can see which one triggered.
-- **`stress_verdict`**: the faaf0c0 rule.
+- **`stress_verdict`**: the dfc2a69 rule.
   - LN-off above 1,200 or non-finite in ≥ 1 seed, AND LN-on at or below 1,200 and finite in both.
 - **`two_by_two`**: one row per (LayerNorm, clipping) cell, "seed 0 / seed 1" in each column.
 - **`main`**:

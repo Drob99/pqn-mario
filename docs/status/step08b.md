@@ -18,12 +18,12 @@ How I verified it (cn509-07-l):
   ssh -o BatchMode=yes -T git@github.com -> "Permission denied (publickey)" -> push not attempted further
   python scripts/export_data.py -> 56 files; second export -> identical sha256 for all 56
   zcat results/data/X.csv.gz | cmp - runs/X.csv -> 0 differences (all 56)
-  git clone of commit 85a3eba into the scratchpad:
+  git clone of commit a41084f into the scratchpad:
     du: 18 MB files + 20 MB .git
     export_data.py --unpack -> 56 CSVs; analyse_cand5m.py -> cand5m.md byte-identical to the Ibex one
     analyse_preflight / analyse_overnight / analyse_pqn_smoke -> exit 0 (greedy columns empty, no checkpoints)
     test_vec_env.py -> VEC_ENV_TESTS_OK (28 s); test_pqn.py -> PQN_TESTS_OK (27 s)
-  git diff --stat 83456df -- starter/  -> empty
+  git diff --stat 0caf77d -- starter/  -> empty
 
 Results / measurements:
   Repo size: 18 MB working tree + 20 MB .git (clone), well under ~100 MB.

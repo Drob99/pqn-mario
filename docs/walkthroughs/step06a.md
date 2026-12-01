@@ -16,7 +16,7 @@ Two open questions block choosing the paper:
    - 3-1 is a validation stage that training can never reach, because the 2-1 guard ends any
      episode entering world 2.
    - It is not the held-out 2-1.
-   - The stage, the evaluation protocol and the predictions were logged and committed (f4203ea)
+   - The stage, the evaluation protocol and the predictions were logged and committed (a2fc038)
      before any code.
 
 ## `scripts/train_pqn.py`: `DIAG_GRID`

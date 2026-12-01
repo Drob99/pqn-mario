@@ -26,10 +26,10 @@ How I verified it (cn509-07-l, CPU):
     -> 2,000 steps, 5 stall kills + 3 game overs, same episodes.csv columns, final.pt saved
        (no learning: starter min_buffer_size 5,000 > 2,000)
   sbatch --test-only on both -> accepted (estimate 2026-12-02 13:33)
-  git diff --stat 83456df -- starter/  -> empty
+  git diff --stat 0caf77d -- starter/  -> empty
 
 Results / measurements:
-  Submitted 2026-11-30 22:40:45 from cn509-07-l at commit c116ab3:
+  Submitted 2026-11-30 22:40:45 from cn509-07-l at commit fe66da5:
     56790763  pqn_smoke array 0-5   PENDING (Priority)
     56790764  ddqn_ref              PENDING (Priority)
   Outputs: runs/pqn_smoke/pqn_smoke-56790763_<task>.out, runs/pqn_smoke/<name>/<seed>/;
