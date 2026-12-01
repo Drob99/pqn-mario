@@ -30,7 +30,8 @@ Each body paragraph makes one claim and walks the reader from claim to evidence 
 - **Calibrated hedging**: measured facts are stated plainly; interpretations use "likely", "suggests", "may".
 - **Formal and plain**: no slang, no contractions. Use "we" for our own work (the handout's form is "we changed X
   because we observed Y").
-- **British spelling** (normalise, behaviour, stabilise), as in the PQN paper and our docs.
+- **American spelling** throughout (normalize, behavior, stabilize, analyze, color, modeling). Quotations keep
+  their original spelling.
 
 ## Habits to drop (they cost space we don't have)
 
@@ -50,7 +51,7 @@ Each body paragraph makes one claim and walks the reader from claim to evidence 
 
 ## The same pattern applied to our report (illustration; numbers from step 08a)
 
-> Removing LayerNorm slowed learning but did not destabilise it. Without normalisation, the size of each update
+> Removing LayerNorm slowed learning but did not destabilize it. Without normalization, the size of each update
 > depends on the scale of the features, so learning is noisier. As Figure 2a shows, PQN with LayerNorm cleared
 > 1.26 stages per training episode on average over the last 500k steps, against 0.86 without it, and all three
 > seed pairs agree. Gradient norms were about three times larger without LayerNorm (Figure 2b), yet the largest

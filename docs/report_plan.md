@@ -16,6 +16,11 @@ The handout §4 fixes the 9 sections and the 8-page maximum. Source of truth for
 6. **Over your budget? Cut words.** Never shrink the font, margins or spacing.
 7. Edit only your own `.tex` file. Ask Omar for anything outside it.
 8. Clear, simple English. Define each symbol the first time it appears. Introduce one idea at a time.
+9. Follow `docs/writing_style.md` (paragraph pattern: claim → why → evidence with source → "This shows that …")
+   and use American spelling, so the report reads in one voice.
+
+Table names: sections refer to tables by label with \cref, never by number. LaTeX numbers them 1–4:
+hyperparameters (plan's Table 0), held-out results, criteria, claims.
 
 ## Page budget and owners
 
