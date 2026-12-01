@@ -19,24 +19,24 @@ The handout §4 fixes the 9 sections and the 8-page maximum. Source of truth for
 
 ## Page budget and owners
 
-The budget assumes references come after page 8. If the TA says references count, §3 and §6 lose 0.1 page each.
+References do not count toward the 8 pages (TA, 1 Dec).
 
 | § | Title | Owner | Pages | Figures / tables | File |
 |---|---|---|---|---|---|
 | | Title + abstract (≤ 120 words) | Omar | 0.3 | | `main.tex` |
-| 1 | Paper summary | Omar | 1.0 | Eqs.: TD stability condition (Thm 1, in words + one line), Q(x)=wᵀσ(LN(Mx)) (Eq. 5), the λ-return | `01_summary.tex` |
+| 1 | Paper summary | Omar | 0.9 | Eqs.: TD stability condition (Thm 1, in words + one line), Q(x)=wᵀσ(LN(Mx)) (Eq. 5), the λ-return | `01_summary.tex` |
 | 2 | Why this paper for Mario | Selim | 0.4 | | `02_why_mario.tex` |
-| 3 | Implementation | Omar | 1.1 | **Table 0**: hyperparameters, ours vs. PQN Table 5, with the reason for each change | `03_implementation.tex` |
+| 3 | Implementation | Omar | 1.0 | **Table 0**: hyperparameters, ours vs. PQN Table 5, with the reason for each change | `03_implementation.tex` |
 | 4 | Results vs. baseline | Muhammet | 1.2 | **Fig. 1** (a: training S, b: held-out 2-1 max_x); **Table 1** (held-out results) | `04_results.tex` |
 | 5 | Ablation | Abdou | 0.9 | **Fig. 2** (a: S on/off, b: gradient norm); **Table 2** (criteria, shared with §7) | `05_ablation.tex` |
-| 6 | Claims vs. reality | Ans | 1.1 | **Table 3** (claims), 1 claimbox | `06_claims.tex` |
-| 7 | Design variations | 7 intro: Selim; 7.1 Abdou; 7.2 Selim | 1.1 (0.05 + 0.5 + 0.55) | **Fig. 3** (a: λ, b: LN placement); Table 2 rows | `07_variations.tex`, `07a_lambda.tex`, `07b_lnplacement.tex` |
+| 6 | Claims vs. reality | Ans | 1.0 | **Table 3** (claims), 1 claimbox | `06_claims.tex` |
+| 7 | Design variations (Selim's Experiments A–C) | 7 intro: Selim; 7.1 Abdou; 7.2 Selim; 7.3 Ans | 1.5 (0.05 + 0.5 + 0.55 + 0.4) | **Fig. 3** (a: λ sweep, b: LN placement, c: epochs vs wall-clock); Table 2 rows | `07_variations.tex`, `07a_lambda.tex`, `07b_lnplacement.tex`, `07c_epochs.tex` |
 | 8 | Contribution statement | Omar (each member sends their own 2 lines) | 0.3 | | `08_contributions.tex` |
 | 9 | Limitations and conclusions | Selim (everyone sends 1–2 bullets by Thu 21:00) | 0.4 | | `09_limitations.tex` |
-| | **Total** | | **7.8** | 3 figures, 4 tables | |
+| | **Total** | | **7.9** | 3 figures, 4 tables | |
 
-Rubric weights for orientation: §5–§7 carry 25% and get 3.1 pages. §3–§4 carry 10% and get 2.3 pages, mostly
-figures and tables. §1–§2 carry 5% and get 1.4 pages.
+Rubric weights for orientation: §5–§7 carry 25% and get 3.4 pages. §3–§4 carry 10% and get 2.2 pages, mostly
+figures and tables. §1–§2 carry 5% and get 1.3 pages.
 
 ## Section contents (the placeholder bullets in each `.tex` file)
 
@@ -76,9 +76,12 @@ figures and tables. §1–§2 carry 5% and get 1.4 pages.
   clipping vs. scaling, λ, final-layer LN, our cost model. Then one or two sentences per row on why. One
   claimbox.
 
-**§7 Design variations (Abdou 7.1, Selim 7.2).**
-- 7.1, "we changed λ 0.65 → 0 because ...": prediction, criterion, verdict, Fig. 3a.
-- 7.2, "we changed where LN sits because ...": the 2×2 design, the gap fraction f, the verdict, Fig. 3b.
+**§7 Design variations (Abdou 7.1, Selim 7.2, Ans 7.3; Selim's Experiments A–C).**
+- 7.1, "we swept λ over {0, 0.35, 0.5, 0.65, 0.9, 1} because ...": prediction, criterion, verdicts, Fig. 3a.
+- 7.2, "we changed where LN sits because ...": the 2×2 design, the gap fraction f, activation norms, the
+  verdict, Fig. 3b.
+- 7.3, "we changed the number of update epochs because ...": per-env-step verdicts, the wall-clock cost,
+  Fig. 3c.
 
 **§8 Contribution statement (Omar).**
 - One line per member: the code files they developed and the sections they wrote. It must match
@@ -107,7 +110,7 @@ figures and tables. §1–§2 carry 5% and get 1.4 pages.
 ## Palette (from PLAN.md, extended for the variations)
 
 Ink #2E3440 text · Slate #4C6A92 headings/links · Sage #7FA38A method · Dusty Rose #C48B8B ablation ·
-Warm Grey #8C8C8C baseline · Ochre #C9A66B variation 1 · Plum #8E7BA6 variation 2 · Sand #F5F1E8 boxes.
+Warm Grey #8C8C8C baseline · Ochre #C9A66B variation 1 · Plum #8E7BA6 variation 2 · Teal #6A9FA0 variation 3 · Sand #F5F1E8 boxes.
 
 Line styles carry the condition as well as colour: method solid, ablation dashed, baseline dotted, variations
 dash-dot.
