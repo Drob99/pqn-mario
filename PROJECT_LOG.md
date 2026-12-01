@@ -673,3 +673,41 @@ Runs: 4 tasks, LayerNorm on/off × seeds 0 and 1, 1M env steps each.
   (≤ 2 stages cleared).
 - Package: `share/smoke_models.zip`, 21,159,644 bytes. Only README.md is tracked; the checksums
   were re-checked from the extracted zip (all OK).
+
+## step07b — pre-flight verdicts and a gradient-clipping stress test (2026-12-01)
+
+**New rule (Omar, step07b):** verify.py results are reported once, at the end, and are never used to
+choose settings. verify.py plays on into the held-out 2-1 when a model clears 4 stages.
+
+**Stress test: rationale (Omar, step07b).**
+- PQN Table 5 uses MAX_GRAD_NORM 10. In 03b the pre-clip gradient norms were ~10–100 at reward scale
+  1/15, so clipping acts on almost every update.
+- Clipping bounds each step, so it may be doing LayerNorm's job. PQN's Theorem 2 analyses
+  *unclipped* TD updates.
+- So "LN-off did not diverge" (03b) may say more about clipping than about LayerNorm.
+
+**Stress config:**
+- "stress" = pqn_mario with clipping OFF (max_grad_norm = None; the pre-clip norm is still logged).
+- 4 tasks: LN on/off × seeds 0, 1; 1M env steps each.
+- A task whose values become non-finite stops cleanly and logs it. That is a result, not a crash.
+
+**Pre-registered criterion (written and committed before any code; I have not opened any pqn_mario
+result yet):**
+- **"Instability without LN"** if, with clipping OFF:
+  - LN-off exceeds the 1,200 raw |Q| bound, or produces non-finite values, in ≥ 1 seed; AND
+  - LN-on stays below the bound in both seeds.
+- Otherwise: **"no instability without LN or clipping"**.
+- Definitions fixed now:
+  - "exceeds the bound" = any logged update over the whole run has q_abs_max_raw > 1,200 (a
+    minibatch max |Q| in raw reward units, as in 03b);
+  - "non-finite" = the training loop's stop (a NaN or inf in the TD loss, the gradient norm or Q).
+- Known caveat: 1,200 = r_max/(1−γ) without stage bonuses. A run that clears 1-1 often could
+  legitimately approach it (+500 per clear; 3,200 with 4 bonuses). The criterion is applied as
+  written; the 3,200 line is reported as context.
+
+**Prediction (before any run).**
+- LN-off without clipping still does not diverge: |Q| stays below 1,200 in both seeds, because the
+  1/15 reward scale keeps targets small. So the verdict will be "no instability without LN or
+  clipping".
+- Pre-clip gradient norms will be larger than in 03b, and learning may be noisier.
+- What would count against it: any LN-off seed above 1,200 or non-finite.
