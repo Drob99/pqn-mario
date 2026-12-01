@@ -40,6 +40,7 @@ class PQNConfig:
     eps_decay: float = 0.1       # fraction of the run over which epsilon decays linearly
     eps_decay_steps: int = 0     # if > 0: decay over this many env steps instead (absolute; step07)
     use_layernorm: bool = True
+    placement: str | None = None
     l2_final: float = 0.0        # eta of PQN Eq. (9) on the final layer only; off by default
     reward_scale: float = 1.0    # rewards are multiplied by this before learning
     total_steps: int = 1_000_000  # env steps summed over all envs
@@ -86,7 +87,7 @@ class PQNAgent:
 
     def __init__(self, state_dim: tuple[int, int, int], action_dim: int, cfg: PQNConfig):
         self.cfg, self.state_dim, self.action_dim = cfg, state_dim, action_dim
-        self.net = build_pqn_net(state_dim, action_dim, cfg.use_layernorm).to(cfg.device)
+        self.net = build_pqn_net(state_dim, action_dim, cfg.use_layernorm, cfg.placement).to(cfg.device)
         self.optimizer = torch.optim.Adam(self.net.parameters(), lr=cfg.lr)
 
     @torch.no_grad()
