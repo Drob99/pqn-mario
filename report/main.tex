@@ -10,10 +10,10 @@
 \usepackage{libertinus}            % Libertinus Serif / Sans / Mono (Type 1, pdfLaTeX)
 \usepackage{libertinust1math}      % matching maths
 \usepackage{microtype}
-\usepackage[british]{babel}        % British spelling and hyphenation (docs/writing_style.md)
+\usepackage[american]{babel}       % American spelling and hyphenation (docs/writing_style.md)
 \usepackage{csquotes}
 
-% ---------- colour ----------
+% ---------- color ----------
 \usepackage[table]{xcolor}
 \input{palette.tex}                % names and values from report/palette.md
 \color{Ink}
@@ -50,7 +50,7 @@
 
 % ---------- placeholders (removed as sections and figures arrive) ----------
 % \prose{<fraction of a page>}{<owner>}{<bullets>}: the planned space for a section's prose, with the owner's
-% bullets from docs/report_plan.md, in grey, then faint dotted lines up to about #1 x \textheight.
+% bullets from docs/report_plan.md, in gray, then faint dotted lines up to about #1 x \textheight.
 % Deliberately plain paragraphs at body size, not a box: they break across pages exactly like the real prose
 % will, so headings keep with their text and the page count with placeholders is realistic.
 \newsavebox{\prosemeasure}
@@ -77,7 +77,7 @@
 
 % ---------- links and cross-references (hyperref, then cleveref) ----------
 \usepackage[colorlinks=true,linkcolor=Slate,citecolor=Slate,urlcolor=Slate]{hyperref}
-\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage[capitalize,noabbrev]{cleveref}
 
 % ---------- title block ----------
 \title{\color{Slate}Simplifying Temporal Difference Learning for Super Mario Bros:\\
