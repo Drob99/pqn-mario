@@ -7,6 +7,7 @@ partial episodes.csv and newest snapshot are used). Greedy checks start at 1-1 o
 Run (CPU node): source scripts/env.sh && python scripts/analyse_pqn_smoke.py
 """
 import csv
+import json
 from pathlib import Path
 
 import matplotlib
@@ -23,10 +24,11 @@ from src.vec_env import HeldOutGuard, LifeInfo
 
 OUT = REPO_ROOT / 'results' / 'smoke'
 WINDOW = 20_000          # env steps per bin for the rolling max_x / clear share
+MIN_EPISODES = 5        # windows with fewer episodes are not plotted
 LAST = 100_000           # "end of training" = the last 100k env steps a run reached
 BOUND, BOUND_STAGES = 1_200, 3_200  # r_max / (1 - gamma); + 4 stage bonuses (PROJECT_LOG step03a)
 COLORS = {'ln_on_rs15': '#257de0', 'ln_off_rs15': '#f47230', 'ln_on_rs1': '#2a9d5c', 'ln_off_rs1': '#a33ea1',
-          'ddqn_ref': '#555555'}
+          'ddqn_ref': '#555555', 'v1_reuse': '#d62728', 'v2_gamma': '#e0a100', 'v3_eps': '#17a2b8'}  # 06b: diag
 
 
 def read_csv(path: Path) -> dict[str, np.ndarray]:
@@ -35,26 +37,30 @@ def read_csv(path: Path) -> dict[str, np.ndarray]:
             for k in rows[0]}
 
 
-def load_runs() -> dict[str, dict]:
+def load_runs(experiments=('pqn_smoke',), ddqn_seeds=(0,)) -> dict[str, dict]:
+    """PQN runs under runs/<experiment>/<name>/<seed>, then the plain-DDQN runs runs/ddqn_ref/<seed>."""
     runs = {}
-    for run_dir in sorted((REPO_ROOT / 'runs' / 'pqn_smoke').glob('*/[0-9]')):
-        name, seed = run_dir.parent.name, run_dir.name
-        upd = read_csv(run_dir / 'updates.csv')
-        scale = 1 / 15 if name.endswith('rs15') else 1.0
-        upd['td_loss_raw'] = upd['td_loss'] / scale ** 2  # the loss is squared, so raw = scaled / scale^2
-        runs[f'{name}/{seed}'] = {'name': name, 'seed': int(seed), 'updates': upd,
-                                  'episodes': read_csv(run_dir / 'episodes.csv'), 'dir': run_dir}
-    ddqn = REPO_ROOT / 'runs' / 'ddqn_ref' / '0'
-    if (ddqn / 'episodes.csv').exists():
-        runs['ddqn_ref/0'] = {'name': 'ddqn_ref', 'seed': 0, 'updates': None,
-                              'episodes': read_csv(ddqn / 'episodes.csv'), 'dir': ddqn}
+    for exp in experiments:
+        for run_dir in sorted((REPO_ROOT / 'runs' / exp).glob('*/[0-9]')):
+            name, seed = run_dir.parent.name, run_dir.name
+            upd = read_csv(run_dir / 'updates.csv')
+            scale = json.load(open(run_dir / 'summary.json'))['config']['reward_scale']
+            upd['td_loss_raw'] = upd['td_loss'] / scale ** 2  # the loss is squared, so raw = scaled / scale^2
+            runs[f'{name}/{seed}'] = {'name': name, 'seed': int(seed), 'updates': upd,
+                                      'episodes': read_csv(run_dir / 'episodes.csv'), 'dir': run_dir}
+    for seed in ddqn_seeds:
+        ddqn = REPO_ROOT / 'runs' / 'ddqn_ref' / str(seed)
+        if (ddqn / 'episodes.csv').exists():
+            runs[f'ddqn_ref/{seed}'] = {'name': 'ddqn_ref', 'seed': seed, 'updates': None,
+                                        'episodes': read_csv(ddqn / 'episodes.csv'), 'dir': ddqn}
     return runs
 
 
 def windowed(ep: dict, key: str) -> tuple[np.ndarray, np.ndarray]:
     """Mean of ep[key] over episodes ending in each WINDOW of env steps -> (window centres, means)."""
     w = (ep['env_steps'] // WINDOW).astype(int)
-    idx = np.unique(w)
+    idx, counts = np.unique(w, return_counts=True)
+    idx = idx[counts >= MIN_EPISODES]  # the last window holds the few episodes logged past 1M (512-step rollouts)
     return (idx + 0.5) * WINDOW, np.array([ep[key][w == i].mean() for i in idx])
 
 
@@ -63,7 +69,7 @@ def style(run: dict) -> dict:
             'label': f"{run['name']} seed {run['seed']}"}
 
 
-def plot_updates(runs: dict) -> None:
+def plot_updates(runs: dict, tag: str = '') -> None:
     pqn = [r for r in runs.values() if r['updates'] is not None]
     fig, ax = plt.subplots(figsize=(8, 4.5))
     for r in pqn:
@@ -74,7 +80,7 @@ def plot_updates(runs: dict) -> None:
     ax.set(yscale='log', xlabel='env steps (summed over 16 envs)', ylabel='max |Q| in a minibatch, raw reward units')
     ax.legend(frameon=False, fontsize=7, ncol=2)
     fig.tight_layout()
-    fig.savefig(OUT / 'pqn_q_abs_max.png', dpi=120)
+    fig.savefig(OUT / f'pqn{tag}_q_abs_max.png', dpi=120)
     plt.close(fig)
     fig, axes = plt.subplots(1, 2, figsize=(12, 4))
     for r in pqn:
@@ -84,11 +90,11 @@ def plot_updates(runs: dict) -> None:
     axes[1].set(yscale='log', xlabel='env steps', ylabel='gradient norm before clipping (clip = 10)')
     axes[0].legend(frameon=False, fontsize=7)
     fig.tight_layout()
-    fig.savefig(OUT / 'pqn_td_loss_grad_norm.png', dpi=120)
+    fig.savefig(OUT / f'pqn{tag}_td_loss_grad_norm.png', dpi=120)
     plt.close(fig)
 
 
-def plot_episodes(runs: dict) -> None:
+def plot_episodes(runs: dict, tag: str = '') -> None:
     fig, axes = plt.subplots(1, 2, figsize=(12, 4))
     for r in runs.values():
         ep = r['episodes']
@@ -99,7 +105,7 @@ def plot_episodes(runs: dict) -> None:
     axes[1].set(xlabel='env steps', ylabel='share of episodes that clear 1-1')
     axes[0].legend(frameon=False, fontsize=7)
     fig.tight_layout()
-    fig.savefig(OUT / 'pqn_max_x_vs_ddqn.png', dpi=120)
+    fig.savefig(OUT / f'pqn{tag}_max_x_vs_ddqn.png', dpi=120)
     plt.close(fig)
 
 

@@ -587,3 +587,23 @@ Implementation choices fixed with the criteria (before the numbers):
   reach half of the share of **each** of them to pass (the stricter reading). If the two readings
   disagree, the report says so.
 - Explore-Go: env steps in episodes.csv are counted steps (agent + exploration), the same budget axis.
+
+**step06b results (analysed on cn509-07-l; criteria above were committed first, c7ad9ce).**
+- All jobs COMPLETED; all 16 training runs analysed (6 smoke, 6 diag, 4 DDQN-family) ran on
+  V100-SXM2-32GB; 0 guard events anywhere.
+- `analyse_pqn_smoke.py` re-run with the finished DDQN reference: DDQN seed 0 clears 1-1 in 0.806
+  of its last-100k episodes, first clear at 151,894 steps; its greedy final.pt clears 1-1.
+- **PQN criterion: no variant closes the gap** (both readings). No PQN run clears 1-1 in
+  300k–400k (DDQN: 0.792 / 0.776). First clears: v1 545k/592k, v2 901k/771k, v3 671k/160k, base never.
+  End-of-run clear share (last 100k): v1 0.22/0.22, v2 0.16/0.002, v3 0.30/0.44, base 0/0.
+  **Prediction wrong:** v1 did not close most of the gap, and v3 was at least as good as v1.
+- **Explore-Go criterion: "not separable at 2 seeds".** 3-1 mean max_x: EG 481.6 / 450.9, DDQN
+  660.6 / 525.5; the direction is against the prediction (EG lower). No checkpoint completes 3-1.
+  1-1 completion: EG 0.50 / 0.30, DDQN 0.30 / 0.60.
+- Stall-counter artifact: 1.47% / 2.18% of DDQN+EG agent episodes are stall-killed within 15 agent
+  steps (plain DDQN 0.04%). Phase share of the counted budget: 18.3% / 18.4%.
+- Measured speeds (V100): DDQN 131/128, DDQN+EG 132/128 (no speed-up from the phase, modelled 1.2x),
+  PQN 2-epoch 1,085–1,402, PQN 8-epoch 606/986 steps/s. Recomputed B* at P=6, H=48 (slowest run of
+  each kind): PQN 11.97M, DRND 11.61M (estimate), Explore-Go 4.93M. Full table: results/smoke/SUMMARY.md.
+- Plot fix: windows with < 5 episodes are no longer plotted (the last 20k window held only the few
+  episodes logged past 1M and showed a spurious spike to 1.0 clear share).

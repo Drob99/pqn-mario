@@ -1,0 +1,422 @@
+{
+ "criteria": {
+  "window": [
+   300000,
+   400000
+  ],
+  "first_clear_before": 500000,
+  "share_fraction": 0.5,
+  "stall_agent_steps": 15,
+  "P": 6,
+  "H": 48
+ },
+ "pqn_runs": [
+  {
+   "run": "ln_on_rs15/0",
+   "env steps reached": 1000272,
+   "episodes (last 100k)": 394,
+   "mean max_x (last 100k)": 1668.2,
+   "share clearing 1-1 (last 100k)": 0.0,
+   "first 1-1 clear at env step": null,
+   "max |Q| raw (last 100k)": 715.0,
+   "TD loss raw (mean, last 100k)": 471.66,
+   "greedy checkpoint": "final.pt",
+   "greedy stages_cleared": 0,
+   "greedy last_stage": "1-1",
+   "greedy max_x": 1790,
+   "greedy steps": 205,
+   "first_clear": null,
+   "share_window": 0.0,
+   "episodes_window": 975
+  },
+  {
+   "run": "ln_on_rs15/1",
+   "env steps reached": 999520,
+   "episodes (last 100k)": 653,
+   "mean max_x (last 100k)": 810.3,
+   "share clearing 1-1 (last 100k)": 0.0,
+   "first 1-1 clear at env step": null,
+   "max |Q| raw (last 100k)": 589.2,
+   "TD loss raw (mean, last 100k)": 141.79,
+   "greedy checkpoint": "final.pt",
+   "greedy stages_cleared": 0,
+   "greedy last_stage": "1-1",
+   "greedy max_x": 1125,
+   "greedy steps": 4129,
+   "first_clear": null,
+   "share_window": 0.0,
+   "episodes_window": 1136
+  },
+  {
+   "run": "v1_reuse/0",
+   "env steps reached": 1000240,
+   "episodes (last 100k)": 360,
+   "mean max_x (last 100k)": 1644.1,
+   "share clearing 1-1 (last 100k)": 0.219,
+   "first 1-1 clear at env step": 545344,
+   "max |Q| raw (last 100k)": 1008.7,
+   "TD loss raw (mean, last 100k)": 490.67,
+   "greedy checkpoint": "final.pt",
+   "greedy stages_cleared": 1,
+   "greedy last_stage": "1-2",
+   "greedy max_x": 323,
+   "greedy steps": 4311,
+   "first_clear": 545344,
+   "share_window": 0.0,
+   "episodes_window": 628
+  },
+  {
+   "run": "v1_reuse/1",
+   "env steps reached": 1000208,
+   "episodes (last 100k)": 333,
+   "mean max_x (last 100k)": 1592.4,
+   "share clearing 1-1 (last 100k)": 0.219,
+   "first 1-1 clear at env step": 591888,
+   "max |Q| raw (last 100k)": 964.4,
+   "TD loss raw (mean, last 100k)": 418.57,
+   "greedy checkpoint": "final.pt",
+   "greedy stages_cleared": 1,
+   "greedy last_stage": "1-2",
+   "greedy max_x": 354,
+   "greedy steps": 6230,
+   "first_clear": 591888,
+   "share_window": 0.0,
+   "episodes_window": 466
+  },
+  {
+   "run": "v2_gamma/0",
+   "env steps reached": 999664,
+   "episodes (last 100k)": 370,
+   "mean max_x (last 100k)": 2036.8,
+   "share clearing 1-1 (last 100k)": 0.157,
+   "first 1-1 clear at env step": 900640,
+   "max |Q| raw (last 100k)": 423.8,
+   "TD loss raw (mean, last 100k)": 76.92,
+   "greedy checkpoint": "final.pt",
+   "greedy stages_cleared": 0,
+   "greedy last_stage": "1-1",
+   "greedy max_x": 1784,
+   "greedy steps": 235,
+   "first_clear": 900640,
+   "share_window": 0.0,
+   "episodes_window": 1143
+  },
+  {
+   "run": "v2_gamma/1",
+   "env steps reached": 1000336,
+   "episodes (last 100k)": 1150,
+   "mean max_x (last 100k)": 740.2,
+   "share clearing 1-1 (last 100k)": 0.002,
+   "first 1-1 clear at env step": 770608,
+   "max |Q| raw (last 100k)": 372.9,
+   "TD loss raw (mean, last 100k)": 4.69,
+   "greedy checkpoint": "final.pt",
+   "greedy stages_cleared": 0,
+   "greedy last_stage": "1-1",
+   "greedy max_x": 1817,
+   "greedy steps": 212,
+   "first_clear": 770608,
+   "share_window": 0.0,
+   "episodes_window": 1110
+  },
+  {
+   "run": "v3_eps/0",
+   "env steps reached": 1000144,
+   "episodes (last 100k)": 297,
+   "mean max_x (last 100k)": 1508.9,
+   "share clearing 1-1 (last 100k)": 0.303,
+   "first 1-1 clear at env step": 671056,
+   "max |Q| raw (last 100k)": 854.0,
+   "TD loss raw (mean, last 100k)": 1311.1,
+   "greedy checkpoint": "final.pt",
+   "greedy stages_cleared": 0,
+   "greedy last_stage": "1-1",
+   "greedy max_x": 2756,
+   "greedy steps": 479,
+   "first_clear": 671056,
+   "share_window": 0.0,
+   "episodes_window": 636
+  },
+  {
+   "run": "v3_eps/1",
+   "env steps reached": 999776,
+   "episodes (last 100k)": 274,
+   "mean max_x (last 100k)": 1488.3,
+   "share clearing 1-1 (last 100k)": 0.442,
+   "first 1-1 clear at env step": 160096,
+   "max |Q| raw (last 100k)": 905.0,
+   "TD loss raw (mean, last 100k)": 1333.72,
+   "greedy checkpoint": "final.pt",
+   "greedy stages_cleared": 1,
+   "greedy last_stage": "1-2",
+   "greedy max_x": 674,
+   "greedy steps": 406,
+   "first_clear": 160096,
+   "share_window": 0.0,
+   "episodes_window": 609
+  },
+  {
+   "run": "ddqn_ref/0",
+   "env steps reached": 999427,
+   "episodes (last 100k)": 191,
+   "mean max_x (last 100k)": 1460.4,
+   "share clearing 1-1 (last 100k)": 0.806,
+   "first 1-1 clear at env step": 151894,
+   "greedy checkpoint": "final.pt",
+   "greedy stages_cleared": 1,
+   "greedy last_stage": "1-2",
+   "greedy max_x": 902,
+   "greedy steps": 4353,
+   "first_clear": 151894,
+   "share_window": 0.792,
+   "episodes_window": 197
+  },
+  {
+   "run": "ddqn_ref/1",
+   "env steps reached": 999301,
+   "episodes (last 100k)": 198,
+   "mean max_x (last 100k)": 1672.2,
+   "share clearing 1-1 (last 100k)": 0.783,
+   "first 1-1 clear at env step": 105424,
+   "greedy checkpoint": "final.pt",
+   "greedy stages_cleared": 1,
+   "greedy last_stage": "1-2",
+   "greedy max_x": 2674,
+   "greedy steps": 2316,
+   "first_clear": 105424,
+   "share_window": 0.776,
+   "episodes_window": 205
+  }
+ ],
+ "pqn_verdicts": {
+  "ln_on_rs15": {
+   "first_clear_before_500k_both_seeds": false,
+   "share_vs_each_ddqn_seed": false,
+   "share_vs_reference_seed0": false,
+   "closes_gap": false,
+   "closes_gap_reference_reading": false
+  },
+  "v1_reuse": {
+   "first_clear_before_500k_both_seeds": false,
+   "share_vs_each_ddqn_seed": false,
+   "share_vs_reference_seed0": false,
+   "closes_gap": false,
+   "closes_gap_reference_reading": false
+  },
+  "v2_gamma": {
+   "first_clear_before_500k_both_seeds": false,
+   "share_vs_each_ddqn_seed": false,
+   "share_vs_reference_seed0": false,
+   "closes_gap": false,
+   "closes_gap_reference_reading": false
+  },
+  "v3_eps": {
+   "first_clear_before_500k_both_seeds": false,
+   "share_vs_each_ddqn_seed": false,
+   "share_vs_reference_seed0": false,
+   "closes_gap": false,
+   "closes_gap_reference_reading": false
+  }
+ },
+ "eval": [
+  {
+   "checkpoint": "ddqn/0",
+   "stage": "3-1",
+   "max_x_mean": 660.55,
+   "max_x_std": 345.4568677852562,
+   "max_x_min": 360,
+   "max_x_max": 1493,
+   "completion_rate": 0.0
+  },
+  {
+   "checkpoint": "ddqn/0",
+   "stage": "1-1",
+   "max_x_mean": 1725.55,
+   "max_x_std": 1032.463726965747,
+   "max_x_min": 308,
+   "max_x_max": 3161,
+   "completion_rate": 0.3
+  },
+  {
+   "checkpoint": "ddqn/1",
+   "stage": "3-1",
+   "max_x_mean": 525.5,
+   "max_x_std": 385.07538223054456,
+   "max_x_min": 343,
+   "max_x_max": 2098,
+   "completion_rate": 0.0
+  },
+  {
+   "checkpoint": "ddqn/1",
+   "stage": "1-1",
+   "max_x_mean": 2745.65,
+   "max_x_std": 550.9050076918887,
+   "max_x_min": 1410,
+   "max_x_max": 3161,
+   "completion_rate": 0.6
+  },
+  {
+   "checkpoint": "ddqn_explore_go/0",
+   "stage": "3-1",
+   "max_x_mean": 481.55,
+   "max_x_std": 197.50277846146875,
+   "max_x_min": 350,
+   "max_x_max": 1252,
+   "completion_rate": 0.0
+  },
+  {
+   "checkpoint": "ddqn_explore_go/0",
+   "stage": "1-1",
+   "max_x_mean": 2458.6,
+   "max_x_std": 761.7436839252427,
+   "max_x_min": 1124,
+   "max_x_max": 3161,
+   "completion_rate": 0.5
+  },
+  {
+   "checkpoint": "ddqn_explore_go/1",
+   "stage": "3-1",
+   "max_x_mean": 450.85,
+   "max_x_std": 136.55741466504116,
+   "max_x_min": 351,
+   "max_x_max": 911,
+   "completion_rate": 0.0
+  },
+  {
+   "checkpoint": "ddqn_explore_go/1",
+   "stage": "1-1",
+   "max_x_mean": 1938.45,
+   "max_x_std": 1017.0410746375981,
+   "max_x_min": 314,
+   "max_x_max": 3161,
+   "completion_rate": 0.3
+  }
+ ],
+ "eval_verdict": {
+  "eg_lower": 450.85,
+  "ddqn_higher": 660.55,
+  "generalisation_effect": false,
+  "verdict": "not separable at 2 seeds"
+ },
+ "early_stall_kills": {
+  "ddqn_explore_go/0": {
+   "episodes": 2315,
+   "early_stall_kills": 34,
+   "share": 0.0147
+  },
+  "ddqn_explore_go/1": {
+   "episodes": 2381,
+   "early_stall_kills": 52,
+   "share": 0.0218
+  },
+  "ddqn_ref/0": {
+   "episodes": 2525,
+   "early_stall_kills": 1,
+   "share": 0.0004
+  },
+  "ddqn_ref/1": {
+   "episodes": 2559,
+   "early_stall_kills": 1,
+   "share": 0.0004
+  }
+ },
+ "cost": {
+  "speeds": {
+   "DDQN (plain)": [
+    131.3,
+    128.0
+   ],
+   "PQN (2 epochs)": [
+    1085.4,
+    1402.0,
+    1374.8,
+    1377.7,
+    1104.2,
+    1326.8,
+    1247.2,
+    1323.3,
+    1321.2,
+    1327.5
+   ],
+   "PQN (8 epochs, v1)": [
+    985.7,
+    605.8
+   ],
+   "DDQN + Explore-Go (counted)": [
+    132.2,
+    128.1
+   ]
+  },
+  "baseline_steps_per_s": 128.0,
+  "papers": {
+   "PQN (2 epochs)": {
+    "steps_per_s": 1085.4,
+    "B_sweep": 10000000.0,
+    "B_exact": 11968756,
+    "makespan_h_at_B_sweep": 28.3,
+    "B_exact_M_grid": {
+     "P=3,H=24": 4.48,
+     "P=3,H=48": 9.74,
+     "P=3,H=72": 15.0,
+     "P=6,H=24": 5.7,
+     "P=6,H=48": 11.97,
+     "P=6,H=72": 18.23,
+     "P=12,H=24": 6.51,
+     "P=12,H=48": 13.44,
+     "P=12,H=72": 20.36
+    }
+   },
+   "PQN (8 epochs, v1)": {
+    "steps_per_s": 605.8,
+    "B_sweep": 10000000.0,
+    "B_exact": 10397772,
+    "makespan_h_at_B_sweep": 32.4,
+    "B_exact_M_grid": {
+     "P=3,H=24": 3.57,
+     "P=3,H=48": 7.77,
+     "P=3,H=72": 11.96,
+     "P=6,H=24": 4.96,
+     "P=6,H=48": 10.4,
+     "P=6,H=72": 15.84,
+     "P=12,H=24": 6.01,
+     "P=12,H=48": 12.4,
+     "P=12,H=72": 18.79
+    }
+   },
+   "DDQN + Explore-Go (counted)": {
+    "steps_per_s": 128.1,
+    "B_sweep": 2000000.0,
+    "B_exact": 4933127,
+    "makespan_h_at_B_sweep": 14.5,
+    "B_exact_M_grid": {
+     "P=3,H=24": 1.32,
+     "P=3,H=48": 2.87,
+     "P=3,H=72": 4.42,
+     "P=6,H=24": 2.35,
+     "P=6,H=48": 4.93,
+     "P=6,H=72": 7.51,
+     "P=12,H=24": 3.64,
+     "P=12,H=48": 7.51,
+     "P=12,H=72": 11.39
+    }
+   },
+   "DRND (not measured: model x PQN measured/modelled)": {
+    "steps_per_s": 933.2,
+    "B_sweep": 10000000.0,
+    "B_exact": 11607490,
+    "makespan_h_at_B_sweep": 29.2,
+    "B_exact_M_grid": {
+     "P=3,H=24": 4.25,
+     "P=3,H=48": 9.25,
+     "P=3,H=72": 14.25,
+     "P=6,H=24": 5.53,
+     "P=6,H=48": 11.61,
+     "P=6,H=72": 17.68,
+     "P=12,H=24": 6.4,
+     "P=12,H=48": 13.21,
+     "P=12,H=72": 20.02
+    }
+   }
+  }
+ }
+}
