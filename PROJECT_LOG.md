@@ -1215,3 +1215,15 @@ Not submitted: waiting for Omar's approval.
   `cs224-mario/.claude/scheduled_tasks.lock` (a Claude Code session lock).
 - `docs/checkpoint_access.md` lists every checkpoint path that §d/§j need, and Muhammet's own check.
 - 2026-12-02 02:04 (Omar approved): chmod 700 on /ibex/user/abdaob0b/.cache and cs224-mario/.claude. annayem can now read only cs224-mario working files: 22,711 files (.venv, runs, results, docs, dcgm, scripts, report, src, slurm, starter, share, submission, 5 top-level files). The submission checkpoint is still readable.
+
+## step10c — report setup fixes (2026-12-02)
+
+- **American spelling.** docs/writing_style.md and report_plan.md (with rule 9) were committed in
+  9061ed4. In report/: colour→color, grey→gray, babel british→american, cleveref
+  capitalise→capitalize (76f715d).
+- **refs.bib.** Double DQN is now AAAI 30(1), pp. 2094–2100, doi 10.1609/aaai.v30i1.10295. Machado et
+  al. gained pp. 523–562. Both were checked by Omar on the publisher pages.
+- `report/README.md` was added.
+- **useprefix=true (Omar).** The citation prints "van Hasselt et al. (2016)", and the entry sorts
+  under V.
+- **Build.** Body 8 pages, references on page 9; 0 overfull boxes; biber clean.

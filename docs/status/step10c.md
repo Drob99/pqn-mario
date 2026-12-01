@@ -43,3 +43,12 @@ Questions for Omar:
 
 Suggested next step: Omar step 11, Selim's LN-placement PR and the variation-2 runs.
 Walkthrough:             docs/walkthroughs/step10c.md
+
+FOLLOW-UP (Omar approved Q1)
+  report/main.tex: biblatex useprefix=true; sections/04_results.tex draft bullet: \textcite{vanhasselt2016ddqn}
+  latexmk -C && latexmk -> exit 0, 9 pages (body 8, references p. 9); overfull 0; undefined 0; biber 0 WARN/ERROR
+  rendered page 3: "the Double DQN of van Hasselt et al. (2016)"; reference list: entry sorted under V,
+    printed "Van Hasselt, H., A. Guez, and D. Silver (2016)" (biblatex capitalizes the prefix at the start of an entry)
+  PROJECT_LOG.md: step10c entry added
+  Questions for Omar: keep "Van" capitalized at the start of the reference entry (biblatex default), or force
+    lowercase "van Hasselt, H." there too?

@@ -50,3 +50,15 @@ that no task started while the tree had uncommitted changes.
 - 9 PDF pages: the body ends on page 8 and page 9 holds only the references;
 - 0 overfull boxes, 0 undefined references, no biber warnings;
 - every page was rendered and looked at.
+
+## Follow-up: `useprefix=true`
+
+- **What it does.** biblatex's `useprefix` makes the name prefix "van" part of how the name is cited
+  and sorted. By default, van Hasselt is cited as "Hasselt" and sorted under H.
+- **Now.**
+  - `\textcite{vanhasselt2016ddqn}` prints "van Hasselt et al. (2016)"; there are three authors and
+    `maxcitenames=2`, so "et al." is used.
+  - The reference list sorts the entry under V.
+  - At the start of a bibliography entry, biblatex capitalizes the prefix, so the list shows
+    "Van Hasselt, H., …".
+- **For testing.** The draft bullet in §4 now uses `\textcite` for this entry.
