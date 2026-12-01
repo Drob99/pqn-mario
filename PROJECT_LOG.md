@@ -958,3 +958,27 @@ b equals a run of budget b if nothing in training reads the total budget.
   at ~0.9 and LN-off at ~0.75. LN-on climbs again from about 3M to ~1.25; LN-off stays near 0.85.
 - **Training curves only.** These are training episodes at ε = 0.05, on 1-1 starts. Nothing has
   been evaluated on 2-1 or with verify.py.
+
+## step08b — repo usable by the whole group (2026-12-01)
+
+**Answer to the step08a question (Omar).** Keep `results/smoke/SUMMARY.md` and the 07b update as the
+evidence citation. The group decided on WhatsApp, so there is no group file to cite in the repo.
+
+**1. Remote.**
+- `origin` = `git@github.com:Drob99/pqn-mario.git` was added.
+- **The push was not done.** `ssh -T git@github.com` gives `Permission denied (publickey)`.
+  - `~/.ssh/config` has only the `ksl-internal` key, with no `Host` line, and GitHub does not know
+    that key.
+  - As instructed, I stopped there. The setup commands are in docs/status/step08b.md.
+
+**2. Training logs in git: `results/data/<experiment>/.../{updates,episodes}.csv.gz`.**
+- Written by `scripts/export_data.py`.
+- Contents: 56 files, the finished runs of cand5m_pqn, pqn_smoke, pqn_diag, pqn_mario, pqn_stress,
+  ddqn_ref and ddqn_explore_go.
+- Size: 8,079,061 bytes (7.7 MiB), from about 28 MB of CSV.
+- cand5m_ddqn is still running. It is added by re-running the export after it finishes (only runs
+  with a summary.json are exported).
+- A fresh clone is 18 MB of files plus 20 MB of `.git`, well under 100 MB.
+- Checkpoints stay out of git.
+
+**3. `README.md` (draft) and 4. `docs/TEAM.md`.** Written; see the walkthrough.
