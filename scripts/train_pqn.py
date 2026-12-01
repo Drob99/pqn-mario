@@ -9,6 +9,7 @@ Runs log to runs/<experiment>/<name>/<seed>/.
   python scripts/train_pqn.py --grid mario --array-index 0 --experiment pqn_mario  # step-07 task 0
   python scripts/train_pqn.py --grid stress --array-index 0 --experiment pqn_stress  # step-07b task 0
   python scripts/train_pqn.py --grid cand5m --array-index 0 --experiment cand5m_pqn --total-env-steps 5000000  # 07c
+  python scripts/train_pqn.py --grid var_lambda --array-index 0 --experiment var_lambda --total-env-steps 5000000  # 08c
   python scripts/train_pqn.py --print-grid             # show all tasks
   python scripts/train_pqn.py --name x --no-layernorm --total-env-steps 2000   # a custom run
 """
@@ -47,7 +48,11 @@ STRESS_GRID = [dict(run, max_grad_norm=None) for run in MARIO_GRID]
 # seeds 0, 1, 2; run at 5M env steps. Indices 0-2: LN on, seeds 0-2; 3-5: LN off, seeds 0-2.
 CAND5M_GRID = [{'name': f'ln_{"on" if ln else "off"}', **MARIO, 'use_layernorm': ln, 'seed': seed}
                for ln in (True, False) for seed in (0, 1, 2)]
-GRIDS = {'smoke': SMOKE_GRID, 'diag': DIAG_GRID, 'mario': MARIO_GRID, 'stress': STRESS_GRID, 'cand5m': CAND5M_GRID}
+# Step 08c Variation 1 (PROJECT_LOG): the method (cand5m ln_on) with one-step targets, lambda = 0, seeds 0-2, 5M.
+# The lambda = 0.65 arm is the existing cand5m_pqn/ln_on runs.
+VAR_LAMBDA_GRID = [{'name': 'lam0', **MARIO, 'use_layernorm': True, 'lam': 0.0, 'seed': seed} for seed in (0, 1, 2)]
+GRIDS = {'smoke': SMOKE_GRID, 'diag': DIAG_GRID, 'mario': MARIO_GRID, 'stress': STRESS_GRID, 'cand5m': CAND5M_GRID,
+         'var_lambda': VAR_LAMBDA_GRID}
 
 
 def parse_args() -> argparse.Namespace:

@@ -982,3 +982,54 @@ evidence citation. The group decided on WhatsApp, so there is no group file to c
 - Checkpoints stay out of git.
 
 **3. `README.md` (draft) and 4. `docs/TEAM.md`.** Written; see the walkthrough.
+
+**step08b finished (2026-12-01).** Omar set up a deploy key with write access; the repo is private.
+`git push -u origin --all` pushed `main`, and `git ls-remote origin` shows `refs/heads/main` at e8659b8,
+equal to the local HEAD. Rule kept in docs/TEAM.md: never commit `results/smoke/*` regenerated in a
+clone without checkpoints.
+
+## step08c — Variation 1: λ = 0 vs λ = 0.65 (pre-registration, 2026-12-01)
+
+**Why (Omar).**
+- The PQN paper calls λ-returns "an important design choice over one-step TD". It reports λ = 0.65
+  beating λ = 0 "by a significant margin" on Atari-10 (§5.5, Fig. 6c).
+- In Mario, penalties often come several steps after the move that caused them (a jump into a gap,
+  a missed enemy). A target that looks several steps ahead could matter here too.
+- **Owner of the analysis:** Abdou. I submit the runs only and do not analyse them.
+
+**Runs (config only; one change from the method).**
+- λ = 0 arm: `runs/var_lambda/lam0/<seed>`.
+  - Grid `var_lambda` (scripts/train_pqn.py `VAR_LAMBDA_GRID`): pqn_mario, LayerNorm on, clipping
+    10, **lam = 0.0**.
+  - Seeds 0, 1, 2; 5M env steps; checkpoints every 250k; from scratch; the 2-1 guard is on; no 2-1
+    evaluation.
+- λ = 0.65 arm: the existing method runs `runs/cand5m_pqn/ln_on/<seed>` (job 56840622, commit
+  c60d378).
+  - A 2,000-step check run's config differs from theirs only in `lam` (0.65 → 0.0) and the expected
+    `total_steps`, `device` and `experiment`.
+  - The code paths are unchanged since c60d378. The only later changes are a grid entry, the export
+    script and analysis scripts.
+- λ = 0 means R_t = r_t + γ (1 − terminal_t) max_a Q(s_{t+1}, a): one-step Q-learning targets.
+  `test_lambda_zero_is_one_step` checks this at γ = 0.99.
+
+**Pre-registered criterion (same rule as the ablation, 22e0d06).**
+- **Primary metric:** S = mean `stages_cleared` over training episodes ending in (E − 500k, E], where
+  E is the run's last logged env step.
+- **"λ 0.65 > λ 0"** if both hold:
+  - (a) S(λ 0.65, seed s) > S(λ 0, seed s) for all three seed pairs s = 0, 1, 2; AND
+  - (b) mean over seeds of S(λ 0.65) − mean over seeds of S(λ 0) > max(spread_0.65, spread_0),
+    where spread = max − min of the three S values within a condition.
+- **Otherwise:** "λ 0.65 not shown better than λ 0".
+- **Secondary (reported, not decisive):** 1-1 clear share per 100k window (and its last-500k mean),
+  and guard events per run.
+- **Known values of the λ 0.65 arm** (step08a): S = 1.2404 / 1.2826 / 1.2706, spread 0.0422.
+  So (b) needs the λ 0 seeds' mean to be below ≈ 1.27 − max(0.042, spread_0). Their spread is
+  unknown until the runs finish.
+
+**Prediction (Omar's, logged as given): "λ 0.65 > λ 0".**
+- What would count against it: (a) or (b) failing.
+- That includes λ 0 matching or beating λ 0.65.
+
+**Compute.**
+- 3 tasks × ≤ 3 h = ≤ 9 GPU-h. The slowest cand5m ln_on speed, 864 steps/s, gives 1.6 h.
+- A100 or V100, 12 CPUs, 64 GB. Approved in the step08c prompt.
