@@ -1190,3 +1190,7 @@ Not submitted: waiting for Omar's approval.
 - **Usage at 01:36:** DDQN 56840882 and Experiment C 56875247 are all COMPLETED. Only the 8-CPU
   allocation is running (0 GPUs). B needs 12 GPUs and 144 CPUs, within the per-user limits of 24 GPUs
   and 1,300 CPUs, so the throttle is %12.
+- **Submitted** (Omar approved after three checks: the non-comment diff shows only job name, array, output and
+  grid; the tree was clean with HEAD = origin/main = 12d0e5b; the end is before Wed 08:00 if the tasks start by
+  05:00, because of the 3 h limit). `sbatch slurm/var_lambda_sweep.sbatch` gave job **56893916** at
+  2026-12-02 01:38:43, array 0-11%12, pending (Priority) at submission.
