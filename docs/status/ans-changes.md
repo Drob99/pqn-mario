@@ -6,8 +6,8 @@ file has been touched:** nothing in `starter/`, `src/`, `report/*.tex`, `docs/co
 or `CLAUDE.md`. `git diff --stat 0caf77d -- starter/` is empty after every step.
 
 Branches and PRs (stacked; merge in this order):
-- `ans/figures` → PR #1 "ans: update-count test" (base `main`): ans-01, ans-02b.
-- `ans/figure-pipeline` → PR #2 "ans: figure pipeline" (base `ans/figures`): ans-02 and this file.
+- `ans/figures` → PR #1 "ans: update-count test": ans-01, ans-02b. **Merged** (d42e9f7).
+- `ans/figure-pipeline` → PR #2 "ans: figure pipeline": ans-02, this file, ans-02c (review changes).
 - `ans/claims` → PR #3 "ans: claims table draft" (base `ans/figure-pipeline`): ans-03, and the merge of
   `main` at step10b (ans-03b).
 
@@ -35,7 +35,8 @@ I do not guess on these. Each one blocks or changes a specific line, named in br
   1-1). Once Fig. 1a has DDQN at 5M, should the row show the 5M result instead, or both?
 - **Q5. Hyperparameter table number** [row 4]. The repo calls the paper's Atari hyperparameter table
   "Table 5". From the HTML I could confirm only that it is in Appendix E. Is it Table 5 in the PDF you use?
-- **Q6. Figure style** [all figures]. I follow NeurIPS/ICLR figure conventions (sans font, blue/red/grey
+- **Q6. Figure style** [all figures]. **Answered (Omar, PR #2 review):** `report/palette.md` is the single
+  source of truth; figures4papers is style advice only, with no code copied. Done in ans-02c. I follow NeurIPS/ICLR figure conventions (sans font, blue/red/grey
   palette), not the Sage/serif spec in my task file. OK? Should `report/palette.md` change to match, or
   stay as it is for the LaTeX colors?
 
@@ -64,6 +65,28 @@ I do not guess on these. Each one blocks or changes a specific line, named in br
 - **Q14. Variation-2 verdict** [Table 3 row 7]. What is the verdict (gap fraction f, thresholds 0.75 /
   0.25)? Row 7 is phrased as "the theory needs LN only before the last layer (§3.2, Thm. 2)", because the
   paper never claims that LN on only the final layer is enough. Does this match your §7.2?
+
+---
+
+## ans-02c: review changes for PRs #2 and #3 (commit 02b99ac on `ans/figure-pipeline`, merged into `ans/claims`)
+
+Both changes Omar asked for in the PR #2/#3 review:
+
+| file | what changed | how to verify |
+|---|---|---|
+| `scripts/palette.py` (changed) | `PALETTE` now holds exactly the 9 `Name #RRGGBB` lines of `report/palette.md`, with the same names (Ink, Slate, Sage, DustyRose, WarmGrey, Ochre, Plum, Teal, Sand). A new `LINESTYLE` holds its line styles (method solid, ablation dashed, baseline dotted, variations dash-dot). `STYLE` uses only these. The figures4papers colors are gone. | `python tests/test_figures.py` → `passed test_palette_matches_report` |
+| `scripts/make_figures.py` (changed) | Uses the palette.md names (`Ink`, `WarmGrey`, `Ochre`; the λ = 0.65 ring uses the `pqn` color). The docstrings no longer mention figures4papers. No logic changed. | the same test, and the synthetic run |
+| `tests/test_figures.py` (changed) | New `test_palette_matches_report`: reads `report/palette.md` and checks names and hexes, line styles, and that each condition in a color's "use" column has that color and its role's line style. | Negative checks run locally: changing Sage to `#7FA38B`, or giving `pqn_lambda090` a dashed line, makes it fail. |
+| `docs/walkthroughs/ans-02.md` (changed) | The style section is rewritten: palette.md is the source of truth, the layout follows general publication-figure advice (no code copied), and figures are generated once after the final export. | read |
+| `results/figures/*.png` (deleted) | All three PNG previews were removed from git. `make_figures.py` still writes them when it runs (step 12). | `git ls-files results/figures` is empty |
+
+**Not changed:** `report/palette.md`; the draft `report/figures/*.pdf` stay, as agreed. These drafts were
+drawn with the old colors and get regenerated in step 12. Tests: `FIGURE_TESTS_OK`,
+`UPDATE_COUNT_TESTS_OK`. `git diff --stat 0caf77d -- starter/` is empty.
+
+**One change worth knowing:** palette.md gives each variation a single color and the dash-dot line, so
+`pqn_ln_conv` moved from dashed to dash-dot. It is now told apart from `pqn_ln_dense` by its marker
+(diamond vs plus) and, in Fig. 3b, by the hatched bar.
 
 ---
 
