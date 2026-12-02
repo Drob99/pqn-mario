@@ -8,7 +8,7 @@ No trained checkpoint was evaluated on 2-1. No job array was submitted.
 | file | role |
 |---|---|
 | `scripts/eval_heldout.py` | `NoopStartPolicy`, `evaluate`, random reference, CLI, CSV + summary + `heldout.tex` |
-| `tests/test_eval_heldout.py` | no-op count, episode-0 == `run_game` on **1-1**, CSV schema, untrained **2-1** smoke |
+| `tests/test_eval_heldout.py` | no-op count, episode-0 == `run_game` on **1-1**, CSV schema, **2-1** action and observation spaces |
 | `slurm/eval_heldout.sbatch` | CPU array `0-36` over conditions × seeds + random; **not submitted** |
 
 ## Design choices
@@ -44,4 +44,4 @@ Dry run on **1-1** (allowed): `pqn` seed 0, 2 early checkpoints × 3 episodes �
 
 ## Blind rule
 
-2-1 with a trained checkpoint is muhammet-03 only. The test file's 2-1 check uses an untrained net.
+The blind rule reserves all network runs on 2-1 for the final evaluation in muhammet-03. The test constructs the 2-1 environment and checks its action and observation spaces.

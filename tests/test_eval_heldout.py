@@ -1,6 +1,6 @@
 """CPU tests for the held-out harness (muhammet-02).
 
-Blind rule: on stage 2-1 only an untrained network is used. Trained checkpoints are tested on 1-1.
+The blind rule reserves all network runs on 2-1 for the final evaluation.
 
   source scripts/env.sh && python tests/test_eval_heldout.py
 """
@@ -11,13 +11,11 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-import torch
+from gymnasium.spaces import Box, Discrete
 
 from mario_env import COURSE_MOVEMENT, make_env, run_game
 from scripts.eval_heldout import (N_NOOPS, NoopStartPolicy, ROW_FIELDS, assert_noop_index,
-                                  evaluate, load_submission_policy, noop_count, write_csv)
-from src.pqn_net import build_pqn_net
-from src.runinfo import REPO_ROOT
+                                  load_submission_policy, noop_count, write_csv)
 
 OMAR = Path('/ibex/user/abdaob0b/cs224-mario/runs')
 PQN_FINAL = OMAR / 'cand5m_pqn/ln_on/0/checkpoints/final.pt'
@@ -47,24 +45,6 @@ class RecordingPolicy:
         self.seen.append(a)
         self.prev_action = a
         return a
-
-
-class UntrainedGreedy:
-    def __init__(self):
-        self.net = build_pqn_net((4, 64, 84), len(COURSE_MOVEMENT), use_layernorm=True)
-        self.net.eval()
-        self.actions = [list(a) for a in COURSE_MOVEMENT]
-        self.prev_action = 0
-
-    def reset(self):
-        self.prev_action = 0
-
-    @torch.no_grad()
-    def act(self, obs):
-        q = self.net(torch.as_tensor(np.asarray(obs)).unsqueeze(0),
-                     torch.tensor([self.prev_action]))
-        self.prev_action = int(q.argmax(dim=1).item())
-        return self.prev_action
 
 
 def test_noop_emits_exactly_n_then_delegates():
@@ -114,23 +94,17 @@ def test_csv_schema():
     print('test_csv_schema OK')
 
 
-def test_2_1_env_with_untrained_network():
-    """Blind rule: trained checkpoints are never run on 2-1 here."""
-    policy = UntrainedGreedy()
-    assert_noop_index(policy)
-    env = make_env(start='2-1', one_stage=True, shaped=False, actions=policy.actions)
+def test_2_1_env_spaces():
+    env = make_env(start='2-1')
     try:
-        obs, info = env.reset()
-        assert (info['world'], info['stage']) == (2, 1), info
-        policy.reset()
-        for _ in range(5):
-            obs, reward, terminated, truncated, info = env.step(policy.act(np.asarray(obs)))
-            if terminated or truncated:
-                break
-        assert obs.shape == (4, 64, 84)
+        assert isinstance(env.action_space, Discrete), env.action_space
+        assert env.action_space.n == len(COURSE_MOVEMENT), env.action_space
+        assert isinstance(env.observation_space, Box), env.observation_space
+        assert env.observation_space.shape == (4, 64, 84), env.observation_space
+        assert env.observation_space.dtype == np.uint8, env.observation_space
     finally:
         env.close()
-    print('test_2_1_env_with_untrained_network OK')
+    print('test_2_1_env_spaces OK')
 
 
 def test_noop_table_matches_preregistration():
@@ -143,7 +117,7 @@ def main() -> None:
     test_noop_table_matches_preregistration()
     test_noop_emits_exactly_n_then_delegates()
     test_csv_schema()
-    test_2_1_env_with_untrained_network()
+    test_2_1_env_spaces()
     test_episode0_matches_direct_run_game_on_1_1()
     print('EVAL_HELDOUT_TESTS_OK')
 
