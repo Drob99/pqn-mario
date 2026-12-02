@@ -1,0 +1,6 @@
+condition,lambda,missing_seeds,candidate_mean_S,pqn_mean_S,difference,larger_spread,all_three_pairs_candidate_higher,all_three_pairs_pqn_higher,verdict
+lam0,0.0,"0,1,2",,,,,,,pending: incomplete three-seed condition
+lam035,0.35,,0.9633745509627215,1.2645760584451455,-0.301201507482424,0.057615565478116526,False,True,pqn beats candidate
+lam050,0.5,,1.179328723201586,1.2645760584451455,-0.08524733524355943,0.1499447735716437,False,True,no difference by our criterion
+lam090,0.9,,1.087879709421919,1.2645760584451455,-0.1766963490232265,0.08669880884855341,False,True,pqn beats candidate
+lam100,1.0,,0.43848513359307284,1.2645760584451455,-0.8260909248520727,0.22851144670189816,False,True,pqn beats candidate

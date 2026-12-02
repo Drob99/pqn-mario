@@ -76,7 +76,7 @@ def criterion(candidate: dict[int, float], method: dict[int, float]) -> dict:
 
 def write_csv(path: Path, rows: list[dict], fields: list[str]) -> None:
     with path.open('w', newline='') as f:
-        writer = csv.DictWriter(f, fieldnames=fields)
+        writer = csv.DictWriter(f, fieldnames=fields, lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
 
