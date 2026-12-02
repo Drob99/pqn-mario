@@ -4,10 +4,10 @@ Goal of this step:
 Preserve Selim's KW61145 LayerNorm-placement runs as an isolated hardware replication after the placement code was merged into main.
 
 What I built:
-- `results/replication/selim_kw61145/README.md`: provenance, run timing, throughput, artifact map, and replication-only warning.
-- `results/replication/selim_kw61145/runs/`: six copied run summaries.
-- `results/replication/selim_kw61145/data/`: twelve copied compressed training logs.
-- `results/replication/selim_kw61145/analysis/`: copied per-seed scores and comparison outputs.
+- `results/replication/selim/README.md`: provenance, run timing, throughput, artifact map, and replication-only warning.
+- `results/replication/selim/runs/`: six copied run summaries.
+- `results/replication/selim/data/`: twelve copied compressed training logs.
+- `results/replication/selim/analysis/`: copied per-seed scores and comparison outputs.
 - `docs/walkthroughs/selim-rep.md`: artifact flow, isolation rationale, and verification.
 
 How I verified it:

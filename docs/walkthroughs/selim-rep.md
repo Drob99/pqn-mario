@@ -2,7 +2,7 @@
 
 ## Big Picture
 
-Omar merged the LayerNorm-placement implementation into `main` and launched the official Variation 2 runs on Ibex. Selim's earlier KW61145 runs are therefore preserved separately as a replication on different hardware, not as inputs to the official verdict. Keeping them under `results/replication/selim_kw61145/` prevents accidental mixing with official `runs/`, `results/data/`, or `results/analysis/` artifacts.
+Omar merged the LayerNorm-placement implementation into `main` and launched the official Variation 2 runs on Ibex. Selim's earlier KW61145 runs are therefore preserved separately as a replication on different hardware, not as inputs to the official verdict. Keeping them under `results/replication/selim/` prevents accidental mixing with official `runs/`, `results/data/`, or `results/analysis/` artifacts.
 
 ## Branch and Source
 
@@ -15,11 +15,11 @@ Only these tracked sources were copied:
 - `results/analysis/ln_placement_scores.csv`.
 - `results/analysis/ln_placement_verdicts.csv`.
 
-Their destination mirrors the source hierarchy below `results/replication/selim_kw61145/`.
+Their destination mirrors the source hierarchy below `results/replication/selim/`.
 
 ## Provenance README
 
-`results/replication/selim_kw61145/README.md` records the workstation, software, training commit, run date, reconstructed start and finish times, throughput, budget, and replication-only status. It also maps every copied artifact and states that checkpoints are excluded.
+`results/replication/selim/README.md` records the workstation, software, training commit, run date, reconstructed start and finish times, throughput, budget, and replication-only status. It also maps every copied artifact and states that checkpoints are excluded.
 
 ## Verification
 
