@@ -66,7 +66,7 @@ COMPARISONS = [
 def read_episodes_gz(path: Path) -> dict[str, np.ndarray]:
     """One episodes.csv.gz -> {column: (episodes,) array}. Same types as scripts/analyse_pqn_smoke.read_csv,
     which cannot be reused here because it opens plain .csv files only."""
-    with gzip.open(path, 'rt', newline='') as f:
+    with gzip.open(path, 'rt', encoding='utf-8', newline='') as f:  # explicit: Windows defaults to cp1252
         rows = list(csv.DictReader(f))
     return {k: np.array([r[k] for r in rows], dtype=float if k not in ('furthest_stage', 'end') else object)
             for k in rows[0]}
@@ -80,7 +80,7 @@ def condition_metrics(cond: str, cfg: AnalysisConfig) -> tuple[dict[str, list[fl
         sm_path = cfg.runs_dir / PATHS[cond] / str(s) / 'summary.json'
         if not ep_path.exists() or not sm_path.exists():
             return None, 'data pending'
-        summary = json.loads(sm_path.read_text())
+        summary = json.loads(sm_path.read_text(encoding='utf-8'))
         if summary['total_env_steps'] < TOTAL:  # §i: an unfinished run gets no verdict; §k: no S from it
             return None, f'no verdict: {cond} seed {s} unfinished at {summary["total_env_steps"]} env steps (§i)'
         runs.append(facts({'episodes': read_episodes_gz(ep_path), 'updates': None, 'summary': summary}))
@@ -157,7 +157,7 @@ def analyze(cfg: AnalysisConfig) -> tuple[list[dict], dict]:
 
 def write_csv(rows: list[dict], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('w', newline='') as f:
+    with path.open('w', encoding='utf-8', newline='') as f:  # verdicts contain 'λ' and '§' (Ans, N7)
         writer = csv.DictWriter(f, fieldnames=FIELDS, lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)

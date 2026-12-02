@@ -30,7 +30,7 @@ def run(spec: dict, unfinished: frozenset = frozenset()) -> dict:
                 ep = cfg.data_dir / PATHS[cond] / str(s)
                 ep.mkdir(parents=True)
                 ends = [total - 450_000, total - 350_000, total - 250_000, total - 150_000, total]  # 5 windows
-                with gzip.open(ep / 'episodes.csv.gz', 'wt') as f:
+                with gzip.open(ep / 'episodes.csv.gz', 'wt', encoding='utf-8') as f:
                     f.write('env_steps,stages_cleared,end\n1000,9,stall_kill\n')
                     f.writelines(f'{e},{v},flag\n' for e in ends)
                 sm = cfg.runs_dir / PATHS[cond] / str(s)
@@ -40,7 +40,7 @@ def run(spec: dict, unfinished: frozenset = frozenset()) -> dict:
             warnings.simplefilter('ignore', RuntimeWarning)
             rows, _ = ac.analyze(cfg)
         ac.write_csv(rows, cfg.out)
-        with cfg.out.open() as f:
+        with cfg.out.open(encoding='utf-8') as f:
             assert next(csv.reader(f)) == ac.FIELDS
     return {r['comparison']: r for r in rows}
 
