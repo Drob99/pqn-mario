@@ -3,7 +3,7 @@
 Why: every verdict in the report must come from one script that applies docs/preregistration.md as written,
 to the official export on main (results/data/ logs, runs/ summaries). Nothing here chooses a rule: the rows
 below are the pre-registered comparisons, no others. S is the step-08a function (scripts/analyse_cand5m.py
-facts), imported, not rewritten. A condition without exported data gives "data pending"; a run that did not
+facts), imported, not rewritten; so is the 1-1 clear share of the original ablation rule. A condition without exported data gives "data pending"; a run that did not
 reach the 5M budget gets no verdict (§i).
 
 Run (CPU): source scripts/env.sh && python scripts/analyze_conditions.py [--out PATH]
@@ -23,7 +23,9 @@ from src.runinfo import REPO_ROOT
 
 FIELDS = ['comparison', 'arm', 'reference', 'n_seeds', 'S_arm_mean', 'S_arm_min', 'S_arm_max', 'S_ref_mean',
           'S_ref_min', 'S_ref_max', 'mean_diff', 'pairs_ordered', 'criterion_a', 'criterion_b', 'gap_fraction_f',
-          'verdict', 'prereg_section']
+          'verdict', 'prereg_section', 'metric']
+# metric name in criteria.csv -> key of analyse_cand5m.facts(). The S_* columns hold the row's metric.
+METRICS = {'S': 'S (last 500k)', 'clear_share_1-1': 'clear share (last 500k, mean of 5 windows)'}
 
 
 @dataclass
@@ -35,25 +37,29 @@ class AnalysisConfig:
     f_none: float = 0.25   # §c: f <= 0.25 -> "does not deliver the gain" (inclusive)
 
 
-# (comparison, arm, reference, kind, prereg_section, verdict words). Kinds:
+# (comparison, arm, reference, kind, prereg_section, metric, verdict words). Kinds:
 #   one_sided: 08a rule, arm > reference only -> (holds, does not hold)
 #   two_sided: 08a rule in both directions (§f, §g) -> (arm wins, reference wins, neither)
 #   gap:       §c gap fraction; reference is pqn_noln, the denominator also uses pqn
 #   descriptive: numbers only, no verdict (§k)
+# The LN ablation has two rows (Omar, step 12a): bd48de8 was committed before every 5M run started (primary);
+# f3a7998 amended the metric to S 4 min after the first run started, before any result.
+LN_WORDS = ('LN-on > LN-off', 'LN-on not shown better than LN-off')
 COMPARISONS = [
-    ('ablation_ln', 'pqn', 'pqn_noln', 'one_sided', '08a rule (step07c-amend, f3a7998)',
-     ('LN-on > LN-off', 'LN-on not shown better than LN-off')),
-    ('var1_lambda', 'pqn', 'pqn_lambda0', 'one_sided', '§b', ('λ 0.65 > λ 0', 'λ 0.65 not shown better than λ 0')),
-    ('var2_gap_ln_dense', 'pqn_ln_dense', 'pqn_noln', 'gap', '§c', None),
-    ('var2_gap_ln_conv', 'pqn_ln_conv', 'pqn_noln', 'gap', '§c', None),
-    ('var2_08a_ln_dense', 'pqn_ln_dense', 'pqn_noln', 'one_sided', '§c (also reported)',
+    ('ablation_ln', 'pqn', 'pqn_noln', 'one_sided', 'PROJECT_LOG 07c (bd48de8)', 'clear_share_1-1', LN_WORDS),
+    ('ablation_ln_S', 'pqn', 'pqn_noln', 'one_sided', 'PROJECT_LOG 07c-amend (f3a7998): amendment 4 min after '
+     'the first 5M run started, before any result', 'S', LN_WORDS),
+    ('var1_lambda', 'pqn', 'pqn_lambda0', 'one_sided', '§b', 'S', ('λ 0.65 > λ 0', 'λ 0.65 not shown better than λ 0')),
+    ('var2_gap_ln_dense', 'pqn_ln_dense', 'pqn_noln', 'gap', '§c', 'S', None),
+    ('var2_gap_ln_conv', 'pqn_ln_conv', 'pqn_noln', 'gap', '§c', 'S', None),
+    ('var2_08a_ln_dense', 'pqn_ln_dense', 'pqn_noln', 'one_sided', '§c (also reported)', 'S',
      ('pqn_ln_dense > pqn_noln', 'pqn_ln_dense not shown better than pqn_noln')),
-    *[(f'expB_lambda{tag}', f'pqn_lambda{tag}', 'pqn', 'two_sided', '§f',
+    *[(f'expB_lambda{tag}', f'pqn_lambda{tag}', 'pqn', 'two_sided', '§f', 'S',
        (f'λ={x} beats 0.65', f'0.65 beats λ={x}', 'no difference by our criterion'))
       for tag, x in (('0', '0'), ('035', '0.35'), ('050', '0.5'), ('090', '0.9'), ('100', '1'))],
-    *[(f'expC_epochs{e}', f'pqn_epochs{e}', 'pqn', 'two_sided', '§g',
+    *[(f'expC_epochs{e}', f'pqn_epochs{e}', 'pqn', 'two_sided', '§g', 'S',
        (f'E={e} beats E=8', f'E=8 beats E={e}', 'no difference by our criterion')) for e in (2, 4)],
-    ('suppl_ddqn_g099', 'ddqn_g099', 'pqn', 'descriptive', '§k', None),
+    ('suppl_ddqn_g099', 'ddqn_g099', 'pqn', 'descriptive', '§k', 'S', None),
 ]
 
 
@@ -66,9 +72,9 @@ def read_episodes_gz(path: Path) -> dict[str, np.ndarray]:
             for k in rows[0]}
 
 
-def condition_S(cond: str, cfg: AnalysisConfig) -> tuple[list[float] | None, str]:
-    """S per seed (seeds 0, 1, 2) and '' if complete; otherwise (None, why there is no verdict)."""
-    S = []
+def condition_metrics(cond: str, cfg: AnalysisConfig) -> tuple[dict[str, list[float]] | None, str]:
+    """{metric: value per seed (seeds 0, 1, 2)} and '' if complete; otherwise (None, why there is no verdict)."""
+    runs = []
     for s in SEEDS:
         ep_path = cfg.data_dir / PATHS[cond] / str(s) / 'episodes.csv.gz'
         sm_path = cfg.runs_dir / PATHS[cond] / str(s) / 'summary.json'
@@ -77,8 +83,8 @@ def condition_S(cond: str, cfg: AnalysisConfig) -> tuple[list[float] | None, str
         summary = json.loads(sm_path.read_text())
         if summary['total_env_steps'] < TOTAL:  # §i: an unfinished run gets no verdict; §k: no S from it
             return None, f'no verdict: {cond} seed {s} unfinished at {summary["total_env_steps"]} env steps (§i)'
-        S.append(facts({'episodes': read_episodes_gz(ep_path), 'updates': None, 'summary': summary})['S (last 500k)'])
-    return S, ''
+        runs.append(facts({'episodes': read_episodes_gz(ep_path), 'updates': None, 'summary': summary}))
+    return {m: [f[key] for f in runs] for m, key in METRICS.items()}, ''
 
 
 def criterion_08a(arm: list[float], ref: list[float], direction: int) -> tuple[int, bool, bool]:
@@ -101,13 +107,15 @@ def num(x: float) -> str:
     return f'{x:.6f}'
 
 
-def compare(row: dict, kind: str, words, A: list[float], R: list[float], S: dict, cfg: AnalysisConfig) -> None:
-    """Fill the criterion fields and the verdict of one complete comparison (all S present)."""
+def compare(row: dict, kind: str, words, A: list[float], R: list[float], pqn: list[float],
+            cfg: AnalysisConfig) -> None:
+    """Fill the criterion fields and the verdict of one complete comparison (all values present).
+    A, R, pqn: the row's metric per seed for the arm, the reference and pqn (pqn is used by the gap only)."""
     row['mean_diff'] = num(float(np.mean(A) - np.mean(R)))
     if kind == 'descriptive':
         row['verdict'] = 'descriptive, no verdict'
     elif kind == 'gap':  # §c: f = (S̄_arm − S̄_pqn_noln) / (S̄_pqn − S̄_pqn_noln)
-        denominator = float(np.mean(S['pqn']) - np.mean(R))
+        denominator = float(np.mean(pqn) - np.mean(R))
         if denominator == 0:
             row['verdict'] = 'f undefined: mean S of pqn equals mean S of pqn_noln'
         else:
@@ -126,24 +134,25 @@ def compare(row: dict, kind: str, words, A: list[float], R: list[float], S: dict
 def analyze(cfg: AnalysisConfig) -> tuple[list[dict], dict]:
     """All comparisons -> (rows with FIELDS, {condition: S per seed or None})."""
     conds = {c for _, arm, ref, *_ in COMPARISONS for c in (arm, ref)} | {'pqn'}
-    loaded = {c: condition_S(c, cfg) for c in sorted(conds)}
-    S = {c: v for c, (v, _) in loaded.items()}
+    loaded = {c: condition_metrics(c, cfg) for c in sorted(conds)}
+    M = {c: v for c, (v, _) in loaded.items()}
     rows = []
-    for name, arm, ref, kind, section, words in COMPARISONS:
-        row = dict.fromkeys(FIELDS, '') | {'comparison': name, 'arm': arm, 'reference': ref, 'prereg_section': section}
+    for name, arm, ref, kind, section, metric, words in COMPARISONS:
+        row = dict.fromkeys(FIELDS, '') | {'comparison': name, 'arm': arm, 'reference': ref,
+                                           'prereg_section': section, 'metric': metric}
         for side, c in (('arm', arm), ('ref', ref)):
-            if S[c] is not None:
-                row |= {f'S_{side}_mean': num(np.mean(S[c])), f'S_{side}_min': num(min(S[c])),
-                        f'S_{side}_max': num(max(S[c]))}
+            if M[c] is not None:
+                v = M[c][metric]
+                row |= {f'S_{side}_mean': num(np.mean(v)), f'S_{side}_min': num(min(v)), f'S_{side}_max': num(max(v))}
         needed = [arm, ref] + (['pqn'] if kind == 'gap' else [])
-        missing = [loaded[c][1] for c in needed if S[c] is None]
+        missing = [loaded[c][1] for c in needed if M[c] is None]
         if missing:  # an unfinished run outranks plain missing data in the message
             row['verdict'] = next((m for m in missing if m != 'data pending'), 'data pending')
         else:
             row['n_seeds'] = len(SEEDS)
-            compare(row, kind, words, S[arm], S[ref], S, cfg)
+            compare(row, kind, words, M[arm][metric], M[ref][metric], M['pqn'][metric], cfg)
         rows.append(row)
-    return rows, S
+    return rows, {c: (v['S'] if v else None) for c, v in M.items()}
 
 
 def write_csv(rows: list[dict], path: Path) -> None:

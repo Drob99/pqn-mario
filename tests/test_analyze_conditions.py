@@ -2,8 +2,9 @@
 
 Why: criteria.csv decides every pre-registered verdict, so each rule must be shown to give the answer the
 preregistration says, including at its edges: (a) without (b), f exactly at 0.75 and 0.25 (inclusive), f
-undefined, a missing condition, an unfinished run. Each synthetic run has one episode in the last-500k window
-whose stages_cleared is the wanted S, and one early episode (9 stages) that must not count.
+undefined, a missing condition, an unfinished run, and the two LN-ablation rows (clear share and S). Each
+synthetic run has one episode in each of the last five 100k windows, all with stages_cleared = the wanted S
+(so the 1-1 clear share is 1 if S >= 1, else 0), and one early episode (9 stages) that must not count.
 Run: source scripts/env.sh && python tests/test_analyze_conditions.py
 """
 import csv
@@ -28,8 +29,10 @@ def run(spec: dict, unfinished: frozenset = frozenset()) -> dict:
             for s, v in enumerate(values):
                 ep = cfg.data_dir / PATHS[cond] / str(s)
                 ep.mkdir(parents=True)
+                ends = [total - 450_000, total - 350_000, total - 250_000, total - 150_000, total]  # 5 windows
                 with gzip.open(ep / 'episodes.csv.gz', 'wt') as f:
-                    f.write(f'env_steps,stages_cleared,end\n1000,9,stall_kill\n{total},{v},flag\n')
+                    f.write('env_steps,stages_cleared,end\n1000,9,stall_kill\n')
+                    f.writelines(f'{e},{v},flag\n' for e in ends)
                 sm = cfg.runs_dir / PATHS[cond] / str(s)
                 sm.mkdir(parents=True)
                 (sm / 'summary.json').write_text(json.dumps({'total_env_steps': total, 'guard_events': 0}))
@@ -44,11 +47,24 @@ def run(spec: dict, unfinished: frozenset = frozenset()) -> dict:
 
 def test_a_without_b() -> None:
     # spread = max(1.2 - 1.0, 1.1 - 0.9) = 0.2 > mean difference 1.1 - 1.0 = 0.1; every pair still ordered
-    r = run({'pqn': [1.0, 1.1, 1.2], 'pqn_noln': [0.9, 1.0, 1.1]})['ablation_ln']
+    r = run({'pqn': [1.0, 1.1, 1.2], 'pqn_noln': [0.9, 1.0, 1.1]})['ablation_ln_S']
     assert (r['pairs_ordered'], r['criterion_a'], r['criterion_b']) == (3, True, False), r
     assert r['mean_diff'] == '0.100000' and r['S_arm_mean'] == '1.100000', r
     assert r['verdict'] == 'LN-on not shown better than LN-off', r
     print('passed test_a_without_b')
+
+
+def test_two_ablation_rows() -> None:
+    # S 2 vs 1: S row holds. Clear share 1 vs 1 (both S >= 1): no pair ordered, so the bd48de8 row does not.
+    rows = run({'pqn': [2.0] * 3, 'pqn_noln': [1.0] * 3})
+    cs, s = rows['ablation_ln'], rows['ablation_ln_S']
+    assert (cs['metric'], cs['prereg_section']) == ('clear_share_1-1', 'PROJECT_LOG 07c (bd48de8)'), cs
+    assert (cs['S_arm_mean'], cs['S_ref_mean'], cs['pairs_ordered']) == ('1.000000', '1.000000', 0), cs
+    assert cs['verdict'] == 'LN-on not shown better than LN-off', cs
+    assert s['metric'] == 'S' and s['prereg_section'].startswith('PROJECT_LOG 07c-amend (f3a7998)'), s
+    assert (s['S_arm_mean'], s['mean_diff'], s['verdict']) == ('2.000000', '1.000000', 'LN-on > LN-off'), s
+    assert all(r['metric'] == 'S' for name, r in rows.items() if name != 'ablation_ln')
+    print('passed test_two_ablation_rows')
 
 
 def test_gap_fraction_boundaries() -> None:
@@ -93,7 +109,7 @@ def test_two_sided() -> None:
 
 
 if __name__ == '__main__':
-    for test in (test_a_without_b, test_gap_fraction_boundaries, test_gap_fraction_undefined,
+    for test in (test_a_without_b, test_two_ablation_rows, test_gap_fraction_boundaries, test_gap_fraction_undefined,
                  test_missing_and_unfinished, test_two_sided):
         test()
     print('ANALYZE_CONDITIONS_TESTS_OK')
