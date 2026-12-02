@@ -1,0 +1,3 @@
+worker pid 1709447 torch threads 1 argv ['--array-index', '26', '--out-dir', '/ibex/user/abdaob0b/cs224-mario/.claude/worktrees/omar-step12a-heldout/results/heldout/attempt2_tasks/task_26']
+eval pqn_epochs2 seed=2 final.pt stage=2-1
+wrote 10 rows -> /ibex/user/abdaob0b/cs224-mario/.claude/worktrees/omar-step12a-heldout/results/heldout/attempt2_tasks/task_26/heldout_2-1.csv

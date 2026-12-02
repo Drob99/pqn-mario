@@ -1,0 +1,11 @@
+condition,seed,env_steps,checkpoint,episode,n_noops,max_x,completed,steps,wall_s
+pqn_epochs4,0,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_epochs/e4/0/checkpoints/final.pt,0,0,739,0,69,0.4052
+pqn_epochs4,0,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_epochs/e4/0/checkpoints/final.pt,1,28,1522,0,211,1.1891
+pqn_epochs4,0,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_epochs/e4/0/checkpoints/final.pt,2,19,739,0,88,0.4777
+pqn_epochs4,0,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_epochs/e4/0/checkpoints/final.pt,3,9,739,0,78,0.4291
+pqn_epochs4,0,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_epochs/e4/0/checkpoints/final.pt,4,22,1182,0,194,1.0956
+pqn_epochs4,0,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_epochs/e4/0/checkpoints/final.pt,5,13,1527,0,193,1.1026
+pqn_epochs4,0,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_epochs/e4/0/checkpoints/final.pt,6,16,1522,0,199,1.123
+pqn_epochs4,0,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_epochs/e4/0/checkpoints/final.pt,7,2,457,0,48,0.2668
+pqn_epochs4,0,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_epochs/e4/0/checkpoints/final.pt,8,11,460,0,56,0.2948
+pqn_epochs4,0,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_epochs/e4/0/checkpoints/final.pt,9,22,1182,0,194,1.0833

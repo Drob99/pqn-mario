@@ -1,0 +1,22 @@
+worker pid 1707741 torch threads 1 argv ['--array-index', '2', '--out-dir', '/ibex/user/abdaob0b/cs224-mario/.claude/worktrees/omar-step12a-heldout/results/heldout/attempt2_tasks/task_02']
+eval pqn seed=2 step_00250368.pt stage=2-1
+eval pqn seed=2 step_00500224.pt stage=2-1
+eval pqn seed=2 step_00750080.pt stage=2-1
+eval pqn seed=2 step_01000448.pt stage=2-1
+eval pqn seed=2 step_01250304.pt stage=2-1
+eval pqn seed=2 step_01500160.pt stage=2-1
+eval pqn seed=2 step_01750016.pt stage=2-1
+eval pqn seed=2 step_02000384.pt stage=2-1
+eval pqn seed=2 step_02250240.pt stage=2-1
+eval pqn seed=2 step_02500096.pt stage=2-1
+eval pqn seed=2 step_02750464.pt stage=2-1
+eval pqn seed=2 step_03000320.pt stage=2-1
+eval pqn seed=2 step_03250176.pt stage=2-1
+eval pqn seed=2 step_03500032.pt stage=2-1
+eval pqn seed=2 step_03750400.pt stage=2-1
+eval pqn seed=2 step_04000256.pt stage=2-1
+eval pqn seed=2 step_04250112.pt stage=2-1
+eval pqn seed=2 step_04500480.pt stage=2-1
+eval pqn seed=2 step_04750336.pt stage=2-1
+eval pqn seed=2 step_05000192.pt stage=2-1
+wrote 200 rows -> /ibex/user/abdaob0b/cs224-mario/.claude/worktrees/omar-step12a-heldout/results/heldout/attempt2_tasks/task_02/heldout_2-1.csv

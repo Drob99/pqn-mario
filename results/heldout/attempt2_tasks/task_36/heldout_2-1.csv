@@ -1,0 +1,11 @@
+condition,seed,env_steps,checkpoint,episode,n_noops,max_x,completed,steps,wall_s
+random,,,,0,0,322,0,44,0.1709
+random,,,,1,28,530,0,244,0.9902
+random,,,,2,19,322,0,81,0.3107
+random,,,,3,9,339,0,64,0.2458
+random,,,,4,22,320,0,87,0.3296
+random,,,,5,13,322,0,66,0.2558
+random,,,,6,16,530,0,175,0.686
+random,,,,7,2,722,0,302,1.2402
+random,,,,8,11,530,0,250,1.0126
+random,,,,9,22,530,0,208,0.8275

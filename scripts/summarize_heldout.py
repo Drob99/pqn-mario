@@ -1,0 +1,55 @@
+"""Per-episode held-out rows -> results/heldout/summary.csv, one row per (condition, seed, checkpoint) (step 12a).
+
+Why: scripts/eval_heldout.py --summarize averages over seeds; the report needs every seed's numbers, never
+averaged over seeds, so this summary keeps one row per checkpoint. It reads only the per-episode file that
+eval_heldout.py writes (ROW_FIELDS) and computes nothing else. The random reference has condition "random"
+and an empty seed and checkpoint.
+
+Run: source scripts/env.sh && python scripts/summarize_heldout.py [--episodes results/heldout/heldout_2-1.csv]
+"""
+import argparse
+import csv
+from collections import defaultdict
+from pathlib import Path
+
+from src.runinfo import REPO_ROOT
+
+FIELDS = ['condition', 'seed', 'checkpoint', 'checkpoint_env_steps', 'n_episodes', 'max_x_mean', 'max_x_min',
+          'max_x_max', 'completion_rate']
+
+
+def summarize(rows: list[dict]) -> list[dict]:
+    """Episode rows (eval_heldout.ROW_FIELDS, as read from csv) -> one summary row per checkpoint, file order."""
+    groups = defaultdict(list)  # insertion order = first appearance in the per-episode file
+    for r in rows:
+        groups[(r['condition'], r['seed'], r['checkpoint'], r['env_steps'])].append(r)
+    out = []
+    for (cond, seed, ckpt, env_steps), eps in groups.items():
+        episodes = sorted(int(e['episode']) for e in eps)
+        assert episodes == list(range(len(eps))), f'{cond}/{seed}/{ckpt}: episodes {episodes}'  # each once
+        max_x = [int(e['max_x']) for e in eps]
+        out.append({'condition': cond, 'seed': seed, 'checkpoint': ckpt, 'checkpoint_env_steps': env_steps,
+                    'n_episodes': len(eps), 'max_x_mean': f'{sum(max_x) / len(eps):.1f}',
+                    'max_x_min': min(max_x), 'max_x_max': max(max_x),
+                    'completion_rate': f'{sum(int(e["completed"]) for e in eps) / len(eps):.3f}'})
+    return out
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--episodes', type=Path, default=REPO_ROOT / 'results' / 'heldout' / 'heldout_2-1.csv')
+    p.add_argument('--out', type=Path, default=REPO_ROOT / 'results' / 'heldout' / 'summary.csv')
+    args = p.parse_args()
+    with args.episodes.open(encoding='utf-8', newline='') as f:
+        rows = list(csv.DictReader(f))
+    summary = summarize(rows)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with args.out.open('w', encoding='utf-8', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=FIELDS, lineterminator='\n')
+        writer.writeheader()
+        writer.writerows(summary)
+    print(f'wrote {args.out}: {len(summary)} rows from {len(rows)} episodes')
+
+
+if __name__ == '__main__':
+    main()

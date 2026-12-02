@@ -1,0 +1,2 @@
+worker pid 1709930 torch threads 1 argv ['--array-index', '36', '--out-dir', '/ibex/user/abdaob0b/cs224-mario/.claude/worktrees/omar-step12a-heldout/results/heldout/attempt2_tasks/task_36']
+wrote 10 rows -> /ibex/user/abdaob0b/cs224-mario/.claude/worktrees/omar-step12a-heldout/results/heldout/attempt2_tasks/task_36/heldout_2-1.csv

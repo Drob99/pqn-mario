@@ -1,0 +1,11 @@
+condition,seed,env_steps,checkpoint,episode,n_noops,max_x,completed,steps,wall_s
+pqn_ln_dense,2,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lnplace/ln_dense/2/checkpoints/final.pt,0,0,1355,0,165,0.9498
+pqn_ln_dense,2,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lnplace/ln_dense/2/checkpoints/final.pt,1,28,1612,0,218,1.187
+pqn_ln_dense,2,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lnplace/ln_dense/2/checkpoints/final.pt,2,19,1615,0,218,1.1946
+pqn_ln_dense,2,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lnplace/ln_dense/2/checkpoints/final.pt,3,9,1059,0,133,0.7418
+pqn_ln_dense,2,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lnplace/ln_dense/2/checkpoints/final.pt,4,22,1064,0,155,0.8689
+pqn_ln_dense,2,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lnplace/ln_dense/2/checkpoints/final.pt,5,13,1530,0,177,0.9918
+pqn_ln_dense,2,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lnplace/ln_dense/2/checkpoints/final.pt,6,16,1612,0,206,1.1341
+pqn_ln_dense,2,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lnplace/ln_dense/2/checkpoints/final.pt,7,2,1535,0,229,1.2814
+pqn_ln_dense,2,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lnplace/ln_dense/2/checkpoints/final.pt,8,11,1170,0,2005,10.7974
+pqn_ln_dense,2,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lnplace/ln_dense/2/checkpoints/final.pt,9,22,1064,0,155,0.83

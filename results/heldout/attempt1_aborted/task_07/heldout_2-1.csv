@@ -1,0 +1,11 @@
+condition,seed,env_steps,checkpoint,episode,n_noops,max_x,completed,steps,wall_s
+pqn_noln,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/cand5m_pqn/ln_off/1/checkpoints/final.pt,0,0,343,0,29,15.9028
+pqn_noln,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/cand5m_pqn/ln_off/1/checkpoints/final.pt,1,28,343,0,57,16.8928
+pqn_noln,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/cand5m_pqn/ln_off/1/checkpoints/final.pt,2,19,343,0,48,16.8231
+pqn_noln,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/cand5m_pqn/ln_off/1/checkpoints/final.pt,3,9,343,0,38,16.278
+pqn_noln,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/cand5m_pqn/ln_off/1/checkpoints/final.pt,4,22,343,0,51,16.1899
+pqn_noln,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/cand5m_pqn/ln_off/1/checkpoints/final.pt,5,13,343,0,42,16.2499
+pqn_noln,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/cand5m_pqn/ln_off/1/checkpoints/final.pt,6,16,338,0,52,20.5792
+pqn_noln,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/cand5m_pqn/ln_off/1/checkpoints/final.pt,7,2,343,0,31,15.5309
+pqn_noln,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/cand5m_pqn/ln_off/1/checkpoints/final.pt,8,11,343,0,40,16.7427
+pqn_noln,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/cand5m_pqn/ln_off/1/checkpoints/final.pt,9,22,343,0,51,17.5073
