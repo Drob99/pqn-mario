@@ -74,6 +74,12 @@ grey dashed `x` line under the dotted `ddqn` line and the legend "DDQN, γ = 0.9
 DDQN_GAMMA, LN_PLACEMENT OK; test_pqn / test_vec_env / test_eval_heldout not runnable on Windows (unchanged).
 `starter/` diff empty. No figure file written to the repo (figures are made once, after the export).
 
+After merging `main` (4230158, step11i) into this branch (9ea86f9): same results, and main's new
+`tests/test_analyze_conditions.py` fails on Windows only: `UnicodeEncodeError: 'charmap' codec can't encode
+character 'λ'`, from `scripts/analyze_conditions.py:151` `path.open('w', newline='')`, which uses the platform
+encoding (cp1252 here, UTF-8 on Ibex). Not my file, so not changed. **N7 (Omar):** add `encoding='utf-8'` there?
+Without it, `criteria.csv` written on a Windows machine would fail or differ.
+
 Not done: Fig. 1b is still the "data pending" placeholder, because `results/heldout/summary.csv` does not exist yet.
 When I build 1b from it (ans-04, after Thu 15:30), `ddqn_g099` is drawn there too if its rows are in the file.
 
