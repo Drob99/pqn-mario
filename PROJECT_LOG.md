@@ -1308,3 +1308,8 @@ touched.
   - Expected ~1.3–1.9 h per task once started.
 - **For step 12 (Omar):** fix the `submission/agent.py` gap above, so that `load_policy` can load
   `pqn_ln_dense` and `pqn_ln_conv` checkpoints. Not fixed now, by decision.
+- **GitHub CLI.** gh 2.106.0 is installed at `~/.local/bin/gh` (no sudo): the official linux_amd64
+  tarball from the v2.106.0 release, sha256 a476449f…a033, `sha256sum -c` against
+  gh_2.106.0_checksums.txt OK. Omar logged in himself; no token was read or set here.
+- **PR #4 opened** (not merged): `muhammet/eval-heldout` → main, "muhammet: held-out evaluation
+  harness", https://github.com/Drob99/pqn-mario/pull/4. It shows the 5 expected files.
