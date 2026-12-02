@@ -1327,3 +1327,32 @@ touched.
   1.2826 / 1.2706; wall-clock 10.6–11.2 h vs 1.35–1.61 h.
 - Three rows need the paper PDF, which Ibex cannot read: Table 5's optimizer and lr decay, "Peng's"
   naming, and the authors' lost-life handling.
+
+## step11c — supplementary DDQN baseline γ = 0.99 (2026-12-02)
+
+**Decision (Omar, 2 Dec 17:40).** The official baseline stays `cand5m_ddqn` (starter config, γ = 0.9). The
+supplementary `ddqn_g099` isolates the discount, because PQN uses γ = 0.99.
+
+- **Theory audit.** The open rows are answered (`docs/theory_audit.md`):
+  - RAdam in the paper and the authors' code (`pqn_atari.py` l.196) vs our Adam: a **stated deviation**.
+  - Epsilon is not given in Table 5.
+  - `LR_LINEAR_DECAY` = False: matches.
+  - "Peng's Q(λ)" is our identification, not the paper's name.
+  - Authors' lost life: `episodic_life: True` (purejaxql 47af6d7, `pqn_atari.yaml` l.21), i.e. a lost
+    life ends the episode for learning. Same as ours.
+- **Pre-registration §k committed first** (5adc884), before any code or run. §a–§j are unchanged
+  (append-only diff: +31/−0).
+- **Config.**
+  - `scripts/ddqn_ref.py configure_starter(..., gamma=None)` and `--gamma`. `None` keeps the starter's
+    0.9; a value replaces only `gamma` in `dataclasses.replace(train.CONFIG, ...)`. `starter/` is
+    untouched.
+  - `tests/test_ddqn_gamma.py` checks that the g099 config differs from the official one only in `gamma`,
+    and that `gamma=None` reproduces the config recorded in `runs/cand5m_ddqn/0/summary.json`:
+    `DDQN_GAMMA_TESTS_OK`.
+- **Sbatch.** `slurm/ddqn_g099.sbatch` is a copy of `cand5m_ddqn.sbatch`. The non-comment diff is the
+  job name, the output dir and `--experiment ddqn_g099 --gamma 0.99`. Same resources: 24 h, 4 CPUs,
+  A100|V100, snapshots every 250k.
+- **Smoke.** 2,000 steps, seed 2, CPU: the config records γ 0.99 and nothing else changed;
+  `final.pt` and `episodes.csv` were written; 0 guard events. (Learning starts at 5,000 steps, so
+  the smoke does not reach a γ-dependent update.)
+- Not submitted yet: waiting for Omar's approval.
