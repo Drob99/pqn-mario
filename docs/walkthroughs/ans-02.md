@@ -15,33 +15,40 @@ panel shows "data pending".
 Run: `PYTHONPATH="starter:." python scripts/make_figures.py` (on Windows, use `;` instead of `:`). It takes
 about 4 s.
 
-## Style: why it departs from the task file
+## Style
 
-Ans follows the figure conventions of NeurIPS/ICLR papers, as captured by the figures4papers house style
-(github.com/ChenLiu-1996/figures4papers). That is why these figures do **not** use the Sage/Rose/Ochre
-palette and the serif font listed in `ans.md`:
+**Colors and line styles come from `report/palette.md`, the single source of truth** (Omar's PR #2 review,
+which also answered Ans's Q6). `scripts/palette.py` copies its names and hexes, and
+`tests/test_figures.py` checks that they still match:
+- **Sage** for the method (`pqn`), solid line.
+- **DustyRose** for the ablation (`pqn_noln`), dashed.
+- **WarmGrey** for the baseline (`ddqn`), dotted.
+- **Ochre** (λ sweep), **Plum** (LN placement) and **Teal** (epochs) for the variations, all dash-dot.
+- **Ink** for text and axes.
+
+Within one variation, all arms share the color and the dash-dot line, so the **marker** tells them apart.
+This also keeps the figures readable in grayscale.
+
+**Layout**, following general publication-figure advice (no code was copied from any style repository):
 - **Font:** a sans-serif font (Arial, then Helvetica, then DejaVu Sans) at 8 pt, embedded as TrueType
-  (`pdf.fonttype 42`). This is the usual choice for figure text in ML papers, even under a serif body
-  font.
-- **Palette:** dark blue for the method, strong red for the ablation, grey for the baseline, and the accent
-  colors (violet, green, teal) for the three variations. A saturated blue/red pair stays distinct where Sage
-  and Dusty Rose were hard to tell apart.
-- **Layout:** top and right spines off, no grid, no titles. Panel letters (a), (b), (c) sit above each
-  panel. One frameless legend runs below the panels. Every condition has its own line style and marker as
-  well as its color, so the figures read in grayscale. Measured values are drawn as markers on lines
-  (`markevery=5` on the 50-window curves). There is no forced y-floor, except that bars start at 0, which
-  bars must.
+  (`pdf.fonttype 42`).
+- **Axes:** top and right spines off, no grid, no titles. Panel letters (a), (b), (c) sit above each panel.
+- **Legend:** one frameless legend below the panels.
+- **Data:** measured values are drawn as markers on lines (`markevery=5` on the 50-window curves). There is
+  no forced y-floor, except that bars start at 0, which bars must.
 - **Kept from the task file:** the sizes (full text width = 21 − 2 × 2.2 = 16.6 cm; heights 5.5 / 5 / 5 cm),
   the min–max band over 3 seeds, and a log axis for the gradient norm.
 
-`report/palette.md` still defines the report's own colors (headings, claimbox). Only the figures use the
-figure palette. Omar should decide whether the report's LaTeX colors should follow.
+**Figures are generated once, after the final export** (Thursday, step 12), so no figure from partial data
+reaches the report. That is why no `results/figures/*.png` preview is committed before then. The draft `report/figures/*.pdf`
+stay in git, so `main.tex` keeps building, and are regenerated then.
 
 ## scripts/palette.py
 
-- `PALETTE`: the figures4papers colors, plus two of its greys for text (`ink`) and the baseline.
-- `STYLE`: condition id → (legend label, color, line style, marker), with one entry for each of the 12 ids
-  in `docs/conditions.md`. Variations share one color per experiment and differ by marker.
+- `PALETTE`: the nine `Name #RRGGBB` lines of `report/palette.md`, with the same names.
+- `LINESTYLE`: the four roles of its "Line styles" section, as matplotlib line styles.
+- `STYLE`: condition id → (legend label, color, line style, marker), one entry for each of the 12 ids in
+  `docs/conditions.md`.
 
 ## scripts/make_figures.py, in reading order
 
@@ -87,6 +94,10 @@ figure palette. Omar should decide whether the report's LaTeX colors should foll
 
 ## tests/test_figures.py
 
+- `test_palette_matches_report`: reads `report/palette.md` and checks that `PALETTE` has exactly its names
+  and hexes, that `LINESTYLE` matches its line-style section, and that every condition named in a color's
+  "use" column is drawn in that color and in its role's line style. Changing one hex or one line style in
+  `palette.py` makes it fail.
 - `test_style_table`: every condition id in `docs/conditions.md` has a style and a path; all colors come
   from `PALETTE`; no two conditions look identical.
 - `test_runs_on_synthetic_csv`: writes tiny logs for `pqn` (seeds clear 1, 1, 2 stages), `pqn_noln` (0) and

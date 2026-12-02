@@ -3,7 +3,8 @@
 Why: each curve in the report must be traceable to a CSV in git, and a late run should only mean running
 this script again. A condition whose CSVs are not exported yet is skipped with a warning. The check table
 compares every plotted run's final S with the reference values (step 08a), and any mismatch is an error.
-Style: figures4papers house style (NeurIPS/ICLR convention), see scripts/palette.py and ans-02 walkthrough.
+Style: colors and line styles from report/palette.md (via scripts/palette.py); sans font, no top/right spines,
+frameless legend below the panels.
 Run: PYTHONPATH="starter:." python scripts/make_figures.py
 """
 import gzip
@@ -17,7 +18,7 @@ import numpy as np
 from matplotlib import font_manager
 from matplotlib.ticker import LogLocator, NullFormatter, ScalarFormatter
 
-from scripts.palette import PALETTE, STYLE
+from scripts.palette import LINESTYLE, PALETTE, STYLE
 
 REPO = Path(__file__).resolve().parents[1]
 CM = 1 / 2.54  # inches per cm
@@ -111,14 +112,14 @@ def band(per_seed: list) -> tuple:
 
 
 def setup_style() -> None:
-    """figures4papers rcParams, scaled to a 16.6 cm wide figure: sans font, top/right spines off,
+    """rcParams for a 16.6 cm wide figure: sans font, top/right spines off,
     frameless legend, TrueType fonts embedded in the PDF."""
     plt.rcParams.update({'font.family': 'sans-serif', 'font.sans-serif': ['Arial', 'Helvetica', 'DejaVu Sans'],
                          'font.size': CFG.font_pt, 'axes.linewidth': 0.8, 'axes.spines.top': False,
                          'axes.spines.right': False, 'legend.frameon': False, 'lines.linewidth': 1.4,
-                         'lines.markersize': 3.5, 'pdf.fonttype': 42, 'text.color': PALETTE['ink'],
-                         'axes.labelcolor': PALETTE['ink'], 'xtick.color': PALETTE['ink'],
-                         'ytick.color': PALETTE['ink'], 'axes.edgecolor': PALETTE['ink']})
+                         'lines.markersize': 3.5, 'pdf.fonttype': 42, 'text.color': PALETTE['Ink'],
+                         'axes.labelcolor': PALETTE['Ink'], 'xtick.color': PALETTE['Ink'],
+                         'ytick.color': PALETTE['Ink'], 'axes.edgecolor': PALETTE['Ink']})
     print('font used:', Path(font_manager.findfont(font_manager.FontProperties(family=['sans-serif']))).name)
 
 
@@ -132,7 +133,7 @@ def plot_band(ax, x, per_seed: list, cond: str) -> None:
 
 def pending(ax, what: str) -> None:
     ax.set_axis_off()
-    ax.text(0.5, 0.5, f'data pending:\n{what}', ha='center', va='center', color=PALETTE['grey_dark'],
+    ax.text(0.5, 0.5, f'data pending:\n{what}', ha='center', va='center', color=PALETTE['WarmGrey'],
             transform=ax.transAxes)
 
 
@@ -187,20 +188,21 @@ def fig3(data: dict, fig_dir: Path, preview_dir: Path) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(CFG.width_cm * CM, 5.0 * CM))
     lams = [c for c in LAMBDA if data.get(c)]
     xs, means = [LAMBDA[c] for c in lams], [np.mean([final_S(r['episodes']) for r in data[c]]) for c in lams]
-    axes[0].plot(xs, means, color=PALETTE['violet'], ls='-.', marker='o', label=r'$\lambda$ sweep, mean')
+    axes[0].plot(xs, means, color=PALETTE['Ochre'], ls=LINESTYLE['variations'], marker='o',
+                 label=r'$\lambda$ sweep, mean')
     for c, x in zip(lams, xs):
         seeds = [final_S(r['episodes']) for r in data[c]]
         axes[0].scatter([x] * len(seeds), seeds, s=8, color=STYLE[c][1], alpha=0.5, linewidths=0, zorder=3)
     if 'pqn' in lams:  # the method's lambda, highlighted
-        axes[0].plot([0.65], [means[lams.index('pqn')]], marker='o', ms=7, mfc='none', color=PALETTE['blue_main'])
+        axes[0].plot([0.65], [means[lams.index('pqn')]], marker='o', ms=7, mfc='none', color=STYLE['pqn'][1])
     axes[0].set(xlabel=r'$\lambda$', ylabel='final stages cleared')
     order = [c for c in ('pqn_noln', 'pqn_ln_conv', 'pqn_ln_dense', 'pqn') if data.get(c)]
     names = {'pqn_noln': 'none', 'pqn_ln_conv': 'conv', 'pqn_ln_dense': 'dense', 'pqn': 'all'}
     for i, c in enumerate(order):
         seeds = [final_S(r['episodes']) for r in data[c]]
-        axes[1].bar(i, np.mean(seeds), color=STYLE[c][1], edgecolor=PALETTE['ink'], linewidth=0.8,
+        axes[1].bar(i, np.mean(seeds), color=STYLE[c][1], edgecolor=PALETTE['Ink'], linewidth=0.8,
                     hatch='//' if c == 'pqn_ln_conv' else None)
-        axes[1].scatter([i] * len(seeds), seeds, s=8, color=PALETTE['ink'], zorder=3)
+        axes[1].scatter([i] * len(seeds), seeds, s=8, color=PALETTE['Ink'], zorder=3)
     axes[1].set(xticks=range(len(order)), xticklabels=[names[c] for c in order], xlabel='LayerNorm placement',
                 ylabel='final stages cleared')
     epochs = [c for c in ('pqn_epochs2', 'pqn_epochs4', 'pqn') if data.get(c)]
