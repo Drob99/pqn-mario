@@ -25,7 +25,7 @@ How I verified it:
   git diff --stat 0caf77d -- starter/ -> empty
 
 Results / measurements:
-  Not submitted (waiting for Omar). Estimated: cand5m_ddqn took 10.63-11.16 h (124-131 steps/s); if started at
+  Submitted 2026-12-02 18:17:45, job 56941287 (array 0-2, PD at submission). Estimated: cand5m_ddqn took 10.63-11.16 h (124-131 steps/s); if started at
   ~17:55 on 2 Dec, ends ~04:30-05:10 on Thu 3 Dec; 24 h limit -> latest ~17:55 Thu 3 Dec. 3 GPUs, <= 72 GPU-h.
   Variation 2 (56936209): at 17:51, 5 of 6 tasks done, task 5 running.
 
@@ -38,7 +38,7 @@ Surprises / risks:
     At the slowest DDQN speed seen (124 steps/s) they finish ~11.2 h after start.
 
 Questions for Omar:
-  1. Submit slurm/ddqn_g099.sbatch now?
+  None (submission approved and done).
 
 Suggested next step: after approval, submit and record the job id; then step 12.
 Walkthrough:             docs/walkthroughs/step11c.md

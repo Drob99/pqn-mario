@@ -1356,3 +1356,9 @@ supplementary `ddqn_g099` isolates the discount, because PQN uses γ = 0.99.
   `final.pt` and `episodes.csv` were written; 0 guard events. (Learning starts at 5,000 steps, so
   the smoke does not reach a γ-dependent update.)
 - Not submitted yet: waiting for Omar's approval.
+- **Submitted** (Omar approved, conditional on the config test). `tests/test_ddqn_gamma.py` was re-run
+  first: `DDQN_GAMMA_TESTS_OK` (only gamma differs).
+  - HEAD = origin/main = 0b349a0, tree clean apart from the untracked `runs/var_lnplace/`.
+  - `sbatch slurm/ddqn_g099.sbatch` gave job **56941287** at 2026-12-02 18:17:45, array 0-2 (seed = task).
+  - All 3 tasks were pending (Priority) at submission.
+  - Expected end ~10.6–11.2 h after start; 24 h limit.
