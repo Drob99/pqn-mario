@@ -18,7 +18,7 @@ import numpy as np
 from matplotlib import font_manager
 from matplotlib.ticker import LogLocator, NullFormatter, ScalarFormatter
 
-from scripts.palette import LINESTYLE, OPEN_MARKER, PALETTE, STYLE
+from scripts.palette import LINESTYLE, PALETTE, STYLE
 
 REPO = Path(__file__).resolve().parents[1]
 CM = 1 / 2.54  # inches per cm
@@ -38,10 +38,11 @@ class FigConfig:
 CFG = FigConfig()
 # condition id -> path under results/data/ (docs/conditions.md, "runs/ path")
 PATHS = {'pqn': 'cand5m_pqn/ln_on', 'pqn_noln': 'cand5m_pqn/ln_off', 'ddqn': 'cand5m_ddqn',
+         'ddqn_g099': 'ddqn_g099',
          'pqn_lambda0': 'var_lambda/lam0', 'pqn_lambda035': 'var_lambda/lam035', 'pqn_lambda050': 'var_lambda/lam050',
          'pqn_lambda090': 'var_lambda/lam090', 'pqn_lambda100': 'var_lambda/lam100',
          'pqn_ln_conv': 'var_lnplace/ln_conv', 'pqn_ln_dense': 'var_lnplace/ln_dense',
-         'pqn_epochs2': 'var_epochs/e2', 'pqn_epochs4': 'var_epochs/e4', 'ddqn_g099': 'ddqn_g099'}
+         'pqn_epochs2': 'var_epochs/e2', 'pqn_epochs4': 'var_epochs/e4'}
 LAMBDA = {'pqn_lambda0': 0.0, 'pqn_lambda035': 0.35, 'pqn_lambda050': 0.5, 'pqn': 0.65,
           'pqn_lambda090': 0.9, 'pqn_lambda100': 1.0}
 # Step 08a (PROJECT_LOG.md), final S for seeds 0 / 1 / 2. Replaced by results/analysis/criteria.csv in ans-04.
@@ -128,8 +129,7 @@ def plot_band(ax, x, per_seed: list, cond: str) -> None:
     label, color, ls, marker = STYLE[cond]
     mean, lo, hi = band(per_seed)
     ax.fill_between(x, lo, hi, color=color, alpha=0.18, linewidth=0)
-    ax.plot(x, mean, color=color, ls=ls, marker=marker, markevery=5, label=label,
-            mfc='none' if cond in OPEN_MARKER else color)
+    ax.plot(x, mean, color=color, ls=ls, marker=marker, markevery=5, label=label)
 
 
 def pending(ax, what: str) -> None:

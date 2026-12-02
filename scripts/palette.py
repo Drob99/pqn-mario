@@ -14,14 +14,14 @@ PALETTE = {
 }
 
 # report/palette.md, "Line styles" section, as matplotlib line styles.
-LINESTYLE = {'method': '-', 'ablation': '--', 'baseline': ':', 'variations': '-.', 'supplementary': '--'}
+LINESTYLE = {'method': '-', 'ablation': '--', 'baseline': ':', 'variations': '-.'}
 
 # condition id -> (label in legends, color, linestyle, marker)
 STYLE = {
     'pqn':           ('PQN (method)',           PALETTE['Sage'],      LINESTYLE['method'],     'o'),
     'pqn_noln':      ('PQN without LayerNorm',  PALETTE['DustyRose'], LINESTYLE['ablation'],   's'),
     'ddqn':          ('DDQN (baseline)',        PALETTE['WarmGrey'],  LINESTYLE['baseline'],   '^'),
-    'ddqn_g099':     (r'DDQN, $\gamma$ = 0.99',  PALETTE['WarmGrey'],  LINESTYLE['supplementary'], '^'),
+    'ddqn_g099':     (r'DDQN, $\gamma$ = 0.99', PALETTE['WarmGrey'],  LINESTYLE['ablation'],   'x'),
     'pqn_lambda0':   (r'$\lambda$ = 0',         PALETTE['Ochre'],     LINESTYLE['variations'], 'v'),
     'pqn_lambda035': (r'$\lambda$ = 0.35',      PALETTE['Ochre'],     LINESTYLE['variations'], '<'),
     'pqn_lambda050': (r'$\lambda$ = 0.5',       PALETTE['Ochre'],     LINESTYLE['variations'], '>'),
@@ -32,6 +32,3 @@ STYLE = {
     'pqn_epochs2':   ('E = 2',                  PALETTE['Teal'],      LINESTYLE['variations'], 'o'),
     'pqn_epochs4':   ('E = 4',                  PALETTE['Teal'],      LINESTYLE['variations'], 's'),
 }
-
-# Drawn with an open (unfilled) marker: a variant of a method keeps the method's color and marker shape (Omar).
-OPEN_MARKER = {'ddqn_g099'}

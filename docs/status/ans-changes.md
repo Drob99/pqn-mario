@@ -8,7 +8,7 @@ or `CLAUDE.md`. `git diff --stat 0caf77d -- starter/` is empty after every step.
 Branches and PRs (stacked; merge in this order):
 - `ans/figures` → PR #1 "ans: update-count test": ans-01, ans-02b. **Merged** (d42e9f7).
 - `ans/figure-pipeline` → PR #2 "ans: figure pipeline": ans-02, this file, ans-02c. **Merged** (10ad43c).
-- `ans/claims` → PR #3 "ans: claims table draft" (base now `main`): ans-03, ans-03b, ans-03c, ans-03d.
+- `ans/claims` → PR #3 "ans: claims table draft" (base now `main`): ans-03, ans-03b, ans-03c, ans-03d (undone in ans-03e), ans-03e.
 
 ---
 
@@ -27,7 +27,7 @@ I do not guess on these. Each one blocks or changes a specific line, named in br
   (mean 1.26); both runs have the same ε (`eps_decay_steps` 300000, `runs/*/summary.json`). So at 5M, E = 2 is
   not worse. Row 2 now uses only the 5M result and does not say 8 epochs were needed. The smoke failure was at
   1M with the paper's faster ε; §3 should say that, not that E = 2 fails.
-- **N4. `ddqn_g099` style.** **Answered (Omar, PR #3 review 11g):** WarmGrey, dashed, open `ddqn` marker. Done in ans-03d.
+- **N4. `ddqn_g099` style.** **Answered by Omar's PR #7 (step11h, e43448d):** WarmGrey, ablation (dashed) line, marker `x`. See ans-03e.
 - **N6. Is `ddqn_g099` drawn in Fig. 1a?** [Fig. 1a]. `docs/conditions.md` says "shown next to `ddqn`", but
   `fig1` still plots only `pqn` and `ddqn`; I did not add it (you said touch nothing else). Add it in ans-04?
 - **N5. Rows 3 and 8 data** [rows 3, 8]. Row 3's max|Q| (1,361–1,465) comes from `runs/`, and row 8 from the
@@ -58,7 +58,18 @@ verdict before `criteria.csv` from Thursday's export.
 - Q13: Fig. 3b from the official `var_lnplace` runs; Selim's KW61145 runs are a replication only.
 - Q14: verdict from the pre-registered f thresholds after Thursday; row 7 rewritten in Omar's wording. Done.
 
-## ans-03d: `ddqn_g099` figure style (Omar's answer to N4, PR #3 review 11g; on `ans/claims`)
+## ans-03e: take Omar's `ddqn_g099` style from `main` (PR #7, step11h); ans-03d undone
+
+Omar merged his own `ddqn_g099` style (PR #7, e43448d) while I pushed ans-03d (c717fbc), which followed the
+11g PR comment (new `supplementary` role, open `^` marker). `main` is the decision, so in the merge of `main`
+I took `main`'s `report/palette.md`, `scripts/palette.py`, `scripts/make_figures.py` and
+`tests/test_figures.py` unchanged (`git checkout origin/main -- <these 4>`). After this merge `ans/claims`
+differs from `main` only in the 7 ans-03 files (and this log); ans-03d's code is no longer in the PR.
+Check: FIGURE_TESTS_OK on the merge result. `git diff --stat 0caf77d -- starter/` empty.
+
+---
+
+## ans-03d: `ddqn_g099` figure style (Omar's answer to N4, PR #3 review 11g; on `ans/claims`) — **superseded by ans-03e**
 
 | file | change |
 |---|---|
