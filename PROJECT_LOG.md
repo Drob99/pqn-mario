@@ -1313,3 +1313,17 @@ touched.
   gh_2.106.0_checksums.txt OK. Omar logged in himself; no token was read or set here.
 - **PR #4 opened** (not merged): `muhammet/eval-heldout` → main, "muhammet: held-out evaluation
   harness", https://github.com/Drob99/pqn-mario/pull/4. It shows the 5 expected files.
+
+## step11b — implementation audit against the paper (2026-12-02)
+
+- `docs/theory_audit.md` answers the "verify" rows of Omar's theory check from our code (file:line).
+  It is read-only: no code changed.
+  - Optimizer: Adam, eps 1e-8, constant lr 2.5e-4.
+  - LN: affine, eps 1e-6, per-pixel over 64 channels / over 512.
+  - DDQN: γ 0.9, SmoothL1, hard sync every 2,000 updates.
+  - λ-returns: Peng-style (never cut), detached; the 2-1 truncation is bootstrapped.
+  - Lost life: terminal in training. The held-out episode ends at the first death.
+- **Descriptive only, no verdict:** S (last 500k) ddqn 0.7756 / 0.8014 / 0.8367 vs pqn 1.2404 /
+  1.2826 / 1.2706; wall-clock 10.6–11.2 h vs 1.35–1.61 h.
+- Three rows need the paper PDF, which Ibex cannot read: Table 5's optimizer and lr decay, "Peng's"
+  naming, and the authors' lost-life handling.
