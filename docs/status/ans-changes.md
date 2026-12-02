@@ -8,7 +8,8 @@ or `CLAUDE.md`. `git diff --stat 0caf77d -- starter/` is empty after every step.
 Branches and PRs (stacked; merge in this order):
 - `ans/figures` → PR #1 "ans: update-count test": ans-01, ans-02b. **Merged** (d42e9f7).
 - `ans/figure-pipeline` → PR #2 "ans: figure pipeline": ans-02, this file, ans-02c. **Merged** (10ad43c).
-- `ans/claims` → PR #3 "ans: claims table draft" (base now `main`): ans-03, ans-03b, ans-03c, ans-03d (undone in ans-03e), ans-03e.
+- `ans/claims` → PR #3 "ans: claims table draft" (base now `main`): ans-03, ans-03b, ans-03c, ans-03d (undone in ans-03e), ans-03e. **Merged** (3e6691b).
+- `ans/claims-answers` → new PR: ans-03f (Omar's N1–N5).
 
 ---
 
@@ -16,18 +17,17 @@ Branches and PRs (stacked; merge in this order):
 
 I do not guess on these. Each one blocks or changes a specific line, named in brackets.
 
-- **N1. Speed source** [row 1]. Q2 names `cand5m_ddqn` 130.6 / 124.4 / 125.5 env steps/s. These are in
-  `runs/cand5m_ddqn/*/summary.json`; `results/data/cand5m_ddqn/` has only `episodes.csv.gz` (no `updates.csv`).
-  Does Thursday's export put the DDQN speed under `results/` (and PQN's from `updates.csv` or `summary.json`)? I
-  take both sides from the same kind of file.
-- **N2. "min–max in parentheses"** [row 1, Q3]. Min–max of what: the per-seed ratios (PQN seed s / DDQN seed s),
-  or the extreme ratios (slowest PQN / fastest DDQN to fastest PQN / slowest DDQN)?
-- **N3. Q4, E = 2 as evidence that Table-5 settings are too slow** [row 2, §3]. The export does not show this.
-  `var_epochs/e2` at 5M: S 1.2563 / 1.3147 / 1.3155 (mean 1.30) vs `pqn` (E = 8) 1.2404 / 1.2826 / 1.2706
-  (mean 1.26); both runs have the same ε (`eps_decay_steps` 300000, `runs/*/summary.json`). So at 5M, E = 2 is
-  not worse. Row 2 now uses only the 5M result and does not say 8 epochs were needed. The smoke failure was at
-  1M with the paper's faster ε; §3 should say that, not that E = 2 fails.
-- **N4. `ddqn_g099` style.** **Answered by Omar's PR #7 (step11h, e43448d):** WarmGrey, ablation (dashed) line, marker `x`. See ans-03e.
+**Answered 2026-12-02 evening (Omar, N1–N5).** Done in ans-03f except where noted.
+- N1: both speeds from each run's `summary.json`, via `results/run_hardware.csv` (Thursday export; columns condition,
+  seed, host, gpu, env_steps, wall_s, env_steps_per_s). Row 1 comment updated.
+- N2: headline = ratio of the seed means; in parentheses the extreme ratios (slowest PQN / fastest DDQN to fastest
+  PQN / slowest DDQN); no per-seed ratios (seeds not paired). Row 1 comment updated; number on Thursday (ans-04).
+- N3: agreed; row 2 uses only the 5M result. The §3 text (1M smoke used the paper's faster ε; at 5M E = 2 is not
+  worse than E = 8) is not in my files. Verdict from `criteria.csv`.
+- N4: Omar added the style himself (PR #7: WarmGrey, dashed, marker `x`).
+- N5: row 3 switches to `diagnostics.csv` `q_abs_max` on Thursday (comment added). Row 8 dropped; at most one
+  sentence in §9, no numbers (not in my files).
+
 - **N6. Is `ddqn_g099` drawn in Fig. 1a?** [Fig. 1a]. `docs/conditions.md` says "shown next to `ddqn`", but
   `fig1` still plots only `pqn` and `ddqn`; I did not add it (you said touch nothing else). Add it in ans-04?
 - **N5. Rows 3 and 8 data** [rows 3, 8]. Row 3's max|Q| (1,361–1,465) comes from `runs/`, and row 8 from the
@@ -57,6 +57,19 @@ verdict before `criteria.csv` from Thursday's export.
   Thu 15:30. Fig. 1b reads it in ans-04.
 - Q13: Fig. 3b from the official `var_lnplace` runs; Selim's KW61145 runs are a replication only.
 - Q14: verdict from the pre-registered f thresholds after Thursday; row 7 rewritten in Omar's wording. Done.
+
+## ans-03f: claims table with Omar's answers N1–N5 (branch `ans/claims-answers`, new PR)
+
+| file | change |
+|---|---|
+| `report/tables/claims.tex` (changed) | Row 1 comment: speed source `results/run_hardware.csv` for both sides, headline = ratio of seed means, extreme ratios in parentheses (N1, N2). Row 2 comment: N3 (§3 carries the smoke/E = 2 point). Row 3 comment: switches to `diagnostics.csv` `q_abs_max` on Thursday (N5). Row 8 removed (N5). Header: 7 rows. |
+| `docs/status/ans-changes.md` (changed) | N1–N5 marked answered; this entry. |
+
+Checks: only comment lines changed, plus the 3 removed lines of row 8 (`git diff`). The table compiles on its own
+(pdflatex with booktabs/array, 1 page, no errors). `git diff --stat 0caf77d -- starter/` empty. No code changed,
+so no test is affected.
+
+---
 
 ## ans-03e: take Omar's `ddqn_g099` style from `main` (PR #7, step11h); ans-03d undone
 
