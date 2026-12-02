@@ -5,13 +5,37 @@ distinct style, and (2) the script must turn known logs into known numbers, and 
 Run: PYTHONPATH="starter:." python tests/test_figures.py   (Windows: "starter;.")
 """
 import gzip
+import re
 import tempfile
+from fnmatch import fnmatch
 from pathlib import Path
 
 import numpy as np
 
 from scripts import make_figures as mf
-from scripts.palette import PALETTE, STYLE
+from scripts.palette import LINESTYLE, PALETTE, STYLE
+
+MPL_LINESTYLE = {'solid': '-', 'dashed': '--', 'dotted': ':', 'dash-dot': '-.'}
+
+
+def test_palette_matches_report() -> None:
+    """report/palette.md is the source of truth: same names and hexes, same line styles, and each condition
+    drawn in the color and line style of its role there (method, ablation, baseline, variation)."""
+    text = (mf.REPO / 'report' / 'palette.md').read_text(encoding='utf-8')
+    colors = re.findall(r'^(\w+) (#[0-9A-Fa-f]{6}) (.*)$', text, flags=re.M)
+    assert {name: hex_ for name, hex_, _ in colors} == PALETTE, 'scripts/palette.py differs from palette.md'
+    styles = dict(re.findall(r'^(method|ablation|baseline|variations) (\S+)$', text, flags=re.M))
+    assert {role: MPL_LINESTYLE[s] for role, s in styles.items()} == LINESTYLE
+    for name, hex_, use in colors:
+        ids = re.search(r'\(([^)]*)\)', use)  # e.g. "variation 1, λ sweep (pqn_lambda*)"
+        role = {'variation': 'variations'}.get(use.split()[0], use.split()[0])
+        if role not in LINESTYLE:  # Ink, Slate, Sand: text and boxes, no condition
+            continue
+        conds = [c for c in STYLE if any(fnmatch(c, p.strip()) for p in ids.group(1).split(','))]
+        assert conds, f'{name}: no condition matches {ids.group(1)}'
+        for c in conds:
+            assert STYLE[c][1:3] == (hex_, LINESTYLE[role]), (c, STYLE[c], name, role)
+    print(f'  palette.md: {len(colors)} colors and {len(styles)} line styles match scripts/palette.py')
 
 
 def test_style_table() -> None:
@@ -66,7 +90,7 @@ def test_runs_on_synthetic_csv() -> None:
 
 
 if __name__ == '__main__':
-    for test in (test_style_table, test_runs_on_synthetic_csv):
+    for test in (test_palette_matches_report, test_style_table, test_runs_on_synthetic_csv):
         test()
         print('passed', test.__name__)
     print('FIGURE_TESTS_OK')

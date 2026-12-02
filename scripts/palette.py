@@ -1,34 +1,33 @@
 """Colors and line styles of the report figures: one entry per condition id (docs/conditions.md).
 
 Why: every figure must draw a condition the same way, so the reader can follow `pqn` from Fig. 1 to Fig. 3.
-The colors are the figures4papers house palette (github.com/ChenLiu-1996/figures4papers), the NeurIPS/ICLR
-figure convention Ans follows: blue for the proposed method, red for the contrast (ablation), grey for the
-baseline, the accent colors for the variations. Line style and marker carry the condition as well as color,
-so the figures still read in grayscale and for color-blind readers.
+report/palette.md is the single source of truth (Omar, PR #2 review): the names, hex values and line styles
+below are copied from it, and tests/test_figures.py checks that they still match. Within a variation all arms
+share one color and the dash-dot line, so the marker tells the arms apart (and keeps them readable in
+grayscale).
 """
 
-# figures4papers PALETTE (references/api.md of the skill), plus its neutral grey for text and the baseline.
+# report/palette.md, "Name #RRGGBB use" lines.
 PALETTE = {
-    'blue_main': '#0F4D92', 'blue_secondary': '#3775BA',
-    'green_1': '#DDF3DE', 'green_2': '#AADCA9', 'green_3': '#8BCF8B',
-    'red_1': '#F6CFCB', 'red_2': '#E9A6A1', 'red_strong': '#B64342',
-    'neutral': '#CFCECE', 'highlight': '#FFD700',
-    'teal': '#42949E', 'violet': '#9A4D8E',
-    'grey_dark': '#767676', 'ink': '#272727',
+    'Ink': '#2E3440', 'Slate': '#4C6A92', 'Sage': '#7FA38A', 'DustyRose': '#C48B8B', 'WarmGrey': '#8C8C8C',
+    'Ochre': '#C9A66B', 'Plum': '#8E7BA6', 'Teal': '#6A9FA0', 'Sand': '#F5F1E8',
 }
+
+# report/palette.md, "Line styles" section, as matplotlib line styles.
+LINESTYLE = {'method': '-', 'ablation': '--', 'baseline': ':', 'variations': '-.'}
 
 # condition id -> (label in legends, color, linestyle, marker)
 STYLE = {
-    'pqn':           ('PQN (method)',             PALETTE['blue_main'],  '-',  'o'),
-    'pqn_noln':      ('PQN without LayerNorm',    PALETTE['red_strong'], '--', 's'),
-    'ddqn':          ('DDQN (baseline)',          PALETTE['grey_dark'],  ':',  '^'),
-    'pqn_lambda0':   (r'$\lambda$ = 0',           PALETTE['violet'],     '-.', 'v'),
-    'pqn_lambda035': (r'$\lambda$ = 0.35',        PALETTE['violet'],     '-.', '<'),
-    'pqn_lambda050': (r'$\lambda$ = 0.5',         PALETTE['violet'],     '-.', '>'),
-    'pqn_lambda090': (r'$\lambda$ = 0.9',         PALETTE['violet'],     '-.', 'D'),
-    'pqn_lambda100': (r'$\lambda$ = 1',           PALETTE['violet'],     '-.', 'P'),
-    'pqn_ln_conv':   ('LN in convs only',         PALETTE['green_3'],    '--', 'D'),
-    'pqn_ln_dense':  ('LN at dense layer only',   PALETTE['green_3'],    '-.', 'P'),
-    'pqn_epochs2':   ('E = 2',                    PALETTE['teal'],       '-.', 'o'),
-    'pqn_epochs4':   ('E = 4',                    PALETTE['teal'],       '-.', 's'),
+    'pqn':           ('PQN (method)',           PALETTE['Sage'],      LINESTYLE['method'],     'o'),
+    'pqn_noln':      ('PQN without LayerNorm',  PALETTE['DustyRose'], LINESTYLE['ablation'],   's'),
+    'ddqn':          ('DDQN (baseline)',        PALETTE['WarmGrey'],  LINESTYLE['baseline'],   '^'),
+    'pqn_lambda0':   (r'$\lambda$ = 0',         PALETTE['Ochre'],     LINESTYLE['variations'], 'v'),
+    'pqn_lambda035': (r'$\lambda$ = 0.35',      PALETTE['Ochre'],     LINESTYLE['variations'], '<'),
+    'pqn_lambda050': (r'$\lambda$ = 0.5',       PALETTE['Ochre'],     LINESTYLE['variations'], '>'),
+    'pqn_lambda090': (r'$\lambda$ = 0.9',       PALETTE['Ochre'],     LINESTYLE['variations'], 'D'),
+    'pqn_lambda100': (r'$\lambda$ = 1',         PALETTE['Ochre'],     LINESTYLE['variations'], 'P'),
+    'pqn_ln_conv':   ('LN in convs only',       PALETTE['Plum'],      LINESTYLE['variations'], 'D'),
+    'pqn_ln_dense':  ('LN at dense layer only', PALETTE['Plum'],      LINESTYLE['variations'], 'P'),
+    'pqn_epochs2':   ('E = 2',                  PALETTE['Teal'],      LINESTYLE['variations'], 'o'),
+    'pqn_epochs4':   ('E = 4',                  PALETTE['Teal'],      LINESTYLE['variations'], 's'),
 }
