@@ -1173,3 +1173,24 @@ Not submitted: waiting for Omar's approval.
   references are on page 9.
 - **`refs.bib`:** only fields read from a source we checked. Two gaps remain: Double DQN's AAAI
   booktitle/pages, and the page range of Machado et al. (JAIR 61).
+
+## Abdou's Experiment B — λ sweep on KW61144 (2026-12-02)
+
+- **Protocol.** The pre-registration in `docs/preregistration.md` §f and §i was committed before the runs.
+  We used `scripts/train_pqn.py --grid lambda_sweep --total-env-steps 5000000 --experiment var_lambda`,
+  with task indices 0–11 and four direct GPU workers (`scripts/run_lambda_workstation.sh`) instead of Slurm.
+  Each task used one Tesla V100-PCIE-32GB on KW61144. Python 3.13.18 and the pinned training packages
+  (`torch 2.14.1+cu126`, `numpy 2.3.5`, `gymnasium 1.4.0`, course `nes-py 9.0.1+cs224f26.4`) were installed.
+  The code recorded in all summaries is commit 31ce258; only `lam` differs from the 5M `pqn` method config.
+- **Completion.** Started 2026-12-01 23:53:29 and ended 2026-12-02 08:35:32 (Riyadh). All 12 tasks exited
+  successfully at 5,000,192 env steps; all have zero 2-1 guard events and no non-finite stop. Per-run walltime
+  was 2.74–2.96 h. The workstation launcher ended with status 0.
+- **Data.** `results/data/var_lambda/` has both gzipped logs for every run (24 files); `runs/var_lambda/`
+  has all 12 summaries. `results/analysis/lambda_sweep_scores.csv` and
+  `results/analysis/lambda_sweep_verdicts.csv` were recomputed locally from the raw episode CSVs, including
+  the existing `cand5m_pqn/ln_on` method logs.
+- **Last-500k S, mean over three seeds:** λ 0.35 = 0.9634; λ 0.5 = 1.1793; λ 0.65 (`pqn`) = 1.2646;
+  λ 0.9 = 1.0879; λ 1 = 0.4385. The §f two-sided criterion says `pqn` beats λ 0.35, 0.9 and 1;
+  λ 0.5 has no difference by the criterion. The new λ 0.35, 0.5, 0.9 and 1 arms are all below the method
+  in each matched seed pair. The λ 0 arm was completed separately in job 56868178, but its logs are not in
+  this clone, so its verdict is pending here.
