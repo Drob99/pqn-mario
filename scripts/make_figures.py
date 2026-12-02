@@ -38,6 +38,7 @@ class FigConfig:
 CFG = FigConfig()
 # condition id -> path under results/data/ (docs/conditions.md, "runs/ path")
 PATHS = {'pqn': 'cand5m_pqn/ln_on', 'pqn_noln': 'cand5m_pqn/ln_off', 'ddqn': 'cand5m_ddqn',
+         'ddqn_g099': 'ddqn_g099',
          'pqn_lambda0': 'var_lambda/lam0', 'pqn_lambda035': 'var_lambda/lam035', 'pqn_lambda050': 'var_lambda/lam050',
          'pqn_lambda090': 'var_lambda/lam090', 'pqn_lambda100': 'var_lambda/lam100',
          'pqn_ln_conv': 'var_lnplace/ln_conv', 'pqn_ln_dense': 'var_lnplace/ln_dense',
