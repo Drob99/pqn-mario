@@ -1461,3 +1461,27 @@ supplementary `ddqn_g099` isolates the discount, because PQN uses γ = 0.99.
   - From now on, tests run on the merge result (`git merge-tree` → worktree) before merging.
   - Not fixed: it needs Ans's file and a palette decision for `ddqn_g099` (no entry in
     `report/palette.md`). Question to Omar.
+
+## step11g — merge round 3 (2026-12-02 ~22:00)
+
+- **Rule applied:** every merge candidate is tested on its merge result (`git merge-tree --write-tree`,
+  then a detached git worktree; `test_pqn.py` needs a real checkout because it calls `git status`).
+- **Omar's ddqn_g099 style (answer to 11f Q1):** the ddqn color (WarmGrey), a dashed line and an open marker,
+  in report/palette.md, scripts/palette.py and STYLE/PATHS (PATHS -> results/data/ddqn_g099). palette.md gives
+  dashed only to `pqn_noln` (PQN family), so there is no DDQN-family conflict.
+- **PR #3 (Ans) held.** Ans merged main (621c90f) and applied Q1–Q14 (04f14cc). GitHub MERGEABLE/CLEAN.
+  Effective diff = 7 Ans files, no PNGs, no code. The merge result passes 7/8 test files; test_figures fails
+  (`ddqn_g099` has no STYLE/PATHS, and is not in palette.md). A comment relays Omar's style rule and warns that
+  the palette test derives the line style from the first word of the "use" column, so `ddqn_g099` needs its
+  own role (e.g. "supplementary dashed"). Ans's new questions N1–N5 went to Omar.
+- **PR #4 (Muhammet) merged, 4b8541f.** The 2-1 test now only constructs `make_env(start='2-1')` and checks
+  the Discrete/Box spaces (no reset, no step, no network). The merge result passes 8/9 test files incl.
+  EVAL_HELDOUT_TESTS_OK; test_figures fails as on main. main's tree equals the tested tree.
+- **Abdou / Muhammet replication:** waiting. No new PR, branches unchanged, no `analyze_conditions*` anywhere.
+- **Replication provenance:** `git diff 1caa441 9709a48 -- src/ scripts/train_pqn.py` is empty (also
+  starter/, env.sh, requirements.lock.txt). The recorded configs are identical in 6/6 official vs Selim
+  pairs. Nothing on the training path differs.
+- **ddqn_g099 (56941287), at 21:54:** 1.67M / 1.55M / 1.43M env steps (33 / 31 / 29%), at 132 / 126 / 120 steps/s.
+  ETA Dec 3 ~04:55 / 05:32 / 06:08.
+- **Main 4b8541f:** 8/9 test files OK; test_figures still fails (ddqn_g099, waiting on #3).
+  starter/ diff vs 0caf77d is empty.
