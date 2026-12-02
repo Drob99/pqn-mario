@@ -5,10 +5,52 @@ what to check. Every file is new unless it is marked "changed". **No file outsid
 file has been touched:** nothing in `starter/`, `src/`, `report/*.tex`, `docs/conditions.md`, `PROJECT_LOG.md`
 or `CLAUDE.md`. `git diff --stat 0caf77d -- starter/` is empty after every step.
 
-Branches and PRs:
+Branches and PRs (stacked; merge in this order):
 - `ans/figures` → PR #1 "ans: update-count test" (base `main`): ans-01, ans-02b.
-- `ans/figure-pipeline` → PR #2 "ans: figure pipeline" (base `ans/figures`, so merge #1 first): ans-02 and
-  this file.
+- `ans/figure-pipeline` → PR #2 "ans: figure pipeline" (base `ans/figures`): ans-02 and this file.
+- `ans/claims` → PR #3 "ans: claims table draft" (base `ans/figure-pipeline`): ans-03.
+
+---
+
+## Open questions for Omar (please answer here or on WhatsApp)
+
+I do not guess on these. Each one blocks or changes a specific line, named in brackets.
+
+- **Q1. Exports** [Fig. 1a, Fig. 3, Table 3 rows 1–2]. Can you run `scripts/export_data.py` for
+  `cand5m_ddqn`, `var_lambda/lam0` and `var_epochs/{e2,e4}`? `var_epochs` and `var_lambda` must be added to
+  `EXPERIMENTS`; Abdou's branch adds `var_lambda`. Please also merge `abdou/lambda-sweep` and
+  `selim/ln-placement`. Until then those panels show "data pending".
+- **Q2. DDQN speed for the speed claim** [Table 3 row 1]. Which DDQN speed is the reference? The options are
+  `cand5m_ddqn` at 5M (its `summary.json` is not in the repo yet), `ddqn_ref` at 1M (128–131 env steps/s),
+  or the step 02a benchmark (155.8). Which nodes did `cand5m_ddqn` run on? A different node type changes
+  the ratio.
+- **Q3. Speed basis** [row 1]. Is it OK to quote the range 5.5–11×? 5.5× is our method (E = 8, 5M) against
+  the fastest DDQN number, and 11× is E = 2 at 1M against the slowest. Or would you rather quote only the
+  method at 5M against `cand5m_ddqn`, which would be one honest number?
+- **Q4. Row 2 at 5M** [row 2]. The row now uses the 1M smoke evidence (the Table-5 schedule never cleared
+  1-1). Once Fig. 1a has DDQN at 5M, should the row show the 5M result instead, or both?
+- **Q5. Hyperparameter table number** [row 4]. The repo calls the paper's Atari hyperparameter table
+  "Table 5". From the HTML I could confirm only that it is in Appendix E. Is it Table 5 in the PDF you use?
+- **Q6. Figure style** [all figures]. I follow NeurIPS/ICLR figure conventions (sans font, blue/red/grey
+  palette), not the Sage/serif spec in my task file. OK? Should `report/palette.md` change to match, or
+  stay as it is for the LaTeX colors?
+
+---
+
+## ans-03: claims table draft (PR #3)
+
+| file | what it is / what changed | how to verify |
+|---|---|---|
+| `report/tables/claims.tex` (changed) | The placeholder was replaced by 8 rows: claim (paper §), ours (evidence), why it differs. Every row has a LaTeX comment with its repo source. Rows 6–7 are "pending" until `criteria.csv`. | `cd report && latexmk` builds with 0 errors; Table 3 on page 6, about 0.55 page. Check each number against the comment above its row. |
+| `docs/walkthroughs/ans-03.md` | Where each number comes from, and which explanations are facts vs. hypotheses | read |
+| `docs/status/ans-03.md` | Status report | read |
+
+**Changed from the group's draft list in `ans.md`**, after reading the paper (arXiv v6):
+- Row 3: the paper's divergence figure (Fig. 5a) is Baird's counterexample, built to diverge. It is not
+  Atari.
+- Row 5: reward clipping is in the authors' config, not in the paper text.
+- Row 7: the paper does not claim "final-layer LN only is enough". Its theory (§3.2, Thm. 2) only places
+  LN before the last linear layer.
 
 ---
 
