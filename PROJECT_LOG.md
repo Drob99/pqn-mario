@@ -1509,3 +1509,29 @@ supplementary `ddqn_g099` isolates the discount, because PQN uses γ = 0.99.
 - **Correction to 11g:** there are 8 test files, not 9. Read "8/9" as 7/8 and "7/8" as 6/7.
 - Open for Omar: keep the "ablation" wording or adopt Ans's "supplementary" role. Ans's N6 (draw
   `ddqn_g099` in Fig. 1a?). N1–N3 and N5 are still open.
+
+## step11i — scripts/analyze_conditions.py (pre-registered verdicts -> criteria.csv) (2026-12-02 ~22:40)
+
+- **Omar's answers to 11h:** (1) Ans restores his "supplementary" palette role (dashed, WarmGrey, marker x,
+  test regex) in ans-04; no palette edits by us. (2) N6: `ddqn_g099` goes into Fig. 1a next to `ddqn` in
+  ans-04. N1–N3 and N5 were answered to Ans directly.
+- **Abdou:** no new push on GitHub (abdou/lambda-sweep ffc526a, abdou/analysis 0efdb4a, no PR). No
+  `analyze_conditions*` on any branch. Inputs on main are complete except var_lnplace and ddqn_g099 (pending).
+- **Handoff vs file:** §b is Variation 1 (pqn vs pqn_lambda0), not the LN ablation. Its (b) is
+  S̄ diff > max(spread), computed from the data. 0.0599 is that value for pqn vs pqn_noln. The file was
+  implemented.
+- **PR #10 merged, 57b40e3** (review requested from AbdouBRGit).
+  - 13 rows: ablation_ln (08a, f3a7998), §b, §c f for ln_dense and ln_conv, §c 08a for ln_dense, §f × 5,
+    §g × 2, §k (descriptive).
+  - S = `analyse_cand5m.facts`, imported. Pending conditions give "data pending"; runs under 5M give
+    no verdict (§i).
+  - tests/test_analyze_conditions.py → ANALYZE_CONDITIONS_TESTS_OK (5 cases, plus a negative check on the
+    inclusive f bounds). 9/9 test files on the merge result, whose tree equals main's.
+- **Dry run (not official; no criteria.csv committed):** LN-on > LN-off; λ 0.65 > λ 0; 0.65 beats
+  λ = 0, 0.35, 0.9 and 1; λ = 0.5: no difference; E = 2 and E = 4 vs E = 8: no difference (both have
+  (a) but not (b)). §c and §k: data pending. pqn and E = 2 S equal step 08a.
+- **Against Abdou:** our script on his KW61144 λ data gives all 15 S values exactly equal to his
+  lambda_sweep_scores.csv, and the same 4 verdicts. Replication minus official seed means: +0.039 (0.35),
+  −0.003 (0.5), −0.093 (0.9), −0.078 (1).
+- **Preview against predictions (§g):** "E=8 beats E=2" not supported, and the E ordering does not hold.
+  It goes into Claims vs. reality after 12b.
