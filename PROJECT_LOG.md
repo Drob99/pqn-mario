@@ -1173,3 +1173,57 @@ Not submitted: waiting for Omar's approval.
   references are on page 9.
 - **`refs.bib`:** only fields read from a source we checked. Two gaps remain: Double DQN's AAAI
   booktitle/pages, and the page range of Machado et al. (JAIR 61).
+
+## step09d — Experiment B from Omar's account (2026-12-02)
+
+- **2026-12-02:** Abdou has no Ibex access, so B runs from Omar's account per the §i fallback.
+  The criteria are unchanged (docs/preregistration.md §a–§j are not edited).
+- `slurm/var_lambda_sweep.sbatch` is a copy of `var_epochs.sbatch` with:
+  - the job name;
+  - `--array=0-11%12`;
+  - `--output runs/var_lambda/`;
+  - `--grid lambda_sweep --experiment var_lambda`.
+
+  Its 12 tasks are in §i order: λ = 1, 0.9, 0.35, 0.5, each × seeds 0–2. Outputs go to
+  `runs/var_lambda/lam{100,090,035,050}/<seed>/`.
+  The new name keeps `slurm/var_lambda.sbatch` (the step-08c λ = 0 script, as run) unchanged.
+- **Usage at 01:36:** DDQN 56840882 and Experiment C 56875247 are all COMPLETED. Only the 8-CPU
+  allocation is running (0 GPUs). B needs 12 GPUs and 144 CPUs, within the per-user limits of 24 GPUs
+  and 1,300 CPUs, so the throttle is %12.
+- **Submitted** (Omar approved after three checks: the non-comment diff shows only job name, array, output and
+  grid; the tree was clean with HEAD = origin/main = 12d0e5b; the end is before Wed 08:00 if the tasks start by
+  05:00, because of the 3 h limit). `sbatch slurm/var_lambda_sweep.sbatch` gave job **56893916** at
+  2026-12-02 01:38:43, array 0-11%12, pending (Priority) at submission.
+
+## step09c — checkpoint read access for Muhammet (2026-12-02)
+
+- This is option A from step 09, approved: `setfacl -m u:annayem:x /ibex/user/abdaob0b`
+  (traverse only). The getfacl output now has the line `user:annayem:--x`, with mask `--x` and
+  `other::---`. Abdou has no Ibex account, so only one user is added.
+- **Audit before opening.** No tokens, keys, `.env` files or credentials were found anywhere.
+  CLAUDE.md, CLAUDE.md.bak, .bashrc.bak and docs/tasks/*.md were already 600.
+- **Made private (Omar approved).**
+  - chmod 600: the history bundle, claude-settings.json.bak, idents_before.txt and idents_after.txt;
+  - chmod 700: pqn-mario-clean/ and cs224/ (hw6);
+  - chmod o-rx: cs224-mario/.git.
+- **What annayem can now read:** 22,719 files, of which 22,700 are inside cs224-mario
+  (21,624 in .venv, 757 in runs) and 19 are in .cache/uv (the git-filter-repo wheel).
+  - That includes 538 `.pt` files.
+  - The submission checkpoint `runs/cand5m_pqn/ln_on/1/checkpoints/final.pt` is readable at every
+    level of its path.
+- **Two leftovers, not changed** (they need Omar's OK): `.cache/` (public package files) and
+  `cs224-mario/.claude/scheduled_tasks.lock` (a Claude Code session lock).
+- `docs/checkpoint_access.md` lists every checkpoint path that §d/§j need, and Muhammet's own check.
+- 2026-12-02 02:04 (Omar approved): chmod 700 on /ibex/user/abdaob0b/.cache and cs224-mario/.claude. annayem can now read only cs224-mario working files: 22,711 files (.venv, runs, results, docs, dcgm, scripts, report, src, slurm, starter, share, submission, 5 top-level files). The submission checkpoint is still readable.
+
+## step10c — report setup fixes (2026-12-02)
+
+- **American spelling.** docs/writing_style.md and report_plan.md (with rule 9) were committed in
+  9061ed4. In report/: colour→color, grey→gray, babel british→american, cleveref
+  capitalise→capitalize (76f715d).
+- **refs.bib.** Double DQN is now AAAI 30(1), pp. 2094–2100, doi 10.1609/aaai.v30i1.10295. Machado et
+  al. gained pp. 523–562. Both were checked by Omar on the publisher pages.
+- `report/README.md` was added.
+- **useprefix=true (Omar).** The citation prints "van Hasselt et al. (2016)", and the entry sorts
+  under V.
+- **Build.** Body 8 pages, references on page 9; 0 overfull boxes; biber clean.

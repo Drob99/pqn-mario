@@ -1,7 +1,7 @@
 # Report palette
 
-One line per colour: `Name #RRGGBB use`. `report/palette.tex` defines the same names for LaTeX, and
-Ans's `scripts/palette.py` tests against this file. Change a colour here and in `palette.tex` together.
+One line per color: `Name #RRGGBB use`. `report/palette.tex` defines the same names for LaTeX, and
+Ans's `scripts/palette.py` tests against this file. Change a color here and in `palette.tex` together.
 
 Ink #2E3440 text
 Slate #4C6A92 headings, links
