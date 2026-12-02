@@ -1,0 +1,13 @@
+condition,placement,seed,S_last_500k,source
+pqn,all,0,1.2404438964241677,results/smoke/cand5m.json (published scores)
+pqn,all,1,1.282636248415716,results/smoke/cand5m.json (published scores)
+pqn,all,2,1.2706480304955527,results/smoke/cand5m.json (published scores)
+pqn_noln,none,0,0.8921568627450981,results/smoke/cand5m.json (published scores)
+pqn_noln,none,1,0.8616216216216216,results/smoke/cand5m.json (published scores)
+pqn_noln,none,2,0.8323045267489712,results/smoke/cand5m.json (published scores)
+pqn_ln_dense,dense,0,1.1118800461361016,runs/var_lnplace/ln_dense/0/episodes.csv
+pqn_ln_dense,dense,1,0.9531590413943355,runs/var_lnplace/ln_dense/1/episodes.csv
+pqn_ln_dense,dense,2,1.18384074941452,runs/var_lnplace/ln_dense/2/episodes.csv
+pqn_ln_conv,conv,0,0.8972911963882618,runs/var_lnplace/ln_conv/0/episodes.csv
+pqn_ln_conv,conv,1,0.8647186147186147,runs/var_lnplace/ln_conv/1/episodes.csv
+pqn_ln_conv,conv,2,0.8319415448851775,runs/var_lnplace/ln_conv/2/episodes.csv

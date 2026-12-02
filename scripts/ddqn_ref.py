@@ -6,6 +6,7 @@ for a version wrapped with LifeInfo, HeldOutGuard and an episode logger. Starter
 (EVAL_EVERY > budget): its play_game goes on past 1-4, into the held-out 2-1.
 
 Run (GPU node): source scripts/env.sh && python scripts/ddqn_ref.py --total-env-steps 1000000
+Supplementary gamma = 0.99 baseline (step 11c): add --gamma 0.99 --experiment ddqn_g099
 """
 import argparse
 import dataclasses
@@ -42,8 +43,10 @@ class LoggedEpisodes(gym.Wrapper):
         return obs, reward, terminated, truncated, info
 
 
-def configure_starter(total_steps: int, seed: int, run_dir) -> tuple[train.AgentConfig, list]:
-    """Baseline from scratch (CLAUDE.md); returns the agent config and the list that will hold the env."""
+def configure_starter(total_steps: int, seed: int, run_dir,
+                      gamma: float | None = None) -> tuple[train.AgentConfig, list]:
+    """Baseline from scratch (CLAUDE.md); returns the agent config and the list that will hold the env.
+    gamma=None keeps the starter's 0.9 (official ddqn); a value replaces only gamma (step 11c: ddqn_g099, §k)."""
     train.INIT, train.SEED, train.TOTAL_STEPS = None, seed, total_steps
     train.OUT_DIR = run_dir / 'checkpoints'
     train.EVAL_EVERY = total_steps + 1      # no starter evaluation (it would reach 2-1)
@@ -56,7 +59,8 @@ def configure_starter(total_steps: int, seed: int, run_dir) -> tuple[train.Agent
         return env
 
     train.make_env = guarded_logged_env
-    return dataclasses.replace(train.CONFIG, eps_start=1.0), built
+    overrides = {'eps_start': 1.0} | ({} if gamma is None else {'gamma': gamma})
+    return dataclasses.replace(train.CONFIG, **overrides), built
 
 
 def main() -> None:
@@ -64,10 +68,11 @@ def main() -> None:
     p.add_argument('--total-env-steps', type=int, default=1_000_000)
     p.add_argument('--seed', type=int, default=0)
     p.add_argument('--experiment', default='ddqn_ref')
+    p.add_argument('--gamma', type=float, default=None, help="default: the starter's 0.9")
     args = p.parse_args()
     run_dir = REPO_ROOT / 'runs' / args.experiment / str(args.seed)
     run_dir.mkdir(parents=True, exist_ok=True)
-    cfg, built = configure_starter(args.total_env_steps, args.seed, run_dir)
+    cfg, built = configure_starter(args.total_env_steps, args.seed, run_dir, args.gamma)
     seed_everything(args.seed)
     commit = git_commit()  # at the start: the code that actually runs (commits may land during a run)
     t0 = time.perf_counter()

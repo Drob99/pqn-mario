@@ -240,3 +240,34 @@ This is fixed now, so dropping a run later is not a choice made after seeing res
   `pqn_lambda090`, `pqn_lambda100`, `pqn_epochs2` and `pqn_epochs4`.
 - The protocol is §d exactly: 2-1, K = 10, the same n_i, metrics and aggregation.
 - It runs once, by Muhammet, after the submission is fixed. It is never used to choose anything.
+
+# Extension (step 11c, 2026-12-02 ~17:45, before any ddqn_g099 run)
+
+§a–§j above are unchanged.
+
+## (k) Supplementary baseline `ddqn_g099` (discount fairness check)
+
+- **Why (Omar, 2 Dec 17:40).** PQN uses γ = 0.99. The official baseline `ddqn` (`cand5m_ddqn`) uses the
+  starter's γ = 0.9. So a PQN–DDQN gap could come from the discount, not from the method. `ddqn_g099`
+  isolates γ.
+- **The official baseline stays `ddqn`** (starter config, γ = 0.9). `ddqn_g099` is always shown *next to*
+  it, never instead of it.
+- **Config.** `ddqn_g099` = `cand5m_ddqn` with `gamma = 0.99` only. Every other value is identical:
+  - starter `train_agent` unchanged; `train.CONFIG` with eps_start 1.0;
+  - 5M env steps, 1 env, 2-1 guard, starter evaluation off, snapshot every 250k;
+  - seeds 0, 1, 2.
+
+  It goes through the same mechanism (`scripts/ddqn_ref.py`, `dataclasses.replace(train.CONFIG, ...)`), and
+  a test checks that the config differs from `cand5m_ddqn`'s in `gamma` only.
+  Path: `runs/ddqn_g099/<seed>/`.
+- **Reported, descriptive only, no verdict:**
+  - per seed, S and the 1-1 clear share over the last 500k env steps (08a definitions,
+    `scripts/analyse_cand5m.py`);
+  - held-out 2-1 on the **final** checkpoint, with the protocol of §d / §j (K = 10, same n_i, metrics and
+    aggregation). It runs once, with the other held-out evaluations, and is never used to choose anything.
+- **Prediction.** PQN's S stays above `ddqn_g099`'s (compared as means over the 3 seeds, as everywhere
+  else).
+  - If `ddqn_g099` ≥ PQN, §4 of the report must say that the gap to the official baseline was a γ effect,
+    not a method effect.
+- **If a run does not finish** (walltime or failure), it is reported with the env steps it reached (§i
+  rule), and no S is computed from a partial run.

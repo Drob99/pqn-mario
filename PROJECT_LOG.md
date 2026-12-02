@@ -1268,3 +1268,196 @@ touched.
 - **24 `summary.json`** of the official runs were committed. `*.pt` stays ignored.
 - **`docs/conditions.md`:** the statuses are updated, plus a replications table.
 - No S, comparison, verdict or plot was computed or looked at in this step.
+
+## step11 — Selim's LN-placement code on main; Variation 2 official runs on Ibex (2026-12-02)
+
+**Variation 2 official runs on Ibex; Selim's KW61145 runs are a replication.**
+
+- **Integration.** Selim's code commits were cherry-picked with `-x` onto `integrate/ln-placement`
+  (from main 12cdb61); Selim stays the author.
+  - bc1689e → 7633025 (fixtures), 2077969 → 57257cf (switch), 19525b4 → 77b6ea8 (tests).
+  - 1caa441 was **not** taken: its only hunk is prose in `docs/walkthroughs/selim-02.md` (a note on
+    the Linux test run), with no code or test hunk.
+  - **0 conflicts.**
+  - Diff vs main (8 files, all on the allowed list): src/pqn_net.py, src/pqn.py, scripts/train_pqn.py,
+    scripts/test_pqn.py, tests/test_ln_placement.py, tests/fixtures/pqn_net_keys_{all,none}.json,
+    docs/walkthroughs/selim-02.md.
+  - Merged with `--no-ff` as **71e661f** and pushed.
+- **Backward compatibility.** The new code (71e661f) and a worktree of main (12cdb61) loaded the final
+  checkpoints of `pqn` seed 0 and `pqn_noln` seed 0 (`load_checkpoint`, strict). Q-values on 256 fixed
+  observations (seeded generator 1234) were **bit-identical**: max |ΔQ| = 0.0 and `torch.equal`, for
+  both.
+- **Grids.** The `--print-grid` md5s of smoke, diag, mario, stress, cand5m, var_lambda, lambda_sweep
+  and var_epochs are unchanged. `pqn_ln_dense` and `pqn_ln_conv` differ from `pqn_mario` in exactly
+  `placement` (`test_variation_configs`, `test_configs_and_old_saved_config`).
+- **Tests:** `PQN_TESTS_OK`, `LN_PLACEMENT_TESTS_OK`.
+- **Smoke run.** `pqn_ln_dense`, 20,480 env steps on CPU.
+  - Same updates.csv, episodes.csv and summary.json fields as the official runs; all finite.
+  - Exactly one LN module, `head.1` LayerNorm(512); none in the convs.
+- **Known gap, not changed** (the file is outside step 11's allowed list). `submission/agent.py`
+  `load_policy` builds the network from `use_layernorm` only, so it cannot load `pqn_ln_dense` or
+  `pqn_ln_conv` checkpoints: a strict load fails on the LN keys. `src/pqn.py` `load_checkpoint` loads
+  them correctly. This matters if held-out evaluation (§j) of Variation 2 uses `submission/agent.py`.
+- **`slurm/var_lnplace.sbatch`** is a copy of `var_epochs.sbatch`. Non-comment changes: the job name,
+  `--array=0-5`, `--output runs/var_lnplace/` and the grid/experiment. Tasks 0–2 are `pqn_ln_dense`
+  (§i tier 1), tasks 3–5 `pqn_ln_conv` (tier 2). Not submitted yet: waiting for Omar's approval.
+- **Submitted** (Omar approved): `sbatch slurm/var_lnplace.sbatch` gave job **56936209** at
+  2026-12-02 16:15:42, from main 02851fc (HEAD = origin/main, tree clean, no other pending task).
+  All 6 tasks were pending (Priority) at submission.
+  - Tasks 0–2: `pqn_ln_dense`, seeds 0–2. Tasks 3–5: `pqn_ln_conv`, seeds 0–2.
+  - Expected ~1.3–1.9 h per task once started.
+- **For step 12 (Omar):** fix the `submission/agent.py` gap above, so that `load_policy` can load
+  `pqn_ln_dense` and `pqn_ln_conv` checkpoints. Not fixed now, by decision.
+- **GitHub CLI.** gh 2.106.0 is installed at `~/.local/bin/gh` (no sudo): the official linux_amd64
+  tarball from the v2.106.0 release, sha256 a476449f…a033, `sha256sum -c` against
+  gh_2.106.0_checksums.txt OK. Omar logged in himself; no token was read or set here.
+- **PR #4 opened** (not merged): `muhammet/eval-heldout` → main, "muhammet: held-out evaluation
+  harness", https://github.com/Drob99/pqn-mario/pull/4. It shows the 5 expected files.
+
+## step11b — implementation audit against the paper (2026-12-02)
+
+- `docs/theory_audit.md` answers the "verify" rows of Omar's theory check from our code (file:line).
+  It is read-only: no code changed.
+  - Optimizer: Adam, eps 1e-8, constant lr 2.5e-4.
+  - LN: affine, eps 1e-6, per-pixel over 64 channels / over 512.
+  - DDQN: γ 0.9, SmoothL1, hard sync every 2,000 updates.
+  - λ-returns: Peng-style (never cut), detached; the 2-1 truncation is bootstrapped.
+  - Lost life: terminal in training. The held-out episode ends at the first death.
+- **Descriptive only, no verdict:** S (last 500k) ddqn 0.7756 / 0.8014 / 0.8367 vs pqn 1.2404 /
+  1.2826 / 1.2706; wall-clock 10.6–11.2 h vs 1.35–1.61 h.
+- Three rows need the paper PDF, which Ibex cannot read: Table 5's optimizer and lr decay, "Peng's"
+  naming, and the authors' lost-life handling.
+
+## step11c — supplementary DDQN baseline γ = 0.99 (2026-12-02)
+
+**Decision (Omar, 2 Dec 17:40).** The official baseline stays `cand5m_ddqn` (starter config, γ = 0.9). The
+supplementary `ddqn_g099` isolates the discount, because PQN uses γ = 0.99.
+
+- **Theory audit.** The open rows are answered (`docs/theory_audit.md`):
+  - RAdam in the paper and the authors' code (`pqn_atari.py` l.196) vs our Adam: a **stated deviation**.
+  - Epsilon is not given in Table 5.
+  - `LR_LINEAR_DECAY` = False: matches.
+  - "Peng's Q(λ)" is our identification, not the paper's name.
+  - Authors' lost life: `episodic_life: True` (purejaxql 47af6d7, `pqn_atari.yaml` l.21), i.e. a lost
+    life ends the episode for learning. Same as ours.
+- **Pre-registration §k committed first** (5adc884), before any code or run. §a–§j are unchanged
+  (append-only diff: +31/−0).
+- **Config.**
+  - `scripts/ddqn_ref.py configure_starter(..., gamma=None)` and `--gamma`. `None` keeps the starter's
+    0.9; a value replaces only `gamma` in `dataclasses.replace(train.CONFIG, ...)`. `starter/` is
+    untouched.
+  - `tests/test_ddqn_gamma.py` checks that the g099 config differs from the official one only in `gamma`,
+    and that `gamma=None` reproduces the config recorded in `runs/cand5m_ddqn/0/summary.json`:
+    `DDQN_GAMMA_TESTS_OK`.
+- **Sbatch.** `slurm/ddqn_g099.sbatch` is a copy of `cand5m_ddqn.sbatch`. The non-comment diff is the
+  job name, the output dir and `--experiment ddqn_g099 --gamma 0.99`. Same resources: 24 h, 4 CPUs,
+  A100|V100, snapshots every 250k.
+- **Smoke.** 2,000 steps, seed 2, CPU: the config records γ 0.99 and nothing else changed;
+  `final.pt` and `episodes.csv` were written; 0 guard events. (Learning starts at 5,000 steps, so
+  the smoke does not reach a γ-dependent update.)
+- Not submitted yet: waiting for Omar's approval.
+- **Submitted** (Omar approved, conditional on the config test). `tests/test_ddqn_gamma.py` was re-run
+  first: `DDQN_GAMMA_TESTS_OK` (only gamma differs).
+  - HEAD = origin/main = 0b349a0, tree clean apart from the untracked `runs/var_lnplace/`.
+  - `sbatch slurm/ddqn_g099.sbatch` gave job **56941287** at 2026-12-02 18:17:45, array 0-2 (seed = task).
+  - All 3 tasks were pending (Priority) at submission.
+  - Expected end ~10.6–11.2 h after start; 24 h limit.
+
+## step11d — merge round 1 (2026-12-02 ~18:40)
+
+**Omar's decisions in this round.**
+- `docs/status/<owner>-*.md` counts as the owner's file.
+- PR #4's 2-1 test must go: nothing runs on 2-1, not even an untrained network.
+- `report/palette.md` is the single source of truth for figure colors and line styles. No figure PNGs
+  before the final export (step 12). This answers Ans's Q6.
+
+| PR | owner | files vs main | tests (clean worktree) | outcome |
+|---|---|---|---|---|
+| #5 selim/activation-norms | Selim | scripts/activation_norms.py, tests/test_activation_norms.py, docs/{walkthroughs,status}/selim-02b.md | ACTIVATION_NORMS_TESTS_OK (hooks leave Q bit-identical; CPU; `load_checkpoint`) | **merged, baa8cc8** |
+| #1 ans/figures | Ans | tests/test_update_count.py, docs/{walkthroughs,status}/ans-01, ans-02b | UPDATE_COUNT_TESTS_OK | **merged, d42e9f7** |
+| #4 muhammet/eval-heldout | Muhammet | scripts/eval_heldout.py, tests/test_eval_heldout.py, slurm/eval_heldout.sbatch, docs/walkthroughs/muhammet-01/02 | 4/5 pass; `test_2_1_env_with_untrained_network` not run (2-1 rule) | open; comment: remove the 2-1 test |
+| #2 ans/figure-pipeline | Ans | make_figures.py, palette.py, test_figures.py, figure PDFs/PNGs, docs | FIGURE_TESTS_OK | open; comment: palette.py = report/palette.md; no results/figures/*.png |
+| #3 ans/claims | Ans | #2 + report/tables/claims.tex, docs | FIGURE_TESTS_OK, UPDATE_COUNT_TESTS_OK | open (stacked on #2); same comment |
+
+- **PR #4 against §d.** Episode 0 has no no-ops; n_i = 28 19 9 22 13 16 2 11 22; `make_env('2-1',
+  one_stage=True, shaped=False)`; random reference with seed 2000+i; the CSV schema is as in
+  docs/tasks/muhammet.md. The loader is `submission/agent.py` (it cannot load ln_dense/conv until
+  step 12). `ddqn_g099` is not in its conditions yet.
+- **No replication PRs and no Abdou PR were open.** No file over 5 MB and no .pt/.npz in any PR. No
+  PR touched src/, runs/, results/data/, results/analysis/, docs/conditions.md, docs/preregistration.md
+  or scripts/export_data.py.
+- **The #2/#3 comment also asks to drop the draft `report/figures/*.pdf`.** That went beyond Omar's
+  wording (they are on Ans's list); flagged to Omar.
+- **After merging,** on main d42e9f7: PQN_TESTS_OK, ACTIVATION_NORMS_TESTS_OK, DDQN_GAMMA_TESTS_OK,
+  LN_PLACEMENT_TESTS_OK, UPDATE_COUNT_TESTS_OK.
+- Running jobs untouched: ddqn_g099 56941287 (tasks 0, 1 running, 2 pending). Variation 2 56936209
+  finished: all 6 tasks COMPLETED 0:0 (17:33–18:03); exported in step 12.
+
+## step11e — PR comment correction and read-only checks (2026-12-02 ~19:05)
+
+- **Comment correction (Omar).** The draft `report/figures/*.pdf` may stay. Only two changes are
+  requested from Ans: `palette.py` = `report/palette.md`, and remove `results/figures/*.png`.
+  Posted on #2 (issuecomment-7351227714), with a pointer on #3 (issuecomment-7351228736).
+- **Palette on main.** `scripts/palette.py` is **not on origin/main** (df0ce2f); it exists only on
+  Ans's unmerged #2/#3. Nothing to compare on main.
+- **Tests on main.** scripts/test_pqn.py, scripts/test_vec_env.py and tests/test_{activation_norms,
+  ddqn_gamma,ln_placement,update_count}.py. test_vec_env was not run in 11d. It is run now:
+  `VEC_ENV_TESTS_OK` (all envs start at 1-1).
+- **Replication branches (read-only).** No file over 5 MB, no .pt/.npz.
+  - abdou/lambda-sweep: 38 run outputs at official paths; 7 other files outside the list.
+  - abdou/analysis (Muhammet's commits): 36 run outputs; 2 other files.
+  - selim/ln-placement: 20 run outputs; 2 other files; 8 on his list (his code is already on main via
+    step 11, except `selim-01.md`).
+  - Destinations are under `results/replication/<owner>/<same subpath>`; list in
+    docs/walkthroughs/step11e.md.
+- **var_lnplace complete.**
+  - 6/6 at 5,000,192 env steps, `final.pt` present, no non-finite stop, 0 guard events.
+  - All recorded commit 9709a48 (= docs-only on top of 71e661f).
+  - sacct 56936209_0–5: COMPLETED 0:0, 16:19–18:03, elapsed 1:14–1:38.
+- **ddqn_g099 health (56941287).** All 3 tasks running (started 18:23, 18:26, 18:34; task 2's HEAD
+  was df0ce2f, but b500e9a..df0ce2f changes no src/, ddqn_ref.py or starter/).
+  - The logs have 2 lines only (starter evaluation off, so the starter prints nothing). There is no
+    loss or update counter in any log.
+  - Instead: episodes advance (18:59: 295k / 252k / 185k env steps). The 250k snapshots of seeds 0
+    and 1 record γ 0.99, have all weights finite, and differ from the seeded initial weights in 10/10
+    tensors. Their Q on 64 fixed random observations is 120–184 (seed 0) and 513–641 (seed 1), vs
+    −0.03…0.05 for an untrained net. So learning updates have run and are finite.
+- **Ans's open questions.** They are on `ans/claims` (dd906a7), not on `ans/figure-pipeline` (whose
+  older version has no question section) and not on main. Printed in chat.
+
+## step11f — backfill 11e status, PR #6, re-review, merge round 2 (2026-12-02 ~21:00)
+
+- **Rule (Omar):** every STATUS REPORT is saved to `docs/status/stepNN.md`; CLAUDE.md wins over a
+  prompt's file list. `docs/status/step11e.md` was backfilled (e35f15f).
+- **PR #6 (Selim, replication) merged, cfba5a7.**
+  - 23 added files, all under `results/replication/selim/` or `docs/{status,walkthroughs}/selim-rep.md`.
+    No .pt/.npz; the largest is 618 KB.
+  - The 20 data/summary files are sha256-identical to their old paths on `selim/ln-placement`.
+  - The 18 run files differ from the official Ibex `runs/var_lnplace` files: an independent run on host
+    KW61145 (64 CPUs; README: 4× RTX A6000), no Slurm id, commit 1caa441, 5,000,192 env steps each.
+  - S (last 500k; `scripts/analyse_cand5m.py facts`), replication only: ln_dense 1.1119 / 0.9532 / 1.1838;
+    ln_conv 0.8973 / 0.8647 / 0.8319. This equals Selim's preview to 2 decimals. Official var_lnplace S is
+    not computed here.
+- **Official var_lnplace provenance.** `git merge-base --is-ancestor 9709a48 origin/main` → yes
+  (9709a48 "step11: walkthrough and status; gh installed; PR #4 opened").
+- **PR #2 (Ans) merged, 10ad43c,** after retargeting its base from the merged `ans/figures` to `main`.
+  `palette.py` equals `report/palette.md` (9/9 names and hexes, 4/4 line styles); no PNGs; tests passed
+  on the PR head.
+- **PR #3 (Ans) not merged.** Retargeted to main. GitHub reports CONFLICTING/DIRTY: criss-cross
+  history (it merged main at 12cdb61 and contains #2), with both sides adding the figure PDFs.
+  `git merge-tree` is clean, and the effective change is 7 Ans files. A comment asks him to merge
+  origin/main and push.
+- **PR #4 (Muhammet): waiting** (no new commits since 11d; the 2-1 test is still there).
+- No new PR from Abdou or for `abdou/lambda-sweep` / `abdou/analysis`. `abdou/analysis` has 3
+  commits, all by Muhammet Annayev (560ede3, 5a5010f, 0efdb4a). No `analyze_conditions*` file on any
+  remote branch.
+- **Main after merges (10ad43c).** PQN, VEC_ENV, ACTIVATION_NORMS, DDQN_GAMMA, LN_PLACEMENT and
+  UPDATE_COUNT tests are OK.
+- **`tests/test_figures.py` FAILS on main:** `AssertionError: ({'ddqn_g099'}, {'ddqn_g099'})`.
+  `test_style_table` requires every condition id in `docs/conditions.md` to be in `STYLE` and `PATHS`.
+  The `ddqn_g099` row (step 11c) is newer than Ans's branch, so the test passed on the PR head and fails
+  after the merge.
+  - My process gap: I tested PR heads, not the merge result.
+  - From now on, tests run on the merge result (`git merge-tree` → worktree) before merging.
+  - Not fixed: it needs Ans's file and a palette decision for `ddqn_g099` (no entry in
+    `report/palette.md`). Question to Omar.
