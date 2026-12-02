@@ -1,0 +1,12 @@
+[
+  ["cnn.0.weight", [64, 4, 8, 8]],
+  ["cnn.0.bias", [64]],
+  ["cnn.2.weight", [64, 64, 4, 4]],
+  ["cnn.2.bias", [64]],
+  ["cnn.4.weight", [64, 64, 2, 2]],
+  ["cnn.4.bias", [64]],
+  ["head.0.weight", [512, 2568]],
+  ["head.0.bias", [512]],
+  ["head.2.weight", [8, 512]],
+  ["head.2.bias", [8]]
+]
