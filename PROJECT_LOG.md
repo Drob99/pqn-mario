@@ -1485,3 +1485,27 @@ supplementary `ddqn_g099` isolates the discount, because PQN uses γ = 0.99.
   ETA Dec 3 ~04:55 / 05:32 / 06:08.
 - **Main 4b8541f:** 8/9 test files OK; test_figures still fails (ddqn_g099, waiting on #3).
   starter/ diff vs 0caf77d is empty.
+
+## step11h — main green again (ddqn_g099 style), PR #3 merged, main-checkout lag (2026-12-02 ~22:20)
+
+- **Rule (Omar):** after every push, fast-forward `/ibex/user/abdaob0b/cs224-mario` with
+  `git pull --ff-only`, unless one of our Slurm tasks is PENDING; say so in the report. Done this step:
+  squeue showed only running tasks (56941287_0–2, an interactive shell). 4b8541f..d8f3f2f, step11g.md
+  now present there.
+- **PR #7 (ours) merged, e43448d.** It gives `ddqn_g099` WarmGrey, a dashed line and marker x.
+  - `report/palette.md` gets a second WarmGrey line, `ablation line style, supplementary baseline ...
+    (ddqn_g099)`. The palette test reads the role from the first word of "use" and knows only 4 roles:
+    "baseline" would force dotted, and a new word would be skipped unchecked.
+  - `scripts/palette.py` gets one STYLE line; `scripts/make_figures.py` gets one PATHS line (`ddqn_g099`).
+  - 8/8 test files on the branch. Negative check: dotted `ddqn_g099` is rejected by the palette test.
+- **PR #3 (Ans) merged, 3e6691b.**
+  - The first merge, pinned to 04f14cc, was refused ("Head branch was modified"). Ans had pushed
+    ans-03d (his own style with a "supplementary" role) and ans-03e, which took main's four
+    figure/palette/test files and undid ans-03d.
+  - Re-review of 0956938: still only his 7 files vs main; the palette/figure/test files equal main.
+    The merge result eb97867 passes 8/8.
+- **Main 3e6691b: 8/8 test files OK** (test_figures green for the first time since 10ad43c).
+  starter/ diff vs 0caf77d is empty.
+- **Correction to 11g:** there are 8 test files, not 9. Read "8/9" as 7/8 and "7/8" as 6/7.
+- Open for Omar: keep the "ablation" wording or adopt Ans's "supplementary" role. Ans's N6 (draw
+  `ddqn_g099` in Fig. 1a?). N1–N3 and N5 are still open.
