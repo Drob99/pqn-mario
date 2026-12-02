@@ -98,11 +98,17 @@ python tests/test_ln_placement.py
 LN_PLACEMENT_TESTS_OK
 
 python scripts/test_pqn.py
+PQN_TESTS_OK
 ```
 
-The existing full script passed its network, lambda, update, guard, and pure config sections before
-stopping on macOS at `src/runinfo.py:25` because `/proc/cpuinfo` does not exist. This is a platform
-issue in the existing runner, not a network assertion failure.
+The full suite was rerun on the Linux virtual workstation `KW61144` with Python 3.13.18,
+PyTorch 2.14.1+cu126 and a Tesla V100. It completed with `PQN_TESTS_OK` and exit status 0.
+The deliberate `lr=1e6` test produced non-finite values and stopped at 128 environment steps as
+expected, confirming the existing non-finite guard rather than an experiment failure.
+
+On macOS, the same script reached the final machine-information step before stopping because
+`/proc/cpuinfo` does not exist there. That was a platform limitation in the existing runner; the
+successful Linux run verifies the complete suite in the target environment.
 
 The pure legacy test subset was run directly and passed:
 
