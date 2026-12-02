@@ -93,8 +93,15 @@ Caveats:
 - The budgets are equal (5M env steps), but DDQN uses 1 env and PQN 16.
 - The wall-clock compares different node types: A100/V100 mix, see `summary.json`.
 
-## Rows left for the Mac (PDF)
+## Open rows, answered (step 11c)
 
-1. The optimizer in Table 5 / the authors' code (Adam vs RAdam), its eps, and whether the lr decays.
-2. Whether the paper names its λ-return "Peng's Q(λ)".
-3. How the authors handle lost lives (episodic life) on Atari.
+Paper rows were read by Omar on his Mac (2026-12-02). Author-code rows were read from purejaxql on GitHub at
+commit 47af6d7 (`mttga/purejaxql`, main on 2026-12-02), as raw files.
+
+| item | paper / authors | ours | matches |
+|---|---|---|---|
+| optimizer | RAdam in all experiments (paper App. C), reported as giving no score improvement over Adam, only robustness to its epsilon. Authors' code: `optax.radam(learning_rate=lr)` (`purejaxql/pqn_atari.py` l.196). | Adam (`src/pqn.py:91`) | **neither: stated deviation** (Adam instead of RAdam) |
+| Adam/RAdam epsilon | not given in Table 5 | 1e-8 (PyTorch default) | not comparable (paper gives no value) |
+| lr decay | Table 5: `LR_LINEAR_DECAY = False`; authors' code `pqn_atari.yaml` l.14 `LR_LINEAR_DECAY: False`, used at `pqn_atari.py` l.181 | constant lr, no scheduler | paper and code |
+| "Peng's Q(λ)" | The paper never uses that name for its target. It calls it a parallel variant of Daley & Amato (2019); Peng & Williams (1994) appears only in related work (App. A.4). | Our docs call it Peng-style (trace never cut, §4 above) | **the identification is ours.** The behavior (no cut) is read from the code; the name is not the paper's. |
+| lost life (authors' Atari) | Paper: not stated. Authors' code: `pqn_atari.yaml` l.20-21 `ENV_KWARGS: episodic_life: True  # lost life -> done, increases sample efficiency, may hurt in some games`, passed to the envpool env at `pqn_atari.py` l.129. | lost life = terminal for learning (`src/pqn.py:141-145`) | code (both treat a lost life as terminal; theirs via envpool's episodic_life, ours via `life_lost`) |
