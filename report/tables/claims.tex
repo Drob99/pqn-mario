@@ -1,31 +1,32 @@
 % Table 3 (Ans, by hand; <= 8 rows, <= 0.6 page). Only the tabular goes here; the caption is in sections/06_claims.tex.
 % Paper = Gallici et al., arXiv 2407.04811 v6 (21 Apr 2025), checked on arxiv.org/html on 2026-12-02.
-% Each row has a comment with its repo evidence. Rows 6-7 stay "pending" until results/analysis/criteria.csv has them.
+% Each row has a comment with its repo evidence. Rows 6-7 stay "pending" until results/analysis/criteria.csv has them;
+% row 1 until Thursday's export. Only the official export on main is used (Omar, 2026-12-02).
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{5.3cm} >{\raggedright\arraybackslash}p{5.2cm}@{}}
 \toprule
 Claim (paper §) & Ours (evidence) & Why it differs \\
 \midrule
-% 1. Paper: abstract ("up to 50x faster than traditional DQN"); Table 2 (§6). Speed sources: §2.3, §4.1, §5.5 (Fig. 6d, 6e).
-% Ours: PQN E=8 at 5M: 864-1,030 env steps/s (runs/cand5m_pqn/ln_on/*/summary.json); E=2 at 1M on V100: 1,085-1,402
-% (PROJECT_LOG step03b). DDQN: 128-131 (runs/ddqn_ref/*/summary.json, 1M), 155.8 (step02a bench).
-% 864/155.8 = 5.5x; 1,402/128 = 11.0x. cand5m_ddqn speed: pending export (question to Omar, ans-changes.md).
-1. Up to $50\times$ faster than DQN (abstract; §2.3, §4.1) &
-$5.5$--$11\times$ faster than our DDQN per env step (run summaries, Table~0 configs) &
-The paper's speed comes from many environments vectorized on the GPU. Mario's emulator runs on the CPU, with 16 envs. \\
+% 1. Paper: abstract ("up to 50x faster than traditional DQN"); §2.3 credits the speed to GPU-vectorized environments.
+% Ours (Omar, Q2/Q3): ONE number = mean env steps/s of PQN (E=8, cand5m_pqn/ln_on, 5M, 3 seeds) / mean of cand5m_ddqn
+% (5M, 3 seeds), min-max in parentheses, from Thursday's official export. GPU per run: results/run_hardware.csv; if PQN
+% and DDQN ran on different GPU types, say so here. Not ddqn_ref (1M) and not the step02a benchmark.
+1. Up to $50\times$ faster than DQN (abstract; §2.3) &
+\emph{pending} (Thursday export): PQN ($E = 8$) vs.\ DDQN env steps/s at 5M, 3 seeds each &
+The paper credits its speed to environments vectorized on the GPU (§2.3). Mario's emulator runs on the CPU, with 16 envs. \\
 % 2. Paper: §5.2, Atari: "surpasses ... Double-DQN and Prioritised DDQN in the same number of frames", with 780k vs 12.5M updates.
-% Ours: results/smoke/SUMMARY.md §1: with the Table-5 schedule, 0 / 0 of the last-100k episodes cleared 1-1 at 1M,
-% vs 0.81 / 0.78 for DDQN. 8 epochs (v1) or a slower epsilon decay (v3) were needed to clear 1-1 at all.
-% The matched 5M comparison (Fig. 1a) is pending the cand5m_ddqn export.
+% Ours (Omar, Q4): evidence is the 5M result only (Fig. 1a); the 1M smoke test moves to §3 (why we changed E and eps).
+% step10b export: S pqn 1.2404 / 1.2826 / 1.2706, ddqn 0.7756 / 0.8014 / 0.8367 (seeds 0/1/2), 3/3 pairs ordered.
+% Recheck against Thursday's export and criteria.csv before submission.
 2. Beats Double DQN at equal frames, with far fewer updates (§5.2) &
-At 1M steps, PQN with the paper's schedule never cleared 1-1; DDQN cleared it in 80\% of episodes (smoke tests). We needed 8 epochs and slower $\varepsilon$ decay &
-The paper's $\varepsilon$ reaches its floor before our agent has seen a single 1-1 clear. Our budget (5M steps) is also far below Atari's. \\
+Yes at 5M steps: S $1.26$ vs.\ $0.80$, higher in all 3 seed pairs (Fig.~1a) &
+Holds at our 5M budget, far below Atari's, with our $\varepsilon$ schedule (§3). \\
 % 3. Paper: §5.1 + Fig. 5a (Baird's counterexample, "designed to cause TD to diverge"); §3.2 (LN stabilizes); Fig. 6a (LN ablation, Atari score).
 % Ours: step 08a: S 1.26 vs 0.86, all 3 seed pairs (Fig. 2a). max|Q| raw 1,361-1,465 in all 6 cand5m runs (bound 3,200 with stage
 % bonuses). step07b stress: also no divergence without LN *and* without clipping (1M, 2 seeds, max|Q| <= 1,113).
 3. Without LayerNorm, TD can diverge (§3.2; §5.1, Fig.~5a) &
 LayerNorm helps learning (S $1.26$ vs.\ $0.86$, Fig.~2a), but no run diverged without it, even without clipping. $\max|Q|$ stayed near 1{,}400 in all 6 runs &
 Fig.~5a is Baird's counterexample, built to diverge. Mario with Adam, scaled rewards and a 5M budget likely stays in a stable regime. \\
-% 4. Paper: Atari hyperparameter table (Appendix E; the repo calls it Table 5): MAX_GRAD_NORM 10.
+% 4. Paper: Table 5 "Atari Hyperparameters", Appendix E, p. 41 of arXiv:2407.04811v6 (Omar, Q5): MAX_GRAD_NORM 10.
 % Ours: PROJECT_LOG step07b: removing clipping changed neither stability nor learning; median pre-clip norm 12-30 with or without.
 4. Gradient clipping at norm 10 is part of the recipe (Table~5) &
 Clipping made no visible difference to stability or learning (stress test, 1M steps, 2 seeds) &
@@ -41,11 +42,11 @@ Positive scaling keeps the greedy policy. Clipping would erase the $+500$ stage 
 6. $\lambda = 0.65$ is best ``by a significant margin'' (§5.5, Fig.~6c) &
 \emph{pending} (Abdou, \texttt{criteria.csv}; Fig.~3a) &
 \emph{pending} \\
-% 7. Paper: §3.2, Theorem 2: LayerNorm before the final linear layer; "only the final layer weights affect the stability".
-% The paper does not claim LN on the final layer only is enough in practice. Ours: Selim's variation 2 (pending criteria.csv).
-7. Stability theory needs LayerNorm only before the last layer (§3.2, Thm.~2) &
-\emph{pending} (Selim, \texttt{criteria.csv}; Fig.~3b) &
-\emph{pending} \\
+% 7. Wording from Omar (Q14); Selim matches §7.2 to it. Verdict: pre-registered f thresholds on the official var_lnplace
+% runs, from criteria.csv (Thursday). "No arm diverged": check nonfinite_updates in diagnostics.csv before submission.
+7. Only the final-layer weights affect TD stability in wide LayerNorm networks (§3.2, Thm.~2); the paper puts LN after every layer and never tests final-layer-only LN &
+\emph{pending} (\texttt{criteria.csv}; Fig.~3b): does LN before the last layer alone recover the performance gain? &
+Thm.~2 assumes $\ell_2$ regularization and a wide network; our runs have neither. The theory is about stability, $S$ measures performance, and no arm diverged. \\
 % 8. Ours: step02b cost model 1,792 steps/s (11.5x DDQN; results/smoke/cost_table.md). Measured at E=2: 1,085-1,402 on V100
 % (22-39% lower) and 760 on A100 (58% lower) (PROJECT_LOG step03b).
 8. Our own cost model predicted 1{,}792 env steps/s (step~02b) &

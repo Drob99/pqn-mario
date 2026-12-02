@@ -7,9 +7,8 @@ or `CLAUDE.md`. `git diff --stat 0caf77d -- starter/` is empty after every step.
 
 Branches and PRs (stacked; merge in this order):
 - `ans/figures` → PR #1 "ans: update-count test": ans-01, ans-02b. **Merged** (d42e9f7).
-- `ans/figure-pipeline` → PR #2 "ans: figure pipeline": ans-02, this file, ans-02c (review changes).
-- `ans/claims` → PR #3 "ans: claims table draft" (base `ans/figure-pipeline`): ans-03, and the merge of
-  `main` at step10b (ans-03b).
+- `ans/figure-pipeline` → PR #2 "ans: figure pipeline": ans-02, this file, ans-02c. **Merged** (10ad43c).
+- `ans/claims` → PR #3 "ans: claims table draft" (base now `main`): ans-03, ans-03b, ans-03c.
 
 ---
 
@@ -17,54 +16,60 @@ Branches and PRs (stacked; merge in this order):
 
 I do not guess on these. Each one blocks or changes a specific line, named in brackets.
 
-- **Q1. Exports** [Fig. 1a, Fig. 3, Table 3 rows 1–2]. **Answered by step10b** for `cand5m_ddqn`,
-  `var_lambda` (incl. lam0) and `var_epochs`; only `var_lnplace` (variation 2) is still missing on `main`. Can you run `scripts/export_data.py` for
-  `cand5m_ddqn`, `var_lambda/lam0` and `var_epochs/{e2,e4}`? `var_epochs` and `var_lambda` must be added to
-  `EXPERIMENTS`; Abdou's branch adds `var_lambda`. Please also merge `abdou/lambda-sweep` and
-  `selim/ln-placement`. Until then those panels show "data pending".
-- **Q2. DDQN speed for the speed claim** [Table 3 row 1]. *Update:* `runs/cand5m_ddqn/*/summary.json` is now on
-  `main`: 130.6 / 124.4 / 125.5 env steps/s (hosts gpu214-10, gpu213-14, gpu507-07). Against PQN at 5M
-  (864–1,030) that is 6.6–8.3×. I propose to quote this one matched 5M number in row 1; please confirm. Which DDQN speed is the reference? The options are
-  `cand5m_ddqn` at 5M (its `summary.json` is not in the repo yet), `ddqn_ref` at 1M (128–131 env steps/s),
-  or the step 02a benchmark (155.8). Which nodes did `cand5m_ddqn` run on? A different node type changes
-  the ratio.
-- **Q3. Speed basis** [row 1]. Is it OK to quote the range 5.5–11×? 5.5× is our method (E = 8, 5M) against
-  the fastest DDQN number, and 11× is E = 2 at 1M against the slowest. Or would you rather quote only the
-  method at 5M against `cand5m_ddqn`, which would be one honest number?
-- **Q4. Row 2 at 5M** [row 2]. The row now uses the 1M smoke evidence (the Table-5 schedule never cleared
-  1-1). Once Fig. 1a has DDQN at 5M, should the row show the 5M result instead, or both?
-- **Q5. Hyperparameter table number** [row 4]. The repo calls the paper's Atari hyperparameter table
-  "Table 5". From the HTML I could confirm only that it is in Appendix E. Is it Table 5 in the PDF you use?
-- **Q6. Figure style** [all figures]. **Answered (Omar, PR #2 review):** `report/palette.md` is the single
-  source of truth; figures4papers is style advice only, with no code copied. Done in ans-02c. I follow NeurIPS/ICLR figure conventions (sans font, blue/red/grey
-  palette), not the Sage/serif spec in my task file. OK? Should `report/palette.md` change to match, or
-  stay as it is for the LaTeX colors?
+- **N1. Speed source** [row 1]. Q2 names `cand5m_ddqn` 130.6 / 124.4 / 125.5 env steps/s. These are in
+  `runs/cand5m_ddqn/*/summary.json`; `results/data/cand5m_ddqn/` has only `episodes.csv.gz` (no `updates.csv`).
+  Does Thursday's export put the DDQN speed under `results/` (and PQN's from `updates.csv` or `summary.json`)? I
+  take both sides from the same kind of file.
+- **N2. "min–max in parentheses"** [row 1, Q3]. Min–max of what: the per-seed ratios (PQN seed s / DDQN seed s),
+  or the extreme ratios (slowest PQN / fastest DDQN to fastest PQN / slowest DDQN)?
+- **N3. Q4, E = 2 as evidence that Table-5 settings are too slow** [row 2, §3]. The export does not show this.
+  `var_epochs/e2` at 5M: S 1.2563 / 1.3147 / 1.3155 (mean 1.30) vs `pqn` (E = 8) 1.2404 / 1.2826 / 1.2706
+  (mean 1.26); both runs have the same ε (`eps_decay_steps` 300000, `runs/*/summary.json`). So at 5M, E = 2 is
+  not worse. Row 2 now uses only the 5M result and does not say 8 epochs were needed. The smoke failure was at
+  1M with the paper's faster ε; §3 should say that, not that E = 2 fails.
+- **N4. `ddqn_g099` style** [test_figures, Fig. 1]. Same as your step11f Q1. `tests/test_figures.py` fails on
+  `main` and on `ans/claims` until it has a STYLE entry. Tell me the palette.md colour, line style and marker
+  (or a new palette.md role), and I add it to `scripts/palette.py` and `make_figures.PATHS`.
+- **N5. Rows 3 and 8 data** [rows 3, 8]. Row 3's max|Q| (1,361–1,465) comes from `runs/`, and row 8 from the
+  step 03b smoke runs (PROJECT_LOG). Under the official-export rule: row 3 switches to `diagnostics.csv`
+  `q_abs_max` on Thursday. Row 8 has no official source (it is about our cost model). Keep it citing step 03b,
+  or drop it?
 
-## Open questions for Abdou, Muhammet and Selim (shared in the group chat, 2026-12-02)
+**Answered 2026-12-02 (Omar, Q1–Q14).** Rule: every figure, table and verdict uses only the official export on
+`main` (`results/data`, `results/analysis`, `results/heldout`); replications only as an agreement check; no
+verdict before `criteria.csv` from Thursday's export.
+- Q1: `var_lnplace` (and `ddqn_g099` if 3 seeds finish) in the final export Thu ~10–11; Omar owns `export_data.py`.
+- Q2: speed reference = `cand5m_ddqn` at 5M; GPU per run in `results/run_hardware.csv` (Thursday).
+- Q3: one number: ratio of seed-mean speeds, PQN E = 8 5M vs `cand5m_ddqn`, min–max in parentheses; paper's
+  "up to 50×" (abstract) is credited to GPU-vectorized envs (§2.3). Done in row 1 (number pending, N1/N2).
+- Q4: row 2 = 5M result (Fig. 1a); smoke run to §3. Done (see N3).
+- Q5: Table 5 "Atari Hyperparameters", Appendix E, p. 41, arXiv:2407.04811v6. Done (row 4 comment).
+- Q6: `report/palette.md` as is; figures4papers as advice only. Done in ans-02c.
+- Q7: `criteria.csv`, one row per comparison: comparison, arm, reference, n_seeds, S_arm_{mean,min,max},
+  S_ref_{mean,min,max}, mean_diff, pairs_ordered, criterion_a, criterion_b, gap_fraction_f, verdict,
+  prereg_section. Thu 12:00. Used in ans-04.
+- Q8: Fig. 3a from the official export, starts at λ = 0; never from `lambda_sweep_scores.csv`.
+- Q9: Abdou's verdicts not final; only `criteria.csv`. My S values match Abdou's to 4 decimals (cross-check).
+- Q10: `diagnostics.csv`, long format: condition, seed, source (train_log | final_ckpt), metric, layer, value;
+  metrics q_abs_max, grad_norm_median_last500k, td_loss_median_last500k, nonfinite_updates, act_norm_mean.
+- Q11/Q12: `results/heldout/summary.csv`, one row per (condition, seed, checkpoint): condition, seed, checkpoint,
+  checkpoint_env_steps, n_episodes, max_x_{mean,min,max}, completion_rate; random policy = condition "random".
+  Thu 15:30. Fig. 1b reads it in ans-04.
+- Q13: Fig. 3b from the official `var_lnplace` runs; Selim's KW61145 runs are a replication only.
+- Q14: verdict from the pre-registered f thresholds after Thursday; row 7 rewritten in Omar's wording. Done.
 
-**Abdou**
-- **Q7. `results/analysis/criteria.csv`** [check table, Table 3 rows 6–7]. What are its columns, and is it
-  still due Thu ~16:30?
-- **Q8. λ = 0** [Fig. 3a]. **Answered by step10b** (official lam0 exported; Fig. 3a now starts at λ = 0). `lambda_sweep_scores.csv` has no S values for `pqn_lambda0`. Will λ = 0 be exported
-  and included? Fig. 3a now starts at λ = 0.35.
-- **Q9. λ verdicts** [Table 3 row 6]. Are the verdicts in `lambda_sweep_verdicts.csv` final, so I can quote
-  them? My S values match `lambda_sweep_scores.csv` to 4 decimals.
-- **Q10. `diagnostics.csv`** [Table 3 row 3]. Which columns will it have? I need something that shows why no
-  run diverged without LN, for example max|Q| or activation norms per condition.
+## ans-03c: merge `main` (step11f) and apply Omar's answers Q1–Q14 (on `ans/claims`)
 
-**Muhammet**
-- **Q11. `results/heldout/summary.csv`** [Fig. 1b]. What are its exact columns? I need, for `pqn` and `ddqn`:
-  condition, seed, checkpoint env steps, mean max_x on 2-1, completion rate, and the random-policy
-  reference. Still due Thu ~15:30?
-- **Q12. Row granularity** [Fig. 1b]. Is it one row per (condition, seed, checkpoint), or already averaged
-  over seeds? Per-seed rows are better, because the script computes the mean and the min–max band itself.
+| file | change |
+|---|---|
+| (merge 621c90f) | `git merge origin/main` (690247f), as asked in the PR #3 comment. No conflict. `git diff --name-status origin/main HEAD` = the 7 Ans files only. |
+| `report/tables/claims.tex` (changed) | Row 1: one number (Q3), basis `cand5m_ddqn` at 5M (Q2), *pending* until Thursday's export (N1, N2); "why" cites §2.3 GPU-vectorized envs. Row 2: 5M result only, S 1.26 vs 0.80, 3/3 pairs (Q4; values from the step10b export, recheck Thursday); smoke text removed (goes to §3). Row 4: comment cites Table 5, App. E, p. 41 (Q5). Row 7: Omar's Q14 wording; Thm. 2 assumes ℓ2 and a wide net; stability vs performance; no arm diverged (to check in `diagnostics.csv`). Header: official export only. |
+| `docs/status/ans-changes.md` (changed) | Q1–Q14 marked answered with their content; new questions N1–N5; branch list (PR #2 merged). |
 
-**Selim**
-- **Q13. LN-placement data** [Fig. 3b]. Are the runs on `selim/ln-placement` final (`ln_dense` and
-  `ln_conv`, 3 seeds each)? Preview S: dense 1.11 / 0.95 / 1.18, conv 0.90 / 0.86 / 0.83.
-- **Q14. Variation-2 verdict** [Table 3 row 7]. What is the verdict (gap fraction f, thresholds 0.75 /
-  0.25)? Row 7 is phrased as "the theory needs LN only before the last layer (§3.2, Thm. 2)", because the
-  paper never claims that LN on only the final layer is enough. Does this match your §7.2?
+Checks: `tests/test_update_count.py` → UPDATE_COUNT_TESTS_OK. `tests/test_figures.py` → **fails** with
+`AssertionError: ({'ddqn_g099'}, {'ddqn_g099'})`, the same failure as on `main` since 10ad43c (N4); not caused by
+this PR. `git diff --stat 0caf77d -- starter/` empty. Not done: no figure or code change (Q7, Q10, Q11 formats are
+for ans-04, once the files exist).
 
 ---
 
