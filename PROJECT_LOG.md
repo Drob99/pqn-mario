@@ -1227,3 +1227,13 @@ Not submitted: waiting for Omar's approval.
 - **useprefix=true (Omar).** The citation prints "van Hasselt et al. (2016)", and the entry sorts
   under V.
 - **Build.** Body 8 pages, references on page 9; 0 overfull boxes; biber clean.
+
+## step10d — re-sync audit (2026-12-02)
+
+- step10d: re-sync audit. Read-only, nothing merged or checked out. The details are in
+  docs/status/step10d.md.
+  - The λ sweep 56893916 finished: 12/12 COMPLETED, exit 0:0.
+  - The interim export (step 10b) was not done.
+  - `abdou/lambda-sweep` holds a second, independent λ sweep (KW61144), at the official paths.
+  - `selim/ln-placement` holds Variation 2 runs made on KW61145 with his branch code.
+  - No direct pushes to main since 5b2d4bc.
