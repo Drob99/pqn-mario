@@ -10,7 +10,7 @@ Branches and PRs (stacked; merge in this order):
 - `ans/figure-pipeline` → PR #2 "ans: figure pipeline": ans-02, this file, ans-02c. **Merged** (10ad43c).
 - `ans/claims` → PR #3 "ans: claims table draft" (base now `main`): ans-03, ans-03b, ans-03c, ans-03d (undone in ans-03e), ans-03e. **Merged** (3e6691b).
 - `ans/claims-answers` → PR #8: ans-03f (Omar's N1–N5).
-- `ans/final-figures` → new PR (on top of #8): ans-04a, later ans-04.
+- `ans/final-figures` → PR #9 (on top of #8): ans-04a, ans-04b, later ans-04.
 
 ---
 
@@ -57,6 +57,27 @@ verdict before `criteria.csv` from Thursday's export.
   Thu 15:30. Fig. 1b reads it in ans-04.
 - Q13: Fig. 3b from the official `var_lnplace` runs; Selim's KW61145 runs are a replication only.
 - Q14: verdict from the pre-registered f thresholds after Thursday; row 7 rewritten in Omar's wording. Done.
+
+## ans-04b: `ddqn_g099` in Fig. 1a next to `ddqn` (branch `ans/final-figures`, PR #9)
+
+Omar: draw `ddqn_g099` (his Ibex run, data in Thursday's 10:00 export) next to `ddqn` as the γ confound check for
+§4, WarmGrey, dashed, marker `x`, label "DDQN, γ = 0.99"; skip it cleanly until the data exists.
+
+| file | change |
+|---|---|
+| `scripts/make_figures.py` (changed) | `FIG1A = ('pqn', 'ddqn', 'ddqn_g099')`, used by `fig1` panel (a). The skip warning now says `skipped (data pending)`. A missing condition was already skipped (`load_condition` returns None, `curves_S` draws only present ones). |
+| `tests/test_figures.py` (changed) | New `test_fig1a_ddqn_g099`: with no `ddqn_g099` CSVs, the log has "ddqn_g099 skipped (data pending)" and the panel has only the `pqn` and `ddqn` lines; with synthetic CSVs, its line is WarmGrey, `--`, `x` (3 lines). |
+
+Checks: FIGURE_TESTS_OK (incl. `passed test_fig1a_ddqn_g099`); negative check: `FIG1A` without `ddqn_g099` makes it
+fail. Visual check: `fig1` on synthetic pqn / ddqn / ddqn_g099 data, written to the scratchpad only, shows the
+grey dashed `x` line under the dotted `ddqn` line and the legend "DDQN, γ = 0.99". Also UPDATE_COUNT, ACTIVATION_NORMS,
+DDQN_GAMMA, LN_PLACEMENT OK; test_pqn / test_vec_env / test_eval_heldout not runnable on Windows (unchanged).
+`starter/` diff empty. No figure file written to the repo (figures are made once, after the export).
+
+Not done: Fig. 1b is still the "data pending" placeholder, because `results/heldout/summary.csv` does not exist yet.
+When I build 1b from it (ans-04, after Thu 15:30), `ddqn_g099` is drawn there too if its rows are in the file.
+
+---
 
 ## ans-04a: restore the `supplementary` palette role for `ddqn_g099` (branch `ans/final-figures`)
 

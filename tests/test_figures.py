@@ -4,12 +4,15 @@ Why: the figures are the only way readers see our results, so (1) every conditio
 distinct style, and (2) the script must turn known logs into known numbers, and stop on a mismatch.
 Run: PYTHONPATH="starter:." python tests/test_figures.py   (Windows: "starter;.")
 """
+import contextlib
 import gzip
+import io
 import re
 import tempfile
 from fnmatch import fnmatch
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 from scripts import make_figures as mf
@@ -64,6 +67,38 @@ def write_run(run_dir: Path, stages: float, rng: np.random.Generator) -> None:
         f.writelines(f'{s},{1 + stages},1000\n' for s in u_steps)
 
 
+def test_fig1a_ddqn_g099() -> None:
+    """Fig. 1a draws ddqn_g099 next to ddqn when its CSVs exist (WarmGrey, dashed, 'x'), and skips it cleanly,
+    with a "data pending" warning, before Thursday's export."""
+    assert mf.FIG1A == ('pqn', 'ddqn', 'ddqn_g099')
+    rng = np.random.default_rng(1)
+    with tempfile.TemporaryDirectory() as tmp:
+        data_dir = Path(tmp) / 'data'
+        for cond in ('pqn', 'ddqn'):
+            for seed in mf.CFG.seeds:
+                write_run(data_dir / mf.PATHS[cond] / str(seed), 1.0, rng)
+        for present in (False, True):
+            if present:
+                for seed in mf.CFG.seeds:
+                    write_run(data_dir / mf.PATHS['ddqn_g099'] / str(seed), 0.5, rng)
+            log = io.StringIO()
+            with contextlib.redirect_stdout(log):
+                data = {c: mf.load_condition(c, data_dir) for c in mf.FIG1A}
+            fig, ax = plt.subplots()
+            mf.curves_S(ax, data, mf.FIG1A)
+            lines = {l.get_label(): l for l in ax.lines}
+            plt.close(fig)
+            label = mf.STYLE['ddqn_g099'][0]
+            if not present:
+                assert 'ddqn_g099 skipped (data pending)' in log.getvalue(), log.getvalue()
+                assert set(lines) == {mf.STYLE['pqn'][0], mf.STYLE['ddqn'][0]}
+            else:
+                g = lines[label]
+                assert (g.get_color(), g.get_linestyle(), g.get_marker()) == (PALETTE['WarmGrey'], '--', 'x')
+                assert len(lines) == 3
+        print('  Fig. 1a: ddqn_g099 skipped with "data pending" when missing; drawn WarmGrey/--/x when present')
+
+
 def test_runs_on_synthetic_csv() -> None:
     """pqn seeds clear 1, 1, 2 stages, pqn_noln 0, pqn_epochs2 0.5: final S must be exactly that, all three
     PDFs must be written, and a wrong reference must raise."""
@@ -90,7 +125,7 @@ def test_runs_on_synthetic_csv() -> None:
 
 
 if __name__ == '__main__':
-    for test in (test_palette_matches_report, test_style_table, test_runs_on_synthetic_csv):
+    for test in (test_palette_matches_report, test_style_table, test_fig1a_ddqn_g099, test_runs_on_synthetic_csv):
         test()
         print('passed', test.__name__)
     print('FIGURE_TESTS_OK')
