@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from scripts import make_figures as mf
-from scripts.palette import LINESTYLE, PALETTE, STYLE
+from scripts.palette import LINESTYLE, OPEN_MARKER, PALETTE, STYLE
 
 MPL_LINESTYLE = {'solid': '-', 'dashed': '--', 'dotted': ':', 'dash-dot': '-.'}
 
@@ -24,7 +24,7 @@ def test_palette_matches_report() -> None:
     text = (mf.REPO / 'report' / 'palette.md').read_text(encoding='utf-8')
     colors = re.findall(r'^(\w+) (#[0-9A-Fa-f]{6}) (.*)$', text, flags=re.M)
     assert {name: hex_ for name, hex_, _ in colors} == PALETTE, 'scripts/palette.py differs from palette.md'
-    styles = dict(re.findall(r'^(method|ablation|baseline|variations) (\S+)$', text, flags=re.M))
+    styles = dict(re.findall(r'^(method|ablation|baseline|variations|supplementary) (\S+)$', text, flags=re.M))
     assert {role: MPL_LINESTYLE[s] for role, s in styles.items()} == LINESTYLE
     for name, hex_, use in colors:
         ids = re.search(r'\(([^)]*)\)', use)  # e.g. "variation 1, λ sweep (pqn_lambda*)"
@@ -35,6 +35,7 @@ def test_palette_matches_report() -> None:
         assert conds, f'{name}: no condition matches {ids.group(1)}'
         for c in conds:
             assert STYLE[c][1:3] == (hex_, LINESTYLE[role]), (c, STYLE[c], name, role)
+    assert OPEN_MARKER == {'ddqn_g099'} and STYLE['ddqn_g099'][3] == STYLE['ddqn'][3]  # same shape, drawn open
     print(f'  palette.md: {len(colors)} colors and {len(styles)} line styles match scripts/palette.py')
 
 

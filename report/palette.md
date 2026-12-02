@@ -8,6 +8,7 @@ Slate #4C6A92 headings, links
 Sage #7FA38A method (pqn)
 DustyRose #C48B8B ablation (pqn_noln)
 WarmGrey #8C8C8C baseline (ddqn)
+WarmGrey #8C8C8C supplementary baseline, γ = 0.99 (ddqn_g099)
 Ochre #C9A66B variation 1, λ sweep (pqn_lambda*)
 Plum #8E7BA6 variation 2, LN placement (pqn_ln_dense, pqn_ln_conv)
 Teal #6A9FA0 variation 3, epochs (pqn_epochs2, pqn_epochs4)
@@ -19,3 +20,4 @@ method solid
 ablation dashed
 baseline dotted
 variations dash-dot
+supplementary dashed

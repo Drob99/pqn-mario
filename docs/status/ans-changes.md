@@ -8,7 +8,7 @@ or `CLAUDE.md`. `git diff --stat 0caf77d -- starter/` is empty after every step.
 Branches and PRs (stacked; merge in this order):
 - `ans/figures` → PR #1 "ans: update-count test": ans-01, ans-02b. **Merged** (d42e9f7).
 - `ans/figure-pipeline` → PR #2 "ans: figure pipeline": ans-02, this file, ans-02c. **Merged** (10ad43c).
-- `ans/claims` → PR #3 "ans: claims table draft" (base now `main`): ans-03, ans-03b, ans-03c.
+- `ans/claims` → PR #3 "ans: claims table draft" (base now `main`): ans-03, ans-03b, ans-03c, ans-03d.
 
 ---
 
@@ -27,9 +27,9 @@ I do not guess on these. Each one blocks or changes a specific line, named in br
   (mean 1.26); both runs have the same ε (`eps_decay_steps` 300000, `runs/*/summary.json`). So at 5M, E = 2 is
   not worse. Row 2 now uses only the 5M result and does not say 8 epochs were needed. The smoke failure was at
   1M with the paper's faster ε; §3 should say that, not that E = 2 fails.
-- **N4. `ddqn_g099` style** [test_figures, Fig. 1]. Same as your step11f Q1. `tests/test_figures.py` fails on
-  `main` and on `ans/claims` until it has a STYLE entry. Tell me the palette.md colour, line style and marker
-  (or a new palette.md role), and I add it to `scripts/palette.py` and `make_figures.PATHS`.
+- **N4. `ddqn_g099` style.** **Answered (Omar, PR #3 review 11g):** WarmGrey, dashed, open `ddqn` marker. Done in ans-03d.
+- **N6. Is `ddqn_g099` drawn in Fig. 1a?** [Fig. 1a]. `docs/conditions.md` says "shown next to `ddqn`", but
+  `fig1` still plots only `pqn` and `ddqn`; I did not add it (you said touch nothing else). Add it in ans-04?
 - **N5. Rows 3 and 8 data** [rows 3, 8]. Row 3's max|Q| (1,361–1,465) comes from `runs/`, and row 8 from the
   step 03b smoke runs (PROJECT_LOG). Under the official-export rule: row 3 switches to `diagnostics.csv`
   `q_abs_max` on Thursday. Row 8 has no official source (it is about our cost model). Keep it citing step 03b,
@@ -57,6 +57,25 @@ verdict before `criteria.csv` from Thursday's export.
   Thu 15:30. Fig. 1b reads it in ans-04.
 - Q13: Fig. 3b from the official `var_lnplace` runs; Selim's KW61145 runs are a replication only.
 - Q14: verdict from the pre-registered f thresholds after Thursday; row 7 rewritten in Omar's wording. Done.
+
+## ans-03d: `ddqn_g099` figure style (Omar's answer to N4, PR #3 review 11g; on `ans/claims`)
+
+| file | change |
+|---|---|
+| (merge 250bb45) | `git merge origin/main` (d8f3f2f, step11g). No conflict. |
+| `report/palette.md` (changed; allowed by Omar for this entry only) | New line `WarmGrey #8C8C8C supplementary baseline, γ = 0.99 (ddqn_g099)` and line style `supplementary dashed`. No new color name, so `report/palette.tex` needs no change. |
+| `scripts/palette.py` (changed) | `LINESTYLE['supplementary'] = '--'`; `STYLE['ddqn_g099']` = WarmGrey, dashed, `^` (the `ddqn` marker); `OPEN_MARKER = {'ddqn_g099'}`. |
+| `scripts/make_figures.py` (changed) | `PATHS['ddqn_g099'] = 'ddqn_g099'` (`results/data/ddqn_g099`, skipped with the existing warning until Thursday); `plot_band` draws `mfc='none'` for conditions in `OPEN_MARKER`. |
+| `tests/test_figures.py` (changed) | Role regex includes `supplementary`, so the new line is checked, not skipped; one line checks `OPEN_MARKER == {'ddqn_g099'}` and that it uses the `ddqn` marker shape. |
+
+Checks (Windows laptop, `PYTHONPATH="starter;."`): FIGURE_TESTS_OK ("10 colors and 5 line styles match", "13
+condition ids"), UPDATE_COUNT_TESTS_OK, ACTIVATION_NORMS_TESTS_OK, DDQN_GAMMA_TESTS_OK, LN_PLACEMENT_TESTS_OK.
+Not runnable here: `scripts/test_pqn.py`, `scripts/test_vec_env.py` (`ValueError: cannot find context for
+'forkserver'`, a Linux-only start method) and `tests/test_eval_heldout.py` (needs Omar's Ibex checkpoint); none of
+their files or imports changed. Rendering check: `plot_band` gives `ddqn` `#8C8C8C : ^ face=#8C8C8C` and
+`ddqn_g099` `#8C8C8C -- ^ face=none`. `git diff --stat 0caf77d -- starter/` empty.
+
+---
 
 ## ans-03c: merge `main` (step11f) and apply Omar's answers Q1–Q14 (on `ans/claims`)
 
