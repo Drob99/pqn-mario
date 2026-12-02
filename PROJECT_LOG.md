@@ -1268,3 +1268,36 @@ touched.
 - **24 `summary.json`** of the official runs were committed. `*.pt` stays ignored.
 - **`docs/conditions.md`:** the statuses are updated, plus a replications table.
 - No S, comparison, verdict or plot was computed or looked at in this step.
+
+## step11 — Selim's LN-placement code on main; Variation 2 official runs on Ibex (2026-12-02)
+
+**Variation 2 official runs on Ibex; Selim's KW61145 runs are a replication.**
+
+- **Integration.** Selim's code commits were cherry-picked with `-x` onto `integrate/ln-placement`
+  (from main 12cdb61); Selim stays the author.
+  - bc1689e → 7633025 (fixtures), 2077969 → 57257cf (switch), 19525b4 → 77b6ea8 (tests).
+  - 1caa441 was **not** taken: its only hunk is prose in `docs/walkthroughs/selim-02.md` (a note on
+    the Linux test run), with no code or test hunk.
+  - **0 conflicts.**
+  - Diff vs main (8 files, all on the allowed list): src/pqn_net.py, src/pqn.py, scripts/train_pqn.py,
+    scripts/test_pqn.py, tests/test_ln_placement.py, tests/fixtures/pqn_net_keys_{all,none}.json,
+    docs/walkthroughs/selim-02.md.
+  - Merged with `--no-ff` as **71e661f** and pushed.
+- **Backward compatibility.** The new code (71e661f) and a worktree of main (12cdb61) loaded the final
+  checkpoints of `pqn` seed 0 and `pqn_noln` seed 0 (`load_checkpoint`, strict). Q-values on 256 fixed
+  observations (seeded generator 1234) were **bit-identical**: max |ΔQ| = 0.0 and `torch.equal`, for
+  both.
+- **Grids.** The `--print-grid` md5s of smoke, diag, mario, stress, cand5m, var_lambda, lambda_sweep
+  and var_epochs are unchanged. `pqn_ln_dense` and `pqn_ln_conv` differ from `pqn_mario` in exactly
+  `placement` (`test_variation_configs`, `test_configs_and_old_saved_config`).
+- **Tests:** `PQN_TESTS_OK`, `LN_PLACEMENT_TESTS_OK`.
+- **Smoke run.** `pqn_ln_dense`, 20,480 env steps on CPU.
+  - Same updates.csv, episodes.csv and summary.json fields as the official runs; all finite.
+  - Exactly one LN module, `head.1` LayerNorm(512); none in the convs.
+- **Known gap, not changed** (the file is outside step 11's allowed list). `submission/agent.py`
+  `load_policy` builds the network from `use_layernorm` only, so it cannot load `pqn_ln_dense` or
+  `pqn_ln_conv` checkpoints: a strict load fails on the LN keys. `src/pqn.py` `load_checkpoint` loads
+  them correctly. This matters if held-out evaluation (§j) of Variation 2 uses `submission/agent.py`.
+- **`slurm/var_lnplace.sbatch`** is a copy of `var_epochs.sbatch`. Non-comment changes: the job name,
+  `--array=0-5`, `--output runs/var_lnplace/` and the grid/experiment. Tasks 0–2 are `pqn_ln_dense`
+  (§i tier 1), tasks 3–5 `pqn_ln_conv` (tier 2). Not submitted yet: waiting for Omar's approval.
