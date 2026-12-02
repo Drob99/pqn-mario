@@ -1,0 +1,33 @@
+{
+  "config": {
+    "gamma": 0.9,
+    "lr": 0.00025,
+    "batch_size": 32,
+    "buffer_capacity": 30000,
+    "min_buffer_size": 5000,
+    "learn_every": 1,
+    "sync_every": 2000,
+    "eps_start": 1.0,
+    "eps_end": 0.05,
+    "eps_decay": 0.99999,
+    "grad_clip": 10.0,
+    "device": "cuda"
+  },
+  "git_commit": "151e3d5d3aac7414b21972cc3030660432aca54f",
+  "seed": 2,
+  "host": "gpu507-07",
+  "cpu_model": "Intel(R) Xeon(R) Gold 6142 CPU @ 2.60GHz",
+  "cpus_allocated": 4,
+  "slurm_job_id": "56840882",
+  "total_env_steps": 5000000,
+  "episode_end_counts": {
+    "2-1_guard": 0,
+    "stall_kill": 3224,
+    "game_over": 7245,
+    "other": 0
+  },
+  "guard_events": 0,
+  "wall_clock_s": 39855.7,
+  "steps_per_s": 125.5,
+  "peak_gpu_memory_bytes": 378350080
+}

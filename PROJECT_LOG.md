@@ -1237,3 +1237,34 @@ Not submitted: waiting for Omar's approval.
   - `abdou/lambda-sweep` holds a second, independent λ sweep (KW61144), at the official paths.
   - `selim/ln-placement` holds Variation 2 runs made on KW61145 with his branch code.
   - No direct pushes to main since 5b2d4bc.
+
+## step10b — export of the official Ibex runs (2026-12-02, ~13:25)
+
+**Decision (Omar, 2026-12-02 13:00).** The reported runs are the Ibex runs from main:
+- `ddqn` (56840882);
+- `pqn_lambda0` (56868178);
+- the λ sweep (56893916);
+- epochs (56875247).
+
+Branch runs are replications: Abdou on KW61144, Selim on KW61145, and Muhammet's Ibex job 56891603
+on `abdou/analysis`. Their owners move them to `results/replication/` in their own PRs. No branch was
+touched.
+
+- **Completion check** (one-off read-only script, not committed). For each of the 24 runs:
+  - `total_env_steps` is 5,000,192 (PQN) or 5,000,000 (DDQN: 1 env, stops exactly at the budget);
+  - `checkpoints/final.pt` is present;
+  - `stopped_nonfinite_at` is null;
+  - there are 0 non-finite values in `updates.csv`;
+  - there are 0 guard events.
+
+  `sacct`: 56840882, 56868178, 56875247 and 56893916, all 24 tasks COMPLETED 0:0.
+- **`scripts/export_data.py`.** `EXPERIMENTS` gains `var_lambda` (lam0 plus the 4 sweep values) and
+  `var_epochs`; `cand5m_ddqn` was already there. Nothing else changed.
+- **Export.**
+  - 101 files were written. The 56 existing ones are byte-identical (no git change).
+  - The 45 new ones are: `cand5m_ddqn` 3 episodes files, `var_lambda` 30 files, `var_epochs` 12 files.
+    They total 16,460,226 bytes; `results/data/` is now 24.5 MB.
+  - Round trip: each new .gz decompresses to exactly its `runs/` CSV (0 mismatches).
+- **24 `summary.json`** of the official runs were committed. `*.pt` stays ignored.
+- **`docs/conditions.md`:** the statuses are updated, plus a replications table.
+- No S, comparison, verdict or plot was computed or looked at in this step.
