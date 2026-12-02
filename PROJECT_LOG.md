@@ -1535,3 +1535,26 @@ supplementary `ddqn_g099` isolates the discount, because PQN uses γ = 0.99.
   −0.003 (0.5), −0.093 (0.9), −0.078 (1).
 - **Preview against predictions (§g):** "E=8 beats E=2" not supported, and the E ordering does not hold.
   It goes into Claims vs. reality after 12b.
+
+## step12a — submission fixed (§a), held-out 2-1 once, merge round 4 (2026-12-02 ~22:50 – 12-03 ~01:30)
+
+- **Ablation rows (Omar):** both rules are reported. `ablation_ln` = bd48de8 (1-1 clear share, committed
+  before every 5M run; primary for §5). `ablation_ln_S` = f3a7998 (S; amended 4 min after the first run
+  started, before any result). New `metric` column. Both say LN-on > LN-off (clear share +0.129, S +0.403).
+  analyze_conditions.py now reads and writes UTF-8 explicitly (Ans N7, reproduced first).
+- **var_lnplace exported** (12 files + 6 summaries, 5,000,192 steps each). S: ln_dense 1.0887 / 1.0920 /
+  1.1915, ln_conv 0.8817 / 0.8368 / 0.8796 (Selim's replication within −0.03…+0.14 per seed). Dry run:
+  §c dense f = 0.651 (partial; predicted ≥ 0.75, not met), conv f = 0.010 (does not deliver; met).
+- **submission/agent.py** takes every architecture field from the checkpoint; 33 PQN finals give exactly
+  the training network's Q; a wrong placement fails to load. **Rule §a → pqn seed 1** (S 1.2826);
+  submission/final.pt sha256 f5ff00a5…, 5.68 MB. PR #11 → **SUBMISSION FIXED AT 920b0df**.
+- **Held-out 2-1 (we ran it, per Omar's rule change):** 150 checkpoints × K = 10 + random. Attempt 1 was
+  aborted (8 workers oversubscribed 8 CPUs: load 63, ~2 steps/s). Omar declared attempt 2 official before any
+  number was seen. Attempt 2 (1 thread per worker) took 11.6 min. Attempt 1's 6 finished tasks equal attempt 2
+  on 60/60 episodes. Completion 0 everywhere. Finals' max_x: pqn 499.8 / 1007.8 / 1008.7, ddqn 586.0 / 456.5 /
+  435.0, random 446.7. verify.py: 2 stages, score 40050. Reported only. PR #12 → 99b6e10.
+- **Merge round:** #8 merged (1df992c). #9 tested 11/11 but GitHub reports a criss-cross conflict; commented
+  (Ans: merge main). Abdou's and Muhammet's replications moved into results/replication/{abdou,muhammet}/
+  with their commits cherry-picked (PR #13 → 74bd10a, PR #14 → bd66e26).
+- **Open:** submission/pqn_net.py is missing for a self-contained hand-in; ddqn_g099 still running
+  (~3.0–3.2M steps at 01:15).
