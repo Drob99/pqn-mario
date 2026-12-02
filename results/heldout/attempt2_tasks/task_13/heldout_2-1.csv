@@ -1,0 +1,11 @@
+condition,seed,env_steps,checkpoint,episode,n_noops,max_x,completed,steps,wall_s
+pqn_lambda035,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lambda/lam035/1/checkpoints/final.pt,0,0,45,0,2005,10.8543
+pqn_lambda035,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lambda/lam035/1/checkpoints/final.pt,1,28,45,0,2005,10.7769
+pqn_lambda035,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lambda/lam035/1/checkpoints/final.pt,2,19,45,0,2005,10.7745
+pqn_lambda035,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lambda/lam035/1/checkpoints/final.pt,3,9,45,0,2005,10.7976
+pqn_lambda035,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lambda/lam035/1/checkpoints/final.pt,4,22,45,0,2005,10.7836
+pqn_lambda035,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lambda/lam035/1/checkpoints/final.pt,5,13,45,0,2005,10.7471
+pqn_lambda035,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lambda/lam035/1/checkpoints/final.pt,6,16,45,0,2005,10.7568
+pqn_lambda035,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lambda/lam035/1/checkpoints/final.pt,7,2,45,0,2005,10.77
+pqn_lambda035,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lambda/lam035/1/checkpoints/final.pt,8,11,45,0,2005,10.7451
+pqn_lambda035,1,5000000,/ibex/user/abdaob0b/cs224-mario/runs/var_lambda/lam035/1/checkpoints/final.pt,9,22,45,0,2005,10.7218

@@ -1,0 +1,3 @@
+eval ddqn seed=0 step_0250000.pt stage=2-1
+eval ddqn seed=0 step_0500000.pt stage=2-1
+eval ddqn seed=0 step_0750000.pt stage=2-1

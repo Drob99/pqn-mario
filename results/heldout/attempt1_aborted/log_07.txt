@@ -1,0 +1,2 @@
+eval pqn_noln seed=1 final.pt stage=2-1
+wrote 10 rows -> /home/abdaob0b/.claude/jobs/f6d5af33/tmp/heldout_attempt1/task_07/heldout_2-1.csv

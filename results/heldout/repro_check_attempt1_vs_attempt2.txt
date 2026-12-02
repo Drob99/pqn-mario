@@ -1,0 +1,7 @@
+task 6 pqn_noln seed 0: 10/10 episodes identical 
+task 7 pqn_noln seed 1: 10/10 episodes identical 
+task 8 pqn_noln seed 2: 10/10 episodes identical 
+task 9 pqn_lambda0 seed 0: 10/10 episodes identical 
+task 10 pqn_lambda0 seed 1: 10/10 episodes identical 
+task 11 pqn_lambda0 seed 2: 10/10 episodes identical 
+60 episodes compared on ('episode', 'n_noops', 'max_x', 'completed', 'steps') and identity fields (wall_s excluded): ALL IDENTICAL
