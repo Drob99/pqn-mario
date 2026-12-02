@@ -35,6 +35,32 @@ I do not guess on these. Each one blocks or changes a specific line, named in br
   palette), not the Sage/serif spec in my task file. OK? Should `report/palette.md` change to match, or
   stay as it is for the LaTeX colors?
 
+## Open questions for Abdou, Muhammet and Selim (shared in the group chat, 2026-12-02)
+
+**Abdou**
+- **Q7. `results/analysis/criteria.csv`** [check table, Table 3 rows 6–7]. What are its columns, and is it
+  still due Thu ~16:30?
+- **Q8. λ = 0** [Fig. 3a]. `lambda_sweep_scores.csv` has no S values for `pqn_lambda0`. Will λ = 0 be exported
+  and included? Fig. 3a now starts at λ = 0.35.
+- **Q9. λ verdicts** [Table 3 row 6]. Are the verdicts in `lambda_sweep_verdicts.csv` final, so I can quote
+  them? My S values match `lambda_sweep_scores.csv` to 4 decimals.
+- **Q10. `diagnostics.csv`** [Table 3 row 3]. Which columns will it have? I need something that shows why no
+  run diverged without LN, for example max|Q| or activation norms per condition.
+
+**Muhammet**
+- **Q11. `results/heldout/summary.csv`** [Fig. 1b]. What are its exact columns? I need, for `pqn` and `ddqn`:
+  condition, seed, checkpoint env steps, mean max_x on 2-1, completion rate, and the random-policy
+  reference. Still due Thu ~15:30?
+- **Q12. Row granularity** [Fig. 1b]. Is it one row per (condition, seed, checkpoint), or already averaged
+  over seeds? Per-seed rows are better, because the script computes the mean and the min–max band itself.
+
+**Selim**
+- **Q13. LN-placement data** [Fig. 3b]. Are the runs on `selim/ln-placement` final (`ln_dense` and
+  `ln_conv`, 3 seeds each)? Preview S: dense 1.11 / 0.95 / 1.18, conv 0.90 / 0.86 / 0.83.
+- **Q14. Variation-2 verdict** [Table 3 row 7]. What is the verdict (gap fraction f, thresholds 0.75 /
+  0.25)? Row 7 is phrased as "the theory needs LN only before the last layer (§3.2, Thm. 2)", because the
+  paper never claims that LN on only the final layer is enough. Does this match your §7.2?
+
 ---
 
 ## ans-03: claims table draft (PR #3)
