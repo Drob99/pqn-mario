@@ -1362,3 +1362,33 @@ supplementary `ddqn_g099` isolates the discount, because PQN uses γ = 0.99.
   - `sbatch slurm/ddqn_g099.sbatch` gave job **56941287** at 2026-12-02 18:17:45, array 0-2 (seed = task).
   - All 3 tasks were pending (Priority) at submission.
   - Expected end ~10.6–11.2 h after start; 24 h limit.
+
+## step11d — merge round 1 (2026-12-02 ~18:40)
+
+**Omar's decisions in this round.**
+- `docs/status/<owner>-*.md` counts as the owner's file.
+- PR #4's 2-1 test must go: nothing runs on 2-1, not even an untrained network.
+- `report/palette.md` is the single source of truth for figure colors and line styles. No figure PNGs
+  before the final export (step 12). This answers Ans's Q6.
+
+| PR | owner | files vs main | tests (clean worktree) | outcome |
+|---|---|---|---|---|
+| #5 selim/activation-norms | Selim | scripts/activation_norms.py, tests/test_activation_norms.py, docs/{walkthroughs,status}/selim-02b.md | ACTIVATION_NORMS_TESTS_OK (hooks leave Q bit-identical; CPU; `load_checkpoint`) | **merged, baa8cc8** |
+| #1 ans/figures | Ans | tests/test_update_count.py, docs/{walkthroughs,status}/ans-01, ans-02b | UPDATE_COUNT_TESTS_OK | **merged, d42e9f7** |
+| #4 muhammet/eval-heldout | Muhammet | scripts/eval_heldout.py, tests/test_eval_heldout.py, slurm/eval_heldout.sbatch, docs/walkthroughs/muhammet-01/02 | 4/5 pass; `test_2_1_env_with_untrained_network` not run (2-1 rule) | open; comment: remove the 2-1 test |
+| #2 ans/figure-pipeline | Ans | make_figures.py, palette.py, test_figures.py, figure PDFs/PNGs, docs | FIGURE_TESTS_OK | open; comment: palette.py = report/palette.md; no results/figures/*.png |
+| #3 ans/claims | Ans | #2 + report/tables/claims.tex, docs | FIGURE_TESTS_OK, UPDATE_COUNT_TESTS_OK | open (stacked on #2); same comment |
+
+- **PR #4 against §d.** Episode 0 has no no-ops; n_i = 28 19 9 22 13 16 2 11 22; `make_env('2-1',
+  one_stage=True, shaped=False)`; random reference with seed 2000+i; the CSV schema is as in
+  docs/tasks/muhammet.md. The loader is `submission/agent.py` (it cannot load ln_dense/conv until
+  step 12). `ddqn_g099` is not in its conditions yet.
+- **No replication PRs and no Abdou PR were open.** No file over 5 MB and no .pt/.npz in any PR. No
+  PR touched src/, runs/, results/data/, results/analysis/, docs/conditions.md, docs/preregistration.md
+  or scripts/export_data.py.
+- **The #2/#3 comment also asks to drop the draft `report/figures/*.pdf`.** That went beyond Omar's
+  wording (they are on Ans's list); flagged to Omar.
+- **After merging,** on main d42e9f7: PQN_TESTS_OK, ACTIVATION_NORMS_TESTS_OK, DDQN_GAMMA_TESTS_OK,
+  LN_PLACEMENT_TESTS_OK, UPDATE_COUNT_TESTS_OK.
+- Running jobs untouched: ddqn_g099 56941287 (tasks 0, 1 running, 2 pending). Variation 2 56936209
+  finished: all 6 tasks COMPLETED 0:0 (17:33–18:03); exported in step 12.
