@@ -23,23 +23,23 @@
     "checkpoint_every": 250000,
     "r_max_raw": 12.0
   },
-  "git_commit": "fc973ff624eab5ad66de900e978261b9a24d3740",
+  "git_commit": "560ede3cdc627cc11c877089e2bdcbefb17f42d6",
   "seed": 2,
-  "host": "gpu211-10",
+  "host": "gpu212-02",
   "cpu_model": "Intel(R) Xeon(R) Platinum 8260 CPU @ 2.40GHz",
   "cpus_allocated": 12,
-  "slurm_job_id": "56894442",
+  "slurm_job_id": "56895427",
   "total_env_steps": 5000192,
   "episode_end_counts": {
     "2-1_guard": 0,
-    "stall_kill": 9034,
-    "game_over": 3842,
+    "stall_kill": 8874,
+    "game_over": 3965,
     "other": 0
   },
   "guard_events": 0,
   "q_bound_raw": 1199.9999999999989,
   "stopped_nonfinite_at": null,
-  "wall_clock_s": 5990.6,
-  "steps_per_s": 834.7,
+  "wall_clock_s": 4716.8,
+  "steps_per_s": 1060.1,
   "peak_gpu_memory_bytes": 225637376
 }
