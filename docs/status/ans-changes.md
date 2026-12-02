@@ -9,7 +9,8 @@ Branches and PRs (stacked; merge in this order):
 - `ans/figures` → PR #1 "ans: update-count test": ans-01, ans-02b. **Merged** (d42e9f7).
 - `ans/figure-pipeline` → PR #2 "ans: figure pipeline": ans-02, this file, ans-02c. **Merged** (10ad43c).
 - `ans/claims` → PR #3 "ans: claims table draft" (base now `main`): ans-03, ans-03b, ans-03c, ans-03d (undone in ans-03e), ans-03e. **Merged** (3e6691b).
-- `ans/claims-answers` → new PR: ans-03f (Omar's N1–N5).
+- `ans/claims-answers` → PR #8: ans-03f (Omar's N1–N5).
+- `ans/final-figures` → new PR (on top of #8): ans-04a, later ans-04.
 
 ---
 
@@ -28,8 +29,7 @@ I do not guess on these. Each one blocks or changes a specific line, named in br
 - N5: row 3 switches to `diagnostics.csv` `q_abs_max` on Thursday (comment added). Row 8 dropped; at most one
   sentence in §9, no numbers (not in my files).
 
-- **N6. Is `ddqn_g099` drawn in Fig. 1a?** [Fig. 1a]. `docs/conditions.md` says "shown next to `ddqn`", but
-  `fig1` still plots only `pqn` and `ddqn`; I did not add it (you said touch nothing else). Add it in ans-04?
+- **N6. `ddqn_g099` in Fig. 1a.** **Answered (Omar):** yes, next to `ddqn` (γ = 0.99 confound check for §4); Omar draws it himself, so ans-04a does not touch `fig1`.
 - **N5. Rows 3 and 8 data** [rows 3, 8]. Row 3's max|Q| (1,361–1,465) comes from `runs/`, and row 8 from the
   step 03b smoke runs (PROJECT_LOG). Under the official-export rule: row 3 switches to `diagnostics.csv`
   `q_abs_max` on Thursday. Row 8 has no official source (it is about our cost model). Keep it citing step 03b,
@@ -57,6 +57,26 @@ verdict before `criteria.csv` from Thursday's export.
   Thu 15:30. Fig. 1b reads it in ans-04.
 - Q13: Fig. 3b from the official `var_lnplace` runs; Selim's KW61145 runs are a replication only.
 - Q14: verdict from the pre-registered f thresholds after Thursday; row 7 rewritten in Omar's wording. Done.
+
+## ans-04a: restore the `supplementary` palette role for `ddqn_g099` (branch `ans/final-figures`)
+
+Omar asked for ans-03d's `supplementary` role instead of the "ablation line style" wording from PR #7: WarmGrey,
+dashed, and marker `x`, so `make_figures.py` needs no open-marker code. Branched from `ans/claims-answers`
+(PR #8, which contains `main` 40e5c2f), so both PRs' entries in this file do not conflict.
+
+| file | change |
+|---|---|
+| `report/palette.md` (changed) | `WarmGrey #8C8C8C supplementary baseline, γ = 0.99 (ddqn_g099)`; new line style `supplementary dashed`; the note under Line styles says `ddqn_g099` has its own role. No new color name, so `report/palette.tex` is unchanged. |
+| `scripts/palette.py` (changed) | `LINESTYLE['supplementary'] = '--'`; `STYLE['ddqn_g099']` uses it (still WarmGrey, `x`). |
+| `tests/test_figures.py` (changed) | role regex includes `supplementary`, so the line is checked and not skipped. |
+
+Checks (`PYTHONPATH="starter;."`, Windows): FIGURE_TESTS_OK ("10 colors and 5 line styles match"),
+UPDATE_COUNT_TESTS_OK, ACTIVATION_NORMS_TESTS_OK, DDQN_GAMMA_TESTS_OK, LN_PLACEMENT_TESTS_OK. Negative check:
+`supplementary dotted` in palette.md makes `test_figures.py` fail with AssertionError. Not runnable here:
+`scripts/test_pqn.py`, `scripts/test_vec_env.py` (forkserver is Linux-only), `tests/test_eval_heldout.py` (Ibex
+checkpoint); none of their files changed. `git diff --stat 0caf77d -- starter/` empty.
+
+---
 
 ## ans-03f: claims table with Omar's answers N1–N5 (branch `ans/claims-answers`, new PR)
 

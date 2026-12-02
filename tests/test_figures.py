@@ -24,7 +24,7 @@ def test_palette_matches_report() -> None:
     text = (mf.REPO / 'report' / 'palette.md').read_text(encoding='utf-8')
     colors = re.findall(r'^(\w+) (#[0-9A-Fa-f]{6}) (.*)$', text, flags=re.M)
     assert {name: hex_ for name, hex_, _ in colors} == PALETTE, 'scripts/palette.py differs from palette.md'
-    styles = dict(re.findall(r'^(method|ablation|baseline|variations) (\S+)$', text, flags=re.M))
+    styles = dict(re.findall(r'^(method|ablation|baseline|variations|supplementary) (\S+)$', text, flags=re.M))
     assert {role: MPL_LINESTYLE[s] for role, s in styles.items()} == LINESTYLE
     for name, hex_, use in colors:
         ids = re.search(r'\(([^)]*)\)', use)  # e.g. "variation 1, λ sweep (pqn_lambda*)"

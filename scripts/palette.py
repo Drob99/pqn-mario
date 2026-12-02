@@ -14,14 +14,14 @@ PALETTE = {
 }
 
 # report/palette.md, "Line styles" section, as matplotlib line styles.
-LINESTYLE = {'method': '-', 'ablation': '--', 'baseline': ':', 'variations': '-.'}
+LINESTYLE = {'method': '-', 'ablation': '--', 'baseline': ':', 'variations': '-.', 'supplementary': '--'}
 
 # condition id -> (label in legends, color, linestyle, marker)
 STYLE = {
     'pqn':           ('PQN (method)',           PALETTE['Sage'],      LINESTYLE['method'],     'o'),
     'pqn_noln':      ('PQN without LayerNorm',  PALETTE['DustyRose'], LINESTYLE['ablation'],   's'),
     'ddqn':          ('DDQN (baseline)',        PALETTE['WarmGrey'],  LINESTYLE['baseline'],   '^'),
-    'ddqn_g099':     (r'DDQN, $\gamma$ = 0.99', PALETTE['WarmGrey'],  LINESTYLE['ablation'],   'x'),
+    'ddqn_g099':     (r'DDQN, $\gamma$ = 0.99', PALETTE['WarmGrey'],  LINESTYLE['supplementary'], 'x'),
     'pqn_lambda0':   (r'$\lambda$ = 0',         PALETTE['Ochre'],     LINESTYLE['variations'], 'v'),
     'pqn_lambda035': (r'$\lambda$ = 0.35',      PALETTE['Ochre'],     LINESTYLE['variations'], '<'),
     'pqn_lambda050': (r'$\lambda$ = 0.5',       PALETTE['Ochre'],     LINESTYLE['variations'], '>'),
