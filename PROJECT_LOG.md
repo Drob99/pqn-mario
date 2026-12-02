@@ -1424,3 +1424,40 @@ supplementary `ddqn_g099` isolates the discount, because PQN uses γ = 0.99.
     −0.03…0.05 for an untrained net. So learning updates have run and are finite.
 - **Ans's open questions.** They are on `ans/claims` (dd906a7), not on `ans/figure-pipeline` (whose
   older version has no question section) and not on main. Printed in chat.
+
+## step11f — backfill 11e status, PR #6, re-review, merge round 2 (2026-12-02 ~21:00)
+
+- **Rule (Omar):** every STATUS REPORT is saved to `docs/status/stepNN.md`; CLAUDE.md wins over a
+  prompt's file list. `docs/status/step11e.md` was backfilled (e35f15f).
+- **PR #6 (Selim, replication) merged, cfba5a7.**
+  - 23 added files, all under `results/replication/selim/` or `docs/{status,walkthroughs}/selim-rep.md`.
+    No .pt/.npz; the largest is 618 KB.
+  - The 20 data/summary files are sha256-identical to their old paths on `selim/ln-placement`.
+  - The 18 run files differ from the official Ibex `runs/var_lnplace` files: an independent run on host
+    KW61145 (64 CPUs; README: 4× RTX A6000), no Slurm id, commit 1caa441, 5,000,192 env steps each.
+  - S (last 500k; `scripts/analyse_cand5m.py facts`), replication only: ln_dense 1.1119 / 0.9532 / 1.1838;
+    ln_conv 0.8973 / 0.8647 / 0.8319. This equals Selim's preview to 2 decimals. Official var_lnplace S is
+    not computed here.
+- **Official var_lnplace provenance.** `git merge-base --is-ancestor 9709a48 origin/main` → yes
+  (9709a48 "step11: walkthrough and status; gh installed; PR #4 opened").
+- **PR #2 (Ans) merged, 10ad43c,** after retargeting its base from the merged `ans/figures` to `main`.
+  `palette.py` equals `report/palette.md` (9/9 names and hexes, 4/4 line styles); no PNGs; tests passed
+  on the PR head.
+- **PR #3 (Ans) not merged.** Retargeted to main. GitHub reports CONFLICTING/DIRTY: criss-cross
+  history (it merged main at 12cdb61 and contains #2), with both sides adding the figure PDFs.
+  `git merge-tree` is clean, and the effective change is 7 Ans files. A comment asks him to merge
+  origin/main and push.
+- **PR #4 (Muhammet): waiting** (no new commits since 11d; the 2-1 test is still there).
+- No new PR from Abdou or for `abdou/lambda-sweep` / `abdou/analysis`. `abdou/analysis` has 3
+  commits, all by Muhammet Annayev (560ede3, 5a5010f, 0efdb4a). No `analyze_conditions*` file on any
+  remote branch.
+- **Main after merges (10ad43c).** PQN, VEC_ENV, ACTIVATION_NORMS, DDQN_GAMMA, LN_PLACEMENT and
+  UPDATE_COUNT tests are OK.
+- **`tests/test_figures.py` FAILS on main:** `AssertionError: ({'ddqn_g099'}, {'ddqn_g099'})`.
+  `test_style_table` requires every condition id in `docs/conditions.md` to be in `STYLE` and `PATHS`.
+  The `ddqn_g099` row (step 11c) is newer than Ans's branch, so the test passed on the PR head and fails
+  after the merge.
+  - My process gap: I tested PR heads, not the merge result.
+  - From now on, tests run on the merge result (`git merge-tree` → worktree) before merging.
+  - Not fixed: it needs Ans's file and a palette decision for `ddqn_g099` (no entry in
+    `report/palette.md`). Question to Omar.
