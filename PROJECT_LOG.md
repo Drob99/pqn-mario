@@ -1392,3 +1392,35 @@ supplementary `ddqn_g099` isolates the discount, because PQN uses γ = 0.99.
   LN_PLACEMENT_TESTS_OK, UPDATE_COUNT_TESTS_OK.
 - Running jobs untouched: ddqn_g099 56941287 (tasks 0, 1 running, 2 pending). Variation 2 56936209
   finished: all 6 tasks COMPLETED 0:0 (17:33–18:03); exported in step 12.
+
+## step11e — PR comment correction and read-only checks (2026-12-02 ~19:05)
+
+- **Comment correction (Omar).** The draft `report/figures/*.pdf` may stay. Only two changes are
+  requested from Ans: `palette.py` = `report/palette.md`, and remove `results/figures/*.png`.
+  Posted on #2 (issuecomment-7351227714), with a pointer on #3 (issuecomment-7351228736).
+- **Palette on main.** `scripts/palette.py` is **not on origin/main** (df0ce2f); it exists only on
+  Ans's unmerged #2/#3. Nothing to compare on main.
+- **Tests on main.** scripts/test_pqn.py, scripts/test_vec_env.py and tests/test_{activation_norms,
+  ddqn_gamma,ln_placement,update_count}.py. test_vec_env was not run in 11d. It is run now:
+  `VEC_ENV_TESTS_OK` (all envs start at 1-1).
+- **Replication branches (read-only).** No file over 5 MB, no .pt/.npz.
+  - abdou/lambda-sweep: 38 run outputs at official paths; 7 other files outside the list.
+  - abdou/analysis (Muhammet's commits): 36 run outputs; 2 other files.
+  - selim/ln-placement: 20 run outputs; 2 other files; 8 on his list (his code is already on main via
+    step 11, except `selim-01.md`).
+  - Destinations are under `results/replication/<owner>/<same subpath>`; list in
+    docs/walkthroughs/step11e.md.
+- **var_lnplace complete.**
+  - 6/6 at 5,000,192 env steps, `final.pt` present, no non-finite stop, 0 guard events.
+  - All recorded commit 9709a48 (= docs-only on top of 71e661f).
+  - sacct 56936209_0–5: COMPLETED 0:0, 16:19–18:03, elapsed 1:14–1:38.
+- **ddqn_g099 health (56941287).** All 3 tasks running (started 18:23, 18:26, 18:34; task 2's HEAD
+  was df0ce2f, but b500e9a..df0ce2f changes no src/, ddqn_ref.py or starter/).
+  - The logs have 2 lines only (starter evaluation off, so the starter prints nothing). There is no
+    loss or update counter in any log.
+  - Instead: episodes advance (18:59: 295k / 252k / 185k env steps). The 250k snapshots of seeds 0
+    and 1 record γ 0.99, have all weights finite, and differ from the seeded initial weights in 10/10
+    tensors. Their Q on 64 fixed random observations is 120–184 (seed 0) and 513–641 (seed 1), vs
+    −0.03…0.05 for an untrained net. So learning updates have run and are finite.
+- **Ans's open questions.** They are on `ans/claims` (dd906a7), not on `ans/figure-pipeline` (whose
+  older version has no question section) and not on main. Printed in chat.
