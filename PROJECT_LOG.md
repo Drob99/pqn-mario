@@ -1301,3 +1301,10 @@ touched.
 - **`slurm/var_lnplace.sbatch`** is a copy of `var_epochs.sbatch`. Non-comment changes: the job name,
   `--array=0-5`, `--output runs/var_lnplace/` and the grid/experiment. Tasks 0–2 are `pqn_ln_dense`
   (§i tier 1), tasks 3–5 `pqn_ln_conv` (tier 2). Not submitted yet: waiting for Omar's approval.
+- **Submitted** (Omar approved): `sbatch slurm/var_lnplace.sbatch` gave job **56936209** at
+  2026-12-02 16:15:42, from main 02851fc (HEAD = origin/main, tree clean, no other pending task).
+  All 6 tasks were pending (Priority) at submission.
+  - Tasks 0–2: `pqn_ln_dense`, seeds 0–2. Tasks 3–5: `pqn_ln_conv`, seeds 0–2.
+  - Expected ~1.3–1.9 h per task once started.
+- **For step 12 (Omar):** fix the `submission/agent.py` gap above, so that `load_policy` can load
+  `pqn_ln_dense` and `pqn_ln_conv` checkpoints. Not fixed now, by decision.
