@@ -8,7 +8,8 @@ or `CLAUDE.md`. `git diff --stat 0caf77d -- starter/` is empty after every step.
 Branches and PRs (stacked; merge in this order):
 - `ans/figures` → PR #1 "ans: update-count test" (base `main`): ans-01, ans-02b.
 - `ans/figure-pipeline` → PR #2 "ans: figure pipeline" (base `ans/figures`): ans-02 and this file.
-- `ans/claims` → PR #3 "ans: claims table draft" (base `ans/figure-pipeline`): ans-03.
+- `ans/claims` → PR #3 "ans: claims table draft" (base `ans/figure-pipeline`): ans-03, and the merge of
+  `main` at step10b (ans-03b).
 
 ---
 
@@ -16,11 +17,14 @@ Branches and PRs (stacked; merge in this order):
 
 I do not guess on these. Each one blocks or changes a specific line, named in brackets.
 
-- **Q1. Exports** [Fig. 1a, Fig. 3, Table 3 rows 1–2]. Can you run `scripts/export_data.py` for
+- **Q1. Exports** [Fig. 1a, Fig. 3, Table 3 rows 1–2]. **Answered by step10b** for `cand5m_ddqn`,
+  `var_lambda` (incl. lam0) and `var_epochs`; only `var_lnplace` (variation 2) is still missing on `main`. Can you run `scripts/export_data.py` for
   `cand5m_ddqn`, `var_lambda/lam0` and `var_epochs/{e2,e4}`? `var_epochs` and `var_lambda` must be added to
   `EXPERIMENTS`; Abdou's branch adds `var_lambda`. Please also merge `abdou/lambda-sweep` and
   `selim/ln-placement`. Until then those panels show "data pending".
-- **Q2. DDQN speed for the speed claim** [Table 3 row 1]. Which DDQN speed is the reference? The options are
+- **Q2. DDQN speed for the speed claim** [Table 3 row 1]. *Update:* `runs/cand5m_ddqn/*/summary.json` is now on
+  `main`: 130.6 / 124.4 / 125.5 env steps/s (hosts gpu214-10, gpu213-14, gpu507-07). Against PQN at 5M
+  (864–1,030) that is 6.6–8.3×. I propose to quote this one matched 5M number in row 1; please confirm. Which DDQN speed is the reference? The options are
   `cand5m_ddqn` at 5M (its `summary.json` is not in the repo yet), `ddqn_ref` at 1M (128–131 env steps/s),
   or the step 02a benchmark (155.8). Which nodes did `cand5m_ddqn` run on? A different node type changes
   the ratio.
@@ -40,7 +44,7 @@ I do not guess on these. Each one blocks or changes a specific line, named in br
 **Abdou**
 - **Q7. `results/analysis/criteria.csv`** [check table, Table 3 rows 6–7]. What are its columns, and is it
   still due Thu ~16:30?
-- **Q8. λ = 0** [Fig. 3a]. `lambda_sweep_scores.csv` has no S values for `pqn_lambda0`. Will λ = 0 be exported
+- **Q8. λ = 0** [Fig. 3a]. **Answered by step10b** (official lam0 exported; Fig. 3a now starts at λ = 0). `lambda_sweep_scores.csv` has no S values for `pqn_lambda0`. Will λ = 0 be exported
   and included? Fig. 3a now starts at λ = 0.35.
 - **Q9. λ verdicts** [Table 3 row 6]. Are the verdicts in `lambda_sweep_verdicts.csv` final, so I can quote
   them? My S values match `lambda_sweep_scores.csv` to 4 decimals.
@@ -60,6 +64,44 @@ I do not guess on these. Each one blocks or changes a specific line, named in br
 - **Q14. Variation-2 verdict** [Table 3 row 7]. What is the verdict (gap fraction f, thresholds 0.75 /
   0.25)? Row 7 is phrased as "the theory needs LN only before the last layer (§3.2, Thm. 2)", because the
   paper never claims that LN on only the final layer is enough. Does this match your §7.2?
+
+---
+
+## ans-03b: sync with `main` after step10b (merge commit on `ans/claims`)
+
+`main` (12cdb61, step10b) was merged into `ans/claims` with a normal merge: no conflicts, no force-push.
+Then the figures were rebuilt from the official Ibex exports on `main`.
+
+| file | what changed | how to verify |
+|---|---|---|
+| `report/figures/fig1_results.pdf`, `results/figures/fig1_results.png` (changed) | Fig. 1a now has DDQN (`cand5m_ddqn`, 3 seeds). Fig. 1b is still "data pending". | `PYTHONPATH="starter:." python scripts/make_figures.py` |
+| `report/figures/fig3_variations.pdf`, `results/figures/fig3_variations.png` (changed) | Fig. 3a: λ = 0, 0.35, 0.5, 0.65, 0.9, 1 from the **official** runs. Fig. 3c: E = 2, 4, 8. Fig. 3b: none / all only (LN placement not on `main`). | same command |
+| `report/figures/fig2_ablation.pdf` (changed) | Bytes only (PDF timestamp); the data did not change. | same command |
+| `docs/status/ans-changes.md` (changed) | This entry; Q1, Q2, Q8 updated. | read |
+
+**No code changed.** `python tests/test_figures.py` → `FIGURE_TESTS_OK`; `python tests/test_update_count.py` →
+`UPDATE_COUNT_TESTS_OK`. The check table still matches step 08a for pqn / pqn_noln (all `yes`).
+
+Final S per seed (0 / 1 / 2) from the official exports, for checking against Abdou's `criteria.csv`:
+
+| condition | S |
+|---|---|
+| ddqn | 0.7756 / 0.8014 / 0.8367 |
+| pqn_lambda0 | 0.8755 / 0.8926 / 0.8347 |
+| pqn_lambda035 | 0.9090 / 0.9241 / 0.9402 |
+| pqn_lambda050 | 1.0674 / 1.1947 / 1.2861 |
+| pqn (λ = 0.65, E = 8) | 1.2404 / 1.2826 / 1.2706 |
+| pqn_lambda090 | 1.2055 / 1.1535 / 1.1825 |
+| pqn_lambda100 | 0.3683 / 0.6484 / 0.5334 |
+| pqn_epochs2 | 1.2563 / 1.3147 / 1.3155 |
+| pqn_epochs4 | 1.2270 / 1.0965 / 1.2409 |
+
+**Notes:**
+- The ans-02 remark that the λ values "equal Abdou's `lambda_sweep_scores.csv`" was about Abdou's
+  **replication** runs (KW61144). The figures now use only the official runs on `main`.
+- **Replications:** I have none. The branch data I used for the ans-02 preview stayed in a local scratch
+  folder and was never committed, so nothing needs to move to `results/replication/`.
+- Table 3 is unchanged; rows 1, 6 and 7 wait on Q2, Q3 and `criteria.csv`.
 
 ---
 
