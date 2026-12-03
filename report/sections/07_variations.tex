@@ -2,14 +2,14 @@
 % freeze at 83384c96320398a0591bb2be61240094a8ecbee7. Subsections: 07a Abdou, 07b Selim, 07c Ans.
 \section{Design variations}\label{sec:variations}
 
-We ran three variations of PQN, each changing one design choice, with 3 seeds at 5M environment steps. % src: runs/var_lambda/*/*/summary.json, runs/var_lnplace/*/*/summary.json, runs/var_epochs/*/*/summary.json total_env_steps
+We ran three variations of PQN, each changing one design choice, with 3 seeds at 5M environment steps. % src: runs/var_lambda/*/*/summary.json total_env_steps; runs/var_lnplace/*/*/summary.json total_env_steps; runs/var_epochs/*/*/summary.json total_env_steps
 Each comparison uses the two-sided decision rule of \cref{sec:ablation} on $S$, fixed before the runs, and \cref{tab:criteria} lists every verdict.
 \Cref{fig:variations} shows the results.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig3_variations.pdf}
-  \caption{Design variations. (a) Final $S$ against $\lambda$; dots are seeds, and the circled point is PQN's $\lambda = 0.65$. (b) Final $S$ by LayerNorm placement; bars are means and dots seeds. (c) Stages cleared per training episode against wall-clock hours for $E = 2$, 4 and 8 update epochs; bands show the min--max over 3 seeds.}\label{fig:variations}
+  \caption{Design variations. (a) Final $S$ against $\lambda$; dots are seeds, and the circled point is PQN's $\lambda = 0.65$. (b) Final $S$ by LayerNorm placement; bars are means and dots seeds. (c) Stages cleared per training episode against wall-clock hours for $E = 2$, 4 and 8 update epochs; bands show the min--max over 3 seeds.}\label{fig:variations} % src: runs/cand5m_pqn/ln_on/0/summary.json config.lam; runs/var_epochs/*/*/summary.json config.num_epochs; runs/cand5m_pqn/ln_on/0/summary.json config.num_epochs
 \end{figure}
 
 \posmark{07a_lambda}\input{sections/07a_lambda}

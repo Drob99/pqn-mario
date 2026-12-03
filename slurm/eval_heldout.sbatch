@@ -7,9 +7,13 @@
 # Blind rule: do NOT submit until Omar posts "submission fixed at <hash>" (muhammet-03).
 # Ask before submitting (docs/TEAM.md). Size the walltime from the 1-1 dry run in muhammet-02.
 #   sbatch slurm/eval_heldout.sbatch
+# FROZEN (step 12e): the held-out evaluation is done and its results are in the data freeze 83384c9. Do NOT rerun it:
+# 2-1 is the held-out stage, and every new look at it is a look we did not pre-register. The array range
+# matches the 40 tasks of `python scripts/eval_heldout.py --print-tasks` (13 conditions x 3 seeds + 1 random = 40 tasks, indices 0-39)
+# only so that the file agrees with the script.
 #SBATCH --job-name=eval_heldout
 #SBATCH --partition=batch
-#SBATCH --array=0-36
+#SBATCH --array=0-39
 #SBATCH --time=02:00:00
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G

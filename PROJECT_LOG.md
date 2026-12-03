@@ -1656,3 +1656,21 @@ No data change: the data freeze 83384c9 stays the only number source.
 - **Pages**: Sec. 4 and 5 cut; body 7.77 pages before the references (was 8.00). Measured by \posmark entries in the
   .aux file (main.tex), reported by scripts/lint_report.py.
 - **Lint committed** (scripts/lint_report.py + tests/test_lint_report.py): 0 .tex problems, 0 build/PDF problems.
+
+## step12e — tooling for tonight's merges and Friday's audit (2026-12-03)
+
+No prose change and no data change; the compiled PDF's text is byte-identical to draft v2.
+- **scripts/audit_numbers.py**: every number in report/ (main.tex, sections, tables) against the value its
+  `% src:` comment cites, read from the file at a git revision, compared after the text's rounding. The 107 `% src:`
+  comments were rewritten into a format the script can follow (csv/json references with filters, regexes, `=`
+  expressions, `given` for paper values). Draft: 342 OK, 21 GIVEN (paper values and design constants, to check by
+  hand), 0 FAIL; 20 notes.
+- **scripts/check_report_pr.py**: per PR, on the `git merge-tree` result: (a) only the author's files, (b) audit
+  passes and no number lost, (c) word cap, (d) lint after a build, (e) <= 8 pages. Tested on a fake local branch
+  (one word in 04_results by Muhammet: all PASS, 7.77 pages) and on fake commits (wrong owner, changed number, over
+  the cap: each FAIL).
+- **PR #21 (Ans, Sec. 6 and 7.3)**, checked against main without merging: no number lost, 314/316 and 155/156
+  words, lint 0, 7.77 pages. Its (b) fails only on main's old comment format. After this step merges, it conflicts
+  in its 3 files (Ans rewrote lines whose comments this step rewrote); resolution: Ans's prose + this step's comment.
+- **Hygiene**: slurm/eval_heldout.sbatch --array=0-39 with a "frozen, do not rerun" comment; build_diagnostics.py
+  docstring lists ddqn_g099.
