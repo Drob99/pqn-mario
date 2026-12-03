@@ -184,9 +184,29 @@ def test_runs_on_synthetic_csv() -> None:
             raise AssertionError('check_table accepted a wrong reference')
 
 
+
+def test_pdfs_deterministic() -> None:
+    """Two builds from the same synthetic logs give byte-identical PDFs (step 14: no creation date in the files)."""
+    known = {'pqn': (1.0, 1.0, 2.0), 'pqn_noln': (0.0, 0.0, 0.0), 'pqn_epochs2': (0.5, 0.5, 0.5)}
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        rng = np.random.default_rng(0)
+        for cond, values in known.items():
+            for seed, stages in zip(mf.CFG.seeds, values):
+                write_run(tmp / 'data' / mf.PATHS[cond] / str(seed), stages, rng)
+        write_heldout(tmp / 'heldout.csv', HELDOUT_VALUES)
+        for build in ('a', 'b'):
+            mf.main(data_dir=tmp / 'data', fig_dir=tmp / build, preview_dir=tmp / f'png_{build}', reference=known,
+                    heldout=tmp / 'heldout.csv')
+        for name in ('fig1_results', 'fig2_ablation', 'fig3_variations'):
+            pdf_a, pdf_b = (tmp / 'a' / f'{name}.pdf').read_bytes(), (tmp / 'b' / f'{name}.pdf').read_bytes()
+            assert pdf_a == pdf_b, f'{name}.pdf differs between two builds'
+            assert b'/CreationDate' not in pdf_a, name
+
+
 if __name__ == '__main__':
     for test in (test_palette_matches_report, test_style_table, test_fig1a_ddqn_g099, test_fig1b_heldout,
-                 test_runs_on_synthetic_csv):
+                 test_runs_on_synthetic_csv, test_pdfs_deterministic):
         test()
         print('passed', test.__name__)
     print('FIGURE_TESTS_OK')
