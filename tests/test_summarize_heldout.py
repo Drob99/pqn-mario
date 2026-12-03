@@ -2,9 +2,12 @@
 
 Why: summary.csv is what the report quotes for 2-1, so each (condition, seed, checkpoint) must keep its own
 row (never averaged over seeds), with mean / min / max of max_x and the completion rate computed by hand here.
+Step 12b: final.pt rows take checkpoint_env_steps from the run's summary.json (eval_heldout records 5,000,000
+for every final.pt; a PQN run ends at 5,000,192), so the hand-made rows live in a temporary runs/ tree.
 Run: source scripts/env.sh && python tests/test_summarize_heldout.py
 """
 import csv
+import json
 import subprocess
 import sys
 import tempfile
@@ -21,8 +24,17 @@ def episodes(cond, seed, ckpt, env_steps, max_x, completed):
             for i, (x, c) in enumerate(zip(max_x, completed))]
 
 
-ROWS = (episodes('pqn', '0', 'a/final.pt', '5000000', [100, 200, 600], [0, 0, 1])
-        + episodes('pqn', '1', 'b/final.pt', '5000000', [300, 300, 300], [0, 0, 0])
+def make_run(root: Path, name: str, total_env_steps: int) -> str:
+    """A run folder with summary.json; returns the path of its (never opened) checkpoints/final.pt."""
+    (root / name / 'checkpoints').mkdir(parents=True)
+    (root / name / 'summary.json').write_text(json.dumps({'total_env_steps': total_env_steps}))
+    return str(root / name / 'checkpoints' / 'final.pt')
+
+
+RUNS = Path(tempfile.mkdtemp())  # removed at the end of __main__
+A, B = make_run(RUNS, 'a', 5_000_192), make_run(RUNS, 'b', 5_000_192)
+ROWS = (episodes('pqn', '0', A, '5000000', [100, 200, 600], [0, 0, 1])
+        + episodes('pqn', '1', B, '5000000', [300, 300, 300], [0, 0, 0])
         + episodes('random', '', '', '', [50, 70, 90], [0, 0, 0]))
 
 
@@ -31,9 +43,23 @@ def test_rows() -> None:
     assert [(r['condition'], r['seed']) for r in s] == [('pqn', '0'), ('pqn', '1'), ('random', '')]  # per seed
     assert (s[0]['max_x_mean'], s[0]['max_x_min'], s[0]['max_x_max'], s[0]['completion_rate']) == \
         ('300.0', 100, 600, '0.333'), s[0]
-    assert (s[0]['n_episodes'], s[0]['checkpoint_env_steps'], s[0]['checkpoint']) == (3, '5000000', 'a/final.pt')
+    assert (s[0]['n_episodes'], s[0]['checkpoint_env_steps'], s[0]['checkpoint']) == (3, '5000192', A)
     assert (s[2]['max_x_mean'], s[2]['checkpoint']) == ('70.0', ''), s[2]
     print('passed test_rows')
+
+
+def test_final_env_steps_from_summary() -> None:
+    """final.pt: summary.json wins over the recorded 5,000,000; step_N.pt keeps its value; no summary.json fails."""
+    step = str(Path(A).with_name('step_00250368.pt'))
+    s = summarize(episodes('pqn', '0', step, '250368', [1], [0]) + episodes('pqn', '0', A, '5000000', [1], [0]))
+    assert [r['checkpoint_env_steps'] for r in s] == ['250368', '5000192'], s
+    orphan = str(RUNS / 'no_summary' / 'checkpoints' / 'final.pt')
+    try:
+        summarize(episodes('pqn', '2', orphan, '5000000', [1], [0]))
+    except AssertionError:
+        print('passed test_final_env_steps_from_summary')
+    else:
+        raise AssertionError('a final.pt without summary.json was accepted')
 
 
 def test_duplicate_episode_fails() -> None:
@@ -61,7 +87,12 @@ def test_cli() -> None:
 
 
 if __name__ == '__main__':
-    test_rows()
-    test_duplicate_episode_fails()
-    test_cli()
+    import shutil
+    try:
+        test_rows()
+        test_final_env_steps_from_summary()
+        test_duplicate_episode_fails()
+        test_cli()
+    finally:
+        shutil.rmtree(RUNS)
     print('SUMMARIZE_HELDOUT_TESTS_OK')

@@ -1558,3 +1558,46 @@ supplementary `ddqn_g099` isolates the discount, because PQN uses γ = 0.99.
   with their commits cherry-picked (PR #13 → 74bd10a, PR #14 → bd66e26).
 - **Open:** submission/pqn_net.py is missing for a self-contained hand-in; ddqn_g099 still running
   (~3.0–3.2M steps at 01:15).
+
+## step12b — submission package, #9, held-out label fix, run hardware, diagnostics (2026-12-03, ~04:10)
+
+- **GitHub sweep since 12a (01:18).** Nothing new: no pushes, no new PRs, comments, reviews or issues. The last
+  event is #15 merged at 01:18. #9's head was still dad7f5f. There is no comment from Abdou on #10.
+- **Submission package.**
+  - `submission/pqn_net.py` is a byte-identical copy of `src/pqn_net.py`.
+  - `tests/test_submission_package.py` fails if the two copies ever differ (checked by appending a line).
+  - Interface check in a clean folder (starter files + `submission/` only, `PYTHONPATH` unset):
+    - every module was imported from that folder; no other import was needed;
+    - `load_policy('final.pt')` gave 8 actions, and `act(zeros)` gave 6;
+    - a 100-step 1-1 episode returned 1124.0, at x_pos 1184.
+  - `verify.py` was not re-run.
+- **#9 (Ans).** Branch `omar/merge-ans-final-figures` = main + `git merge origin/ans/final-figures`
+  (merge commit; Ans's commits kept).
+  - 11/11 test files pass on that merge result (9684894).
+  - PR #16 was merged with `--match-head-commit` → 49b52f9.
+  - Comment on #9 linking #16. GitHub then shows #9 itself as MERGED (its head is in main), so there was
+    nothing to close. `ans/final-figures` was not touched.
+- **Held-out label fix.**
+  - `scripts/summarize_heldout.py` now takes `checkpoint_env_steps` for `final.pt` from the run's
+    `summary.json`. It fails if that file is missing.
+  - `summary.csv` was regenerated from the unchanged `heldout_2-1.csv` (same sha256). No episode was
+    re-run.
+  - 30 rows changed (the final.pt rows of 10 conditions × 3 seeds), only in `checkpoint_env_steps`:
+    5,000,000 → 5,000,192.
+  - pqn and ddqn were evaluated on `step_*.pt` files, whose counts were already right.
+- **`results/run_hardware.csv`.** 36 official runs (all but ddqn_g099). The GPU comes from `sacct`'s
+  AllocTRES; all 36 ran on V100s.
+  - Table 3 row 1: PQN/DDQN ratio of seed-mean speeds is 963.4 / 126.8 = **7.60**.
+  - Extremes: slowest pqn / fastest ddqn = 864.4 / 130.6 = 6.62; fastest pqn / slowest ddqn =
+    1029.6 / 124.4 = 8.28.
+  - Same GPU type for both, but PQN tasks had 12 CPUs (16 envs) and DDQN 4 CPUs (1 env).
+- **`results/analysis/diagnostics.csv`** (`scripts/build_diagnostics.py` + test), 207 rows.
+  - Training-log metrics for all 11 PQN conditions: max |Q| raw, median gradient norm and median raw TD
+    loss over the last 500k steps, and non-finite updates (0 in all 33 runs).
+  - Checkpoint metrics for pqn, pqn_noln, ln_dense, ln_conv and ddqn: per-layer pre-LN activation norms
+    (Selim's `measure_network`) and max |Q| (raw units) on one fixed batch.
+  - The batch: 256 frames from a uniform random policy (`default_rng(0)`), 128 on 1-1 and 128 on 1-2,
+    `one_stage=True`, every 8th frame kept; sha256 2b03063b….
+  - Step 12c regenerates the file with ddqn_g099.
+- **ddqn_g099 (56941287) at 04:03.** All 3 tasks RUNNING, at 4.49M / 4.39M / 4.08M env steps. ETA about
+  05:10 / 05:25 / 06:10. Not exported.

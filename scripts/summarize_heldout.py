@@ -5,10 +5,16 @@ averaged over seeds, so this summary keeps one row per checkpoint. It reads only
 eval_heldout.py writes (ROW_FIELDS) and computes nothing else. The random reference has condition "random"
 and an empty seed and checkpoint.
 
+Step 12b: eval_heldout.py records every final.pt as 5,000,000 env steps (parse_env_steps), but a PQN run ends
+at 5,000,192 (its last rollout overshoots). For final.pt the summary therefore takes checkpoint_env_steps from
+the run's own summary.json (total_env_steps), two folders up from the checkpoint. The per-episode file keeps
+the value it was written with; only the summary changes.
+
 Run: source scripts/env.sh && python scripts/summarize_heldout.py [--episodes results/heldout/heldout_2-1.csv]
 """
 import argparse
 import csv
+import json
 from collections import defaultdict
 from pathlib import Path
 
@@ -16,6 +22,18 @@ from src.runinfo import REPO_ROOT
 
 FIELDS = ['condition', 'seed', 'checkpoint', 'checkpoint_env_steps', 'n_episodes', 'max_x_mean', 'max_x_min',
           'max_x_max', 'completion_rate']
+
+
+def final_env_steps(checkpoint: str) -> int:
+    """total_env_steps from runs/<run>/summary.json for runs/<run>/checkpoints/final.pt; fails if it is missing."""
+    summary = Path(checkpoint).parent.parent / 'summary.json'
+    assert summary.is_file(), f'no summary.json next to {checkpoint}'
+    return int(json.loads(summary.read_text(encoding='utf-8'))['total_env_steps'])
+
+
+def checkpoint_env_steps(checkpoint: str, recorded: str) -> str:
+    """The env steps a checkpoint was saved at: summary.json for final.pt, else the recorded value (step_N.pt)."""
+    return str(final_env_steps(checkpoint)) if Path(checkpoint).name == 'final.pt' else recorded
 
 
 def summarize(rows: list[dict]) -> list[dict]:
@@ -28,7 +46,8 @@ def summarize(rows: list[dict]) -> list[dict]:
         episodes = sorted(int(e['episode']) for e in eps)
         assert episodes == list(range(len(eps))), f'{cond}/{seed}/{ckpt}: episodes {episodes}'  # each once
         max_x = [int(e['max_x']) for e in eps]
-        out.append({'condition': cond, 'seed': seed, 'checkpoint': ckpt, 'checkpoint_env_steps': env_steps,
+        out.append({'condition': cond, 'seed': seed, 'checkpoint': ckpt,
+                    'checkpoint_env_steps': checkpoint_env_steps(ckpt, env_steps),
                     'n_episodes': len(eps), 'max_x_mean': f'{sum(max_x) / len(eps):.1f}',
                     'max_x_min': min(max_x), 'max_x_max': max(max_x),
                     'completion_rate': f'{sum(int(e["completed"]) for e in eps) / len(eps):.3f}'})
