@@ -50,3 +50,21 @@ Built PDF: `report/draft/report_draft_v3.pdf`. Not in the report.
     (fresh-clone reproducibility) could add a `--episodes` list and the `role` column to the script.
 - **(d) Stray PNGs.** `make_figures.py` also writes `results/figures/*.png`, which are untracked. Not a compliance
   item.
+
+## Step 13b update
+
+- **(b) resolved.** PR #25 was merged through #28. It keeps Abdou's text plus one commit: 7a now opens with "We
+  changed $\lambda$ because we observed that PQN's 0.65 was tuned only on Atari (Sec. 5.5), while Mario sometimes
+  gives large, rare stage bonuses." Row 5: PASS.
+- **(c) resolved for summary.csv.** `python scripts/summarize_heldout.py` (the defaults) now rebuilds
+  `results/heldout/summary.csv` byte for byte on a fresh clone. It reads the committed `runs/*/summary.json`
+  instead of the Ibex paths, and its test checks this. Only `diagnostics.csv` and `run_hardware.csv` still need
+  Ibex: the checkpoints and `sacct`.
+- **Fresh clone check (step 13b branch).** export, `analyze_conditions`, `summarize_heldout` and `make_figures` ran
+  under `strace`. Not one file under the Ibex checkout was opened, apart from the shared venv. `criteria.csv`
+  and `summary.csv` came out byte-identical. The three figures came out byte-identical except the PDF
+  `CreationDate` that matplotlib writes. Making them fully byte-identical needs
+  `savefig(..., metadata={'CreationDate': None})` in `scripts/make_figures.py`, which is outside step 13b's files;
+  listed for Omar.
+- **Row 14** is still open: the repo is private, and Omar is asking the TA for GitHub usernames. The public-readiness
+  scan is in `docs/checks/public_readiness.md`.

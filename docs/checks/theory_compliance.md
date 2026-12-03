@@ -60,3 +60,18 @@ the step). No other citation was wrong.
 - Nits: "narrow" / "neither" (Sec. 1, Table 4); "slow learning" (Sec. 5); "stability guarantee" (Sec. 6); "truncated"
   (Sec. 7a).
 - All five need prose changes in sections that belong to Omar or to members, so none is applied in step 13a.
+
+## Step 13b: resolution
+
+Omar approved every fix, including in members' sections, so each was applied, with the wording adjusted as Omar
+asked. The old -> new list, by section and owner, is in `docs/checks/report_changes_13b.md`.
+
+| # | Resolution |
+|---|---|
+| 1 Deadly triad | Sec. 1: three sentences replace "close to on-policy" (function approximation, bootstrapping, off-policy data from greedy targets vs. ε-greedy actions and epoch reuse; parallel environments make the data fresh, not on-policy; LayerNorm gives stability) |
+| 2 Peng / Kozuno | Sec. 1, after the λ-return sentence. Checked against Kozuno et al.'s arXiv abstract (2103.00107): the convergence condition is quoted from it ("provided that the behavior policy slowly tracks a greedy policy"). The abstract does not mention importance sampling. It calls Peng's Q(λ) "non-conservative": unlike conservative methods, it does not cut traces. "No importance-sampling correction" is read off Eq. 2 and Peng and Williams' algorithm, not off the abstract. The paper body was not read |
+| 3 Theorems | unchanged; "narrow" removed (Sec. 1); Table 4 row 5 now says the width threshold k′ is unspecified |
+| 4 Reward scaling | unchanged (correct) |
+| 5 Step counts | Sec. 3: "Since PQN collects 512 steps per rollout, its runs end at 5,000,192 environment steps, 192 more than DDQN's 5,000,000 (0.004%)." Audited against all 33 PQN and 6 DDQN summaries |
+| 6 Held-out | Sec. 4: "ran once to completion"; the aborted run is explained; deterministic; the submission was "chosen by a rule fixed before any 2-1 episode" |
+| Nits | "stability guarantee" -> "role in the stability analysis" (Sec. 6); λ = 1 "bootstrapped there with max_a Q" (7a). Sec. 5's "slow learning" was already resolved by Abdou's revision ("We expected slower learning or divergent Q-values", our expectation, not the theory's): no change |

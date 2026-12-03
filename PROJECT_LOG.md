@@ -1698,3 +1698,28 @@ nothing lost (the only local-only commit is the old scratch merge `scratch-pr3-m
   and 5,000,192 vs 5,000,000 (Sec. 3) are missing; held-out wording in Sec. 4 partial ("repeated evaluation"
   unexplained); no-importance-sampling not stated (7a); 4 nits. All are prose: listed for Omar, not edited.
 - **Draft v3**: 7.84 pages before the references, audit 0 FAIL, lint 0/0.
+
+## step13b — theory fixes, Abdou's PR, the 21 GIVEN numbers, reproducible held-out summary, draft v4 (2026-12-03, ~23:05–)
+
+- **Abdou's push** (172c5a7, 22:18, on PR #25's branch, his files only): restored the `% src` comment on 07a l.5
+  himself. Merged through #28 (branch omar/merge-abdou-25, his commits kept), plus one commit of ours: 7a opens in
+  the handout form, "We changed λ because we observed that PQN's 0.65 was tuned only on Atari (Sec. 5.5), …". The
+  paper's λ sweep is Atari-10 only (Fig. 6c), and its other domains use 0.5 / 0.85 / 0.5. Omar's suggested "one of
+  its most important choices" was not used: the paper says "an important design choice". Checker (a)-(e) PASS,
+  200/207 words; tests 15/15 on the merge result. #25 closed as merged.
+- **Theory fixes** (Omar approved, all sections): deadly triad as run, Peng/Kozuno (condition quoted from the arXiv
+  abstract; it does not mention importance sampling, so the "no IS" half rests on Eq. 2 and Peng and Williams),
+  5,000,192 vs 5,000,000 in Sec. 3, held-out run once / deterministic / rule-fixed submission in Sec. 4, and 3 nits
+  (Sec. 5's was already gone). Sec. 4 was shortened to its 393-word cap. List: docs/checks/report_changes_13b.md.
+- **21 GIVEN**: all VERIFIED against PQN.pdf (Table 5 p. 42, abstract p. 1, Sec. 5.5 p. 11), the authors' yaml
+  (l.22 reward_clip), starter/train.py, prereg and the data. Nuance: envpool may implement reward_clip as sign(r);
+  no number is affected.
+- **summarize_heldout.py**: defaults to both per-episode files, adds `role`, and reads summary.json from the repo's
+  runs/ before the recorded Ibex path. On a fresh clone the plain command is byte-identical to the committed
+  summary.csv (strace: no file under the Ibex checkout opened). Figures: byte-identical except the matplotlib
+  CreationDate (make_figures.py not in this step's files).
+- **Public readiness**: no secrets, keys, student IDs or phones in any commit; CLAUDE.md and docs/tasks/ never
+  committed; no paper PDFs. Open: 1 commit authored with a personal email (known since 08d); Ibex username in 113
+  files.
+- **Draft v4**: 7.99 pages before the references (Sec. 9 ends at the foot of p. 8), audit 348 OK / 21 GIVEN / 0
+  FAIL, lint 0/0.
