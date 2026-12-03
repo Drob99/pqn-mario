@@ -1,14 +1,17 @@
-% Owner: Selim (this 2-line intro) | Budget: 1.5 pages for all of §7 (intro 0.05, 7.1 0.5, 7.2 0.55, 7.3 0.4) |
-% Fig. 3 (figures/fig3_variations.pdf, Ans): (a) lambda sweep, (b) LN placement, (c) epochs vs wall-clock;
-% Table 2 rows (tables/criteria.tex, in §5). Subsections: 07a Abdou, 07b Selim, 07c Ans.
+% Owner: Selim (intro) | Budget: 1.5 pages for all of Sec. 7 | First full draft: Omar (step 12c), from the data
+% freeze at 83384c96320398a0591bb2be61240094a8ecbee7. Subsections: 07a Abdou, 07b Selim, 07c Ans.
 \section{Design variations}\label{sec:variations}
-Two-line intro (Selim): the three experiments (A--C of Selim's proposal), each written as ``we changed X because
-we observed Y''; verdicts in \cref{tab:criteria}, curves in \cref{fig:variations}.
+
+We ran three variations of PQN, each changing one design choice, with 3 seeds at 5M environment steps. % src: runs/var_lambda/*/*/summary.json, runs/var_lnplace/*/*/summary.json, runs/var_epochs/*/*/summary.json total_env_steps
+Each comparison uses the two-sided decision rule of \cref{sec:ablation} on $S$, fixed before the runs, and \cref{tab:criteria} lists every verdict.
+\Cref{fig:variations} shows the results.
+
 \begin{figure}[htbp]
   \centering
-  \figslot{fig3_variations}{5cm}{(a) $\lambda$ sweep: final S vs.\ $\lambda$; (b) LN placement: none / conv / dense / all; (c) S vs.\ wall-clock, E = 2, 4, 8}
-  \caption{Design variations (draft caption).}\label{fig:variations}
+  \includegraphics[width=\textwidth]{figures/fig3_variations.pdf}
+  \caption{Design variations. (a) Final $S$ against $\lambda$; dots are seeds, and the circled point is PQN's $\lambda = 0.65$. (b) Final $S$ by LayerNorm placement; bars are means and dots seeds. (c) Stages cleared per training episode against wall-clock hours for $E = 2$, 4 and 8 update epochs; bands show the min--max over 3 seeds.}\label{fig:variations}
 \end{figure}
+
 \input{sections/07a_lambda}
 \input{sections/07b_lnplacement}
 \input{sections/07c_epochs}

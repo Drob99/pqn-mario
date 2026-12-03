@@ -1,10 +1,13 @@
 % Table 3 (Ans, by hand; 7 rows, <= 0.6 page). Only the tabular goes here; the caption is in sections/06_claims.tex.
 % Paper = Gallici et al., arXiv 2407.04811 v6 (21 Apr 2025), checked on arxiv.org/html on 2026-12-02.
-% Each row has a comment with its repo evidence. Rows 6-7 stay "pending" until results/analysis/criteria.csv has them;
-% row 1 until Thursday's export. Only the official export on main is used (Omar, 2026-12-02).
+% Each row has a comment with its repo evidence. Only the official export on main is used (Omar, 2026-12-02).
+% Step 12c (Omar): Ans's rows and wording kept; pending cells filled from the data freeze 83384c9; rows 4 (gradient
+% clipping) and 5 (reward clipping) dropped from the table: their evidence is not in the freeze files (row 4: stress
+% test only in PROJECT_LOG) or their claim cannot be cited with the report's reference list (row 5: authors' code).
+% Reward scaling is explained in Sec. 3 instead.
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{5.3cm} >{\raggedright\arraybackslash}p{5.2cm}@{}}
 \toprule
-Claim (paper §) & Ours (evidence) & Why it differs \\
+Claim (paper section) & Ours (evidence) & Why it differs \\
 \midrule
 % 1. Paper: abstract ("up to 50x faster than traditional DQN"); §2.3 credits the speed to GPU-vectorized environments.
 % Ours (Omar, Q2/Q3, N1/N2): source for BOTH sides = results/run_hardware.csv (Thursday export; columns condition, seed,
@@ -12,46 +15,41 @@ Claim (paper §) & Ours (evidence) & Why it differs \\
 % Headline = mean(PQN env_steps_per_s) / mean(DDQN env_steps_per_s). In parentheses the extreme ratios:
 % min(PQN)/max(DDQN) to max(PQN)/min(DDQN). No per-seed ratios: seeds are not paired across methods.
 % If the gpu column differs between PQN and DDQN rows, say so in this row. Not ddqn_ref (1M), not the step02a benchmark.
-1. Up to $50\times$ faster than DQN (abstract; §2.3) &
-\emph{pending} (Thursday export): PQN ($E = 8$) vs.\ DDQN env steps/s at 5M, 3 seeds each &
-The paper credits its speed to environments vectorized on the GPU (§2.3). Mario's emulator runs on the CPU, with 16 envs. \\
+1. Up to $50\times$ faster than DQN (abstract; Sec.~2.3) &
+$7.6\times$ faster ($6.6$--$8.3\times$ across seeds): 963 vs.\ 127 environment steps per second &
+The paper credits its speed to environments vectorized on the GPU (Sec.~2.3). Mario's emulator runs on the CPU, with 16 environments on 12 cores, against 1 environment on 4 cores for DDQN. \\
+% Step 12c: results/run_hardware.csv, mean(pqn)/mean(ddqn) = 963.4/126.8 = 7.60; min(pqn)/max(ddqn) = 6.62; max(pqn)/min(ddqn) = 8.28.
 % 2. Paper: §5.2, Atari: "surpasses ... Double-DQN and Prioritised DDQN in the same number of frames", with 780k vs 12.5M updates.
 % Ours (Omar, Q4, N3): evidence is the 5M result only (Fig. 1a). §3 (not this table) says the 1M smoke failure used the
 % paper's faster eps, and that at 5M E=2 is not worse than E=8 (var_epochs/e2 S 1.2563/1.3147/1.3155). Official verdict:
 % criteria.csv (Thursday).
 % step10b export: S pqn 1.2404 / 1.2826 / 1.2706, ddqn 0.7756 / 0.8014 / 0.8367 (seeds 0/1/2), 3/3 pairs ordered.
 % Recheck against Thursday's export and criteria.csv before submission.
-2. Beats Double DQN at equal frames, with far fewer updates (§5.2) &
-Yes at 5M steps: S $1.26$ vs.\ $0.80$, higher in all 3 seed pairs (Fig.~1a) &
-Holds at our 5M budget, far below Atari's, with our $\varepsilon$ schedule (§3). \\
+2. Beats Double DQN at equal frames, with far fewer updates (Sec.~5.2) &
+Yes at 5M steps: $S = 1.26$ vs.\ $0.80$, higher in all 3 seed pairs (\cref{fig:results}a) &
+Holds at our 5M budget, far below Atari's, with our $\varepsilon$ schedule (\cref{sec:impl}). \\
+% Step 12c: S pqn = results/analysis/criteria.csv ablation_ln_S S_arm_mean 1.2646; ddqn from results/data/cand5m_ddqn
+% episodes (0.7756/0.8014/0.8367, mean 0.8046); PQN min 1.2404 > DDQN max 0.8367.
 % 3. Paper: §5.1 + Fig. 5a (Baird's counterexample, "designed to cause TD to diverge"); §3.2 (LN stabilizes); Fig. 6a (LN ablation, Atari score).
 % Ours: step 08a: S 1.26 vs 0.86, all 3 seed pairs (Fig. 2a). max|Q| raw 1,361-1,465 in all 6 cand5m runs (bound 3,200 with stage
 % bonuses). step07b stress: also no divergence without LN *and* without clipping (1M, 2 seeds, max|Q| <= 1,113).
 % Omar (N5): on Thursday the max|Q| numbers switch to results/analysis/diagnostics.csv, metric q_abs_max, for pqn and
 % pqn_noln; the values above come from runs/ and are not official.
-3. Without LayerNorm, TD can diverge (§3.2; §5.1, Fig.~5a) &
-LayerNorm helps learning (S $1.26$ vs.\ $0.86$, Fig.~2a), but no run diverged without it, even without clipping. $\max|Q|$ stayed near 1{,}400 in all 6 runs &
+3. Without LayerNorm, TD can diverge (Sec.~3.2; Sec.~5.1, Fig.~5a) &
+LayerNorm helps learning ($S = 1.26$ vs.\ $0.86$, \cref{fig:ablation}a), but no run diverged without it. The largest $|Q|$ stayed between 1{,}361 and 1{,}465 in all 6 runs &
+% Step 12c: results/analysis/diagnostics.csv train_log q_abs_max, pqn 1361-1437, pqn_noln 1420-1465; nonfinite_updates = 0.
 Fig.~5a is Baird's counterexample, built to diverge. Mario with Adam, scaled rewards and a 5M budget likely stays in a stable regime. \\
-% 4. Paper: Table 5 "Atari Hyperparameters", Appendix E, p. 41 of arXiv:2407.04811v6 (Omar, Q5): MAX_GRAD_NORM 10.
-% Ours: PROJECT_LOG step07b: removing clipping changed neither stability nor learning; median pre-clip norm 12-30 with or without.
-4. Gradient clipping at norm 10 is part of the recipe (Table~5) &
-Clipping made no visible difference to stability or learning (stress test, 1M steps, 2 seeds) &
-Likely Adam: rescaling a gradient by a constant barely changes Adam's normalized step. \\
-% 5. Authors' code: reward_clip: True (pqn_atari.yaml l.22; PROJECT_LOG step03a decisions). Not stated in the paper text.
-% Ours: reward_scale 1/15 (summary.json configs). Rewards -30..+12, +500 per stage (step01). At scale 1.0 the
-% pre-clip gradient norm was 1e3-1e4, so every update was clipped (step03b; results/smoke/SUMMARY.md §1).
-5. Rewards clipped to $[-1, 1]$ (authors' code, not the paper text) &
-We scale rewards by $1/15$. At scale 1, every update hit the gradient clip &
-Positive scaling keeps the greedy policy. Clipping would erase the $+500$ stage bonus, Mario's main signal. \\
 % 6. Paper: §5.5 "Varying lambda", Fig. 6c, Atari-10: "lambda = 0.65 performs the best by a significant margin".
 % Ours: Abdou's criteria.csv (pending; branch abdou/lambda-sweep has lambda_sweep_verdicts.csv, not yet merged).
-6. $\lambda = 0.65$ is best ``by a significant margin'' (§5.5, Fig.~6c) &
-\emph{pending} (Abdou, \texttt{criteria.csv}; Fig.~3a) &
-\emph{pending} \\
+4. $\lambda = 0.65$ is best ``by a significant margin'' (Sec.~5.5, Fig.~6c) &
+Mostly yes: $\lambda = 0.65$ beat $\lambda = 0$, 0.35, 0.9 and 1, and tied with 0.5 (\cref{fig:variations}a) &
+The value carries over from Atari to Mario, but our rule could not separate it from 0.5 at 3 seeds. \\
+% Step 12c: results/analysis/criteria.csv rows expB_lambda0/035/050/090/100 verdicts.
 % 7. Wording from Omar (Q14); Selim matches §7.2 to it. Verdict: pre-registered f thresholds on the official var_lnplace
 % runs, from criteria.csv (Thursday). "No arm diverged": check nonfinite_updates in diagnostics.csv before submission.
-7. Only the final-layer weights affect TD stability in wide LayerNorm networks (§3.2, Thm.~2); the paper puts LN after every layer and never tests final-layer-only LN &
-\emph{pending} (\texttt{criteria.csv}; Fig.~3b): does LN before the last layer alone recover the performance gain? &
+5. Only the final-layer weights affect TD stability in wide LayerNorm networks (Sec.~3.2, Thm.~2); the paper puts LayerNorm after every layer and never tests it on the final layer alone &
+LayerNorm on the dense layer alone recovered 65\% of the full gain; on the convolutional layers alone, 1\% (\cref{fig:variations}b) &
 Thm.~2 assumes $\ell_2$ regularization and a wide network; our runs have neither. The theory is about stability, $S$ measures performance, and no arm diverged. \\
+% Step 12c: results/analysis/criteria.csv var2_gap_ln_dense f = 0.650991, var2_gap_ln_conv f = 0.009940.
 \bottomrule
 \end{tabular}

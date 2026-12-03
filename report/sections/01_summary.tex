@@ -1,13 +1,28 @@
-% Owner: Omar | Budget: 0.9 page | Figures/tables: none; equations: TD stability condition (Thm 1, in words +
-% one line), Q(x) = w^T sigma(LN(Mx)) (Eq. 5), the lambda-return.
-% Replace the draft box with prose (docs/writing_style.md). Cite as \parencite[§3]{gallici2025pqn}.
+% Owner: Omar | Budget: 0.9 page | First full draft (step 12c). Course framing: Lectures 10, 11, 14-15.
 \section{Paper summary}\label{sec:summary}
-\prose{0.86}{Omar}{\begin{itemize}
-\item The problem: off-policy TD with function approximation can diverge (the deadly triad, Lecture 11; \cite{sutton2018rl}). DQN \parencite{mnih2015dqn}
-  patches this with a target network and replay buffer, which cost memory and wall-clock time.
-\item The core idea: LayerNorm \parencite{ba2016layernorm} (+ $\ell_2$) makes TD provably stable, so both can be removed \parencite[§3; Thm 1,
-  Thm 2; Eq. 5]{gallici2025pqn}.
-\item The algorithm: online Q($\lambda$) with many parallel envs (Algorithm 1, $\lambda$-return).
-\item Assumptions: wide final layer, LN placement, on-policy-ish data from parallel envs. State them, because
-  §7.2 tests one of them.
-\end{itemize}}
+
+Q-learning learns the value of each action from its own estimates, and this is what makes deep versions of it fragile.
+In Q-learning, the target for $Q(s_t, a_t)$ is $r_t + \gamma \max_a Q(s_{t+1}, a)$, a bootstrapped estimate rather than a measured return \parencites[Sec.~6.5]{sutton2018rl}{lec10}. % src: Sutton and Barto (2018), Sec. 6.5 (Q-learning target)
+Combining bootstrapping with function approximation and off-policy data forms the ``deadly triad'', under which TD learning can diverge \parencites[Sec.~11.3]{sutton2018rl}{lec11}.
+DQN keeps deep Q-learning stable with two patches: a target network, a slowly updated copy that provides the targets, and a replay buffer of past transitions \parencite{mnih2015dqn,lec14,lec15}.
+Double DQN further reduces overestimation by choosing the next action with the online network and evaluating it with the target network \parencite{vanhasselt2016ddqn,lec15}.
+Both patches cost time and memory, and the target network slows the spread of new information.
+
+Gallici et al.\ (\citeyear{gallici2025pqn}) argue that normalization can replace both patches.
+Their Theorem~1 states, in words, that TD is stable when two terms of its update are bounded: an off-policy term and a term from the network's nonlinearity \parencite[Sec.~3]{gallici2025pqn}. % src: Gallici et al. (2025), Sec. 3, Theorem 1
+LayerNorm \parencite{ba2016layernorm} rescales each layer's activations to zero mean and unit variance, which bounds both terms.
+Theorem~2 studies the network % src: Gallici et al. (2025), Theorem 2, Eq. 5
+\begin{equation}
+  Q(x) = w^{\top} \sigma\bigl(\mathrm{LayerNorm}(M x)\bigr),
+  \label{eq:pqnnet}
+\end{equation}
+with input $x$, weights $M$, nonlinearity $\sigma$ and final-layer weights $w$ \parencite[Eq.~5]{gallici2025pqn}. % src: Gallici et al. (2025), Eq. 5
+It shows that, as the layer grows wide and with $\ell_2$ regularization on $w$, the nonlinear term vanishes and the off-policy term is controlled. % src: Gallici et al. (2025), Sec. 3.2, Theorem 2
+Only the final-layer weights then affect stability \parencite[Sec.~3.2]{gallici2025pqn}.
+
+The resulting algorithm, PQN (parallelized Q-network), drops both the target network and the replay buffer \parencite[Alg.~1]{gallici2025pqn}.
+It collects short rollouts from many parallel environments, computes $\lambda$-returns backward over each rollout (\cref{eq:lambda}), and takes several epochs of minibatch steps on them.
+Since the data come from the current policy with $\varepsilon$-greedy exploration, they are close to on-policy.
+The theory rests on three assumptions: a wide final layer, $\ell_2$ regularization, and LayerNorm in the right place. % src: Gallici et al. (2025), Sec. 3.2 (Theorem 2 assumptions)
+Our network is the narrow starter network and has no $\ell_2$ term, so our conclusions are empirical rather than guaranteed by the theorems. % src: runs/cand5m_pqn/ln_on/0/summary.json config.l2_final = 0.0; src/pqn_net.py (512-unit dense layer)
+\Cref{sec:lnplace} tests the third assumption directly.

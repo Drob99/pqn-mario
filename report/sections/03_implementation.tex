@@ -1,16 +1,37 @@
-% Owner: Omar | Budget: 1.0 page | Table 0 (tables/hyperparams.tex, written by hand): hyperparameters, ours
-% vs. PQN Table 5, with the reason for each change.
+% Owner: Omar | Budget: 1.0 page | First full draft (step 12c). Table 0 (tables/hyperparams.tex, by hand).
+% Values: runs/cand5m_pqn/ln_on/0/summary.json config; paper values: arXiv:2407.04811v6, App. E, Table 5, p. 41.
 \section{Implementation}\label{sec:impl}
-\prose{0.68}{Omar}{\begin{itemize}
-\item Architecture (starter CNN + previous-action branch, LN per pixel over channels after each conv and after
-  the 512 layer), rollout (16 envs), $\lambda$-returns, loss, $\varepsilon$ schedule.
-\item Changes for Mario, each with its reason: reward scale 1/15, 8 epochs, $\varepsilon$ over 300k steps,
-  life-loss as terminal, truncation bootstrapped, PyTorch default init.
-\item \Cref{tab:hyper}.
-\item Reward: the starter course reward (stage bonus 500). No extra shaping.
-\end{itemize}}
+
+We kept the starter's network and reward, and changed only what PQN requires and what Mario forced us to change.
+The network is the starter's Q-network: three convolutional layers with 64 channels each, a dense layer of 512 units, and a one-hot input for the previous action. % src: src/pqn_net.py (Conv2d 64/64/64, Linear 512); starter/ddqn.py MarioQNet
+We added LayerNorm after each convolutional layer, normalizing the 64 channels at every pixel, and after the dense layer, as in \cref{eq:pqnnet}. % src: src/pqn_net.py ChannelLayerNorm(64), nn.LayerNorm(512)
+The output layer has no normalization, and all weights use PyTorch's default initialization.
+
+Each update starts from a rollout of 32 steps in each of 16 parallel environments, or 512 transitions. % src: runs/cand5m_pqn/ln_on/0/summary.json config.num_steps, num_envs
+We compute the $\lambda$-return of \cref{eq:lambda} backward over the rollout, with $\gamma = 0.99$ and $\lambda = 0.65$. % src: runs/cand5m_pqn/ln_on/0/summary.json config.gamma, lam
+The loss is half the mean squared error between $Q(s_t, a_t)$ and $G^{\lambda}_t$, minimized with Adam over 8 epochs of 4 minibatches. % src: src/pqn.py (0.5 * F.mse_loss, torch.optim.Adam); config.num_epochs, num_minibatches
+As in the starter code, a lost life ends the return, so its target is the reward alone.
+An episode that reaches stage 2-1 is cut off to protect the held-out stage, and its target is bootstrapped, because the cut is ours and not the game's.
+Actions are $\varepsilon$-greedy, with $\varepsilon$ falling linearly from 1.0 to 0.05 over the first 300k environment steps. % src: runs/cand5m_pqn/ln_on/0/summary.json config.eps_start, eps_finish, eps_decay_steps
+
+The reward is the starter's course reward without extra shaping, scaled by $1/15$ for learning. % src: runs/cand5m_pqn/ln_on/0/summary.json config.reward_scale
+Most steps give between $-30$ and $+12$, but clearing a stage gives a bonus of $+500$. % src: results/smoke/SUMMARY.md; runs/cand5m_pqn/ln_on/0/summary.json config.r_max_raw
+At scale 1, every update in our pilot runs hit the gradient clip, so we scaled the reward down. % src: results/smoke/SUMMARY.md, section 1 ("At reward scale 1.0, every update is gradient-clipped")
+Scaling by a positive constant leaves the greedy policy unchanged, unlike clipping, which would remove the stage bonus.
+We report all Q-values in unscaled reward units.
+
+\Cref{tab:hyper} compares our values with those of the paper and gives the reason for each change.
+Most changes follow from running the emulator on the CPU, with 16 environments instead of 128. % src: tables/hyperparams.tex
+We raised the number of epochs from 2 to 8 after short pilot runs in which $E = 2$ never cleared stage 1-1. % src: results/smoke/overnight.md rows ln_on_rs15/0,1 (share clearing 1-1 = 0.0 at 1M steps)
+At the full budget, however, $E = 2$ did as well as $E = 8$ (\cref{sec:epochs}). % src: results/analysis/criteria.csv row expC_epochs2 verdict
+
 \begin{table}[htbp]
   \centering
-  \caption{Hyperparameters: ours vs.\ PQN Table~5 (Atari), with the reason for each change.}\label{tab:hyper}
+  \caption{Hyperparameters of PQN: the paper's Atari values and ours.}\label{tab:hyper}
+  \small
   \input{tables/hyperparams}
 \end{table}
+
+We measure learning with two metrics.
+The main one, $S$, is the number of stages cleared per training episode, averaged over the last 500k environment steps. % src: scripts/analyse_cand5m.py facts (S, last 500k)
+The second, the clear share, is the fraction of training episodes that clear stage 1-1, over the same window.

@@ -73,7 +73,7 @@
 \usepackage[style=authoryear,maxcitenames=2,uniquelist=false,uniquename=init,giveninits=true,backend=biber,
   doi=true,eprint=true,url=false,isbn=false,useprefix=true]{biblatex}   % useprefix: "van Hasselt et al.", sorted under V
 \renewcommand*{\nameyeardelim}{\addcomma\space}
-\addbibresource{refs.bib}
+\addbibresource{references.bib}   % step 12c: the report's reference list (refs.bib is no longer used)
 
 % ---------- links and cross-references (hyperref, then cleveref) ----------
 \usepackage[colorlinks=true,linkcolor=Slate,citecolor=Slate,urlcolor=Slate]{hyperref}
@@ -83,21 +83,24 @@
 \title{\color{Slate}Simplifying Temporal Difference Learning for Super Mario Bros:\\
   PQN Without Target Networks or Replay}   % working title (Omar)
 \subtitle{CS224 Introduction to Reinforcement Learning, KAUST, Fall 2026}
-\author{Omar \and Muhammet \and Abdou \and Selim \and Ans}   % full names: each member checks their own
+\author{Omar Bahaeldin Abdalla \and Muhammet Annayev \and Abdou Ben Romdhane \and Salim Ksous \and Ans Rehman}   % full names: each member checks their own
 \date{}
 \titlehead{\vspace*{-7ex}}   % KOMA leaves a tall empty band above the title; 8 pages cannot spare it
-\publishers{\small\url{https://github.com/Drob99/pqn-mario}}
 \addtokomafont{title}{\rmfamily\bfseries}
 \addtokomafont{subtitle}{\normalsize\rmfamily\color{Ink}}
 \addtokomafont{author}{\normalsize}
-\addtokomafont{publishers}{\normalsize}
 
 \begin{document}
 \maketitle
 \vspace{-4ex}
 \begin{abstract}
-\prose{0.07}{Omar}{Abstract, at most 120 words: the problem, PQN in one sentence, our setting (Mario, 5M env
-steps, 3 seeds), the main result vs.\ DDQN, the ablation verdict, and the most surprising finding.}
+% Owner: Omar. At most 120 words. Numbers: results/analysis/criteria.csv, results/run_hardware.csv, results/heldout/summary.csv.
+Can deep Q-learning on Super Mario Bros.\ drop the target network and replay buffer?
+We trained PQN, which replaces both with LayerNorm and parallel environments, against the starter's Double DQN for 5M steps with 3 seeds.\footnote{Code and data: \url{https://github.com/Drob99/pqn-mario}.} % src: runs/*/summary.json total_env_steps
+PQN cleared 1.26 stages per training episode against 0.80, and trained about eight times faster in wall-clock time. % src: results/analysis/criteria.csv ablation_ln_S S_arm_mean; DDQN episodes.csv.gz (0.8046); results/run_hardware.csv (7.60)
+Removing LayerNorm lowered learning but caused no divergence. % src: results/analysis/criteria.csv ablation_ln; results/analysis/diagnostics.csv nonfinite_updates
+The paper's $\lambda = 0.65$ transferred, and LayerNorm on the final hidden layer alone recovered 65\% of its gain. % src: results/analysis/criteria.csv expB_lambda*, var2_gap_ln_dense f
+On the held-out stage 2-1, PQN went further than DDQN, but no agent cleared it. % src: results/heldout/summary.csv
 \end{abstract}
 
 \input{sections/01_summary}

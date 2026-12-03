@@ -1,6 +1,19 @@
-% Owner: Abdou | Budget: 0.5 page | Fig. 3a, Table 2 rows (lambda sweep).
+% Owner: Abdou | Budget: 0.5 page | First full draft: Omar (step 12c). Every number has a "% src" comment.
 \subsection{\texorpdfstring{$\lambda$}{lambda} sweep}\label{sec:lambda}
-\prose{0.36}{Abdou}{\begin{itemize}
-\item ``We swept $\lambda$ over \{0, 0.35, 0.5, 0.65, 0.9, 1\} because \ldots'': prediction, criterion,
-  verdicts, \cref{fig:variations}a.
-\end{itemize}}
+
+We varied $\lambda$ because we observed that PQN's value of 0.65 was tuned on Atari, while Mario's reward arrives partly as rare, large stage bonuses. % src: runs/cand5m_pqn/ln_on/0/summary.json config.lam; results/smoke/SUMMARY.md (stage bonus)
+The $\lambda$-return, a weighted mix of one-step and multi-step targets \parencite[Ch.~12]{sutton2018rl}, decides how far such a bonus propagates in one update. % src: Sutton and Barto (2018), Ch. 12
+PQN computes it backward over each rollout, as in Peng's Q($\lambda$) \parencite{peng1996qlambda,kozuno2021peng}: % src: Gallici et al. (2025), Alg. 1; Peng and Williams (1996); Kozuno et al. (2021)
+\begin{equation}
+  G^{\lambda}_t = r_t + \gamma \bigl[ \lambda\, G^{\lambda}_{t+1} + (1-\lambda) \max_{a} Q(s_{t+1}, a) \bigr].
+  \label{eq:lambda}
+\end{equation}
+With $\lambda = 0$ this is the one-step Q-learning target, and with $\lambda = 1$ it is the return truncated at the end of the 32-step rollout. % src: runs/cand5m_pqn/ln_on/0/summary.json config.num_steps
+We tested $\lambda \in \{0, 0.35, 0.5, 0.9, 1\}$ against 0.65 and predicted that no value would beat 0.65, which would beat 0 and 1. % src: docs/preregistration.md (f)
+
+The prediction held, and 0.65 was at least as good as every other value. % src: results/analysis/criteria.csv rows expB_lambda* (no row "beats 0.65")
+As \cref{fig:variations}a shows, $S$ peaked at $\lambda = 0.65$ with 1.26, and fell to 0.87 at $\lambda = 0$ and 0.52 at $\lambda = 1$. % src: results/analysis/criteria.csv rows expB_lambda0 (0.867593), expB_lambda100 (0.516722), S_ref_mean 1.264576
+By our rule, 0.65 beat $\lambda = 0$, 0.35, 0.9 and 1, while $\lambda = 0.5$ reached 1.18 and could not be separated from it. % src: results/analysis/criteria.csv rows expB_lambda* verdict; expB_lambda050 S_arm_mean 1.182753
+The drop at $\lambda = 1$ was the largest, with a seed range of 0.37 to 0.65. % src: results/analysis/criteria.csv row expB_lambda100 S_arm_min/max
+This suggests that full multi-step targets were too noisy, while one-step targets propagated the stage bonus too slowly.
+An independent rerun of $\lambda = 0.35$, 0.5, 0.9 and 1 on another machine gave the same four verdicts. % src: results/replication/abdou/results/analysis/lambda_sweep_verdicts.csv verdict column

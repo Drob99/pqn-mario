@@ -1601,3 +1601,33 @@ supplementary `ddqn_g099` isolates the discount, because PQN uses γ = 0.99.
   - Step 12c regenerates the file with ddqn_g099.
 - **ddqn_g099 (56941287) at 04:03.** All 3 tasks RUNNING, at 4.49M / 4.39M / 4.08M env steps. ETA about
   05:10 / 05:25 / 06:10. Not exported.
+
+## step12c — ddqn_g099 in, data freeze, first full report draft (2026-12-03)
+
+- **ddqn_g099 (56941287).** 3/3 tasks COMPLETED 0:0 (ended 05:09 / 05:20 / 06:10). Each: final.pt, 5,000,000 env steps,
+  γ 0.99 in the saved config, 0 guard events, no non-finite value in episodes.csv. Seed 2 recorded git_commit df0ce2f,
+  seeds 0-1 b500e9a; the diff between them touches no src/, starter/ or training script.
+  - Export: `scripts/export_data.py`'s unchanged `export()` with EXPERIMENTS set to ('ddqn_g099',) at runtime (the tuple
+    does not list it; scripts/ was outside the step's files). Round trip byte-identical. summary.json committed like
+    every other run (Omar approved).
+- **Held-out 2-1 for ddqn_g099, once** (§k with §d/§j): final.pt only, K = 10, same no-ops, 1 thread per worker,
+  3 workers; `eval_heldout.py` functions unchanged, ddqn_g099 registered as ('ddqn_g099', 'final') at runtime.
+  - Every episode: max_x 40-41, 2,005 steps (the game timer; no stall kill on the evaluation env), 0 completions.
+    Below the random policy (446.7). Supplementary, never used to choose anything.
+  - summary.csv regenerated from both per-episode files with a new last column `role` (main / supplementary); the
+    151 earlier rows are unchanged. heldout_2-1.csv unchanged (same sha256).
+- **criteria.csv (official).** Every row equals the 11i/12a dry runs; new row suppl_ddqn_g099: S 0.7278
+  (0.6967-0.7866) vs PQN 1.2646. §k prediction (PQN > ddqn_g099) held. DDQN at γ 0.99 is below DDQN at γ 0.9 (0.8046).
+- **diagnostics.csv / run_hardware.csv**: ddqn_g099 rows added (222 / 39 rows); old rows unchanged; batch sha256 same.
+- **Fig. 1b** (Omar approved, outside the file list): held-out 2-1 max_x vs checkpoint env steps from summary.csv,
+  seed mean with min-max band, final-only conditions as points, random policy line; test added. No "data pending" left.
+  Figure text checked with ghostscript (pdftotext is not installed): paper names only.
+- **GitHub sweep before the freeze.** No PR or branch changed since 12b (04:03). Branches ahead of main: abdou/analysis,
+  abdou/lambda-sweep, selim/ln-placement, all from Dec 2 morning, all superseded by the replication PRs (#6, #13, #14);
+  not merged. No issues; nothing asked for a decision.
+- **DATA FREEZE AT 83384c96320398a0591bb2be61240094a8ecbee7** (PR #18). 13/13 test files on the merge result.
+- **First full draft** (all sections; owners revise their own): report/sections/*.tex, tables, main.tex,
+  report/references.bib (only the eight works of the prompt + 5 lecture entries; refs.bib no longer used).
+  - Claims table: Ans's rows kept; rows "gradient clipping" and "reward clipping" dropped (evidence not in the freeze
+    files / claim only in the authors' code, which the reference list cannot cite).
+  - 8 pages before the references (9 with them); lint 0 problems; compiled PDF in report/draft/report_draft_v1.pdf.
