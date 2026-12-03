@@ -5,6 +5,7 @@ distinct style, and (2) the script must turn known logs into known numbers, and 
 Run: PYTHONPATH="starter:." python tests/test_figures.py   (Windows: "starter;.")
 """
 import contextlib
+import csv
 import gzip
 import io
 import re
@@ -99,6 +100,63 @@ def test_fig1a_ddqn_g099() -> None:
         print('  Fig. 1a: ddqn_g099 skipped with "data pending" when missing; drawn WarmGrey/--/x when present')
 
 
+HELDOUT_FIELDS = ['condition', 'seed', 'checkpoint', 'checkpoint_env_steps', 'n_episodes', 'max_x_mean',
+                  'max_x_min', 'max_x_max', 'completion_rate', 'role']
+
+
+def write_heldout(path: Path, values: dict, random: float = 300.0) -> None:
+    """values: {cond: {seed: {env_steps: max_x_mean}}} -> a summary.csv like results/heldout/summary.csv."""
+    rows = [{'condition': c, 'seed': s, 'checkpoint': f'{c}/{s}/{k}.pt', 'checkpoint_env_steps': k,
+             'n_episodes': 10, 'max_x_mean': v, 'max_x_min': v, 'max_x_max': v, 'completion_rate': 0, 'role': 'main'}
+            for c, seeds in values.items() for s, steps in seeds.items() for k, v in steps.items()]
+    rows.append({'condition': 'random', 'seed': '', 'checkpoint': '', 'checkpoint_env_steps': '', 'n_episodes': 10,
+                 'max_x_mean': random, 'max_x_min': random, 'max_x_max': random, 'completion_rate': 0, 'role': 'main'})
+    with path.open('w', encoding='utf-8', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=HELDOUT_FIELDS)
+        w.writeheader()
+        w.writerows(rows)
+
+
+# pqn and ddqn: two checkpoints per seed (a curve); ddqn_g099: final only (a point at 5M).
+HELDOUT_VALUES = {'pqn': {0: {1000: 100, 2000: 400}, 1: {1000: 200, 2000: 500}, 2: {1000: 300, 2000: 900}},
+                  'ddqn': {s: {1000: 50, 2000: 60} for s in (0, 1, 2)},
+                  'ddqn_g099': {0: {5_000_000: 40}, 1: {5_000_000: 41}, 2: {5_000_000: 42}}}
+
+
+def test_fig1b_heldout() -> None:
+    """Fig. 1b: seed mean (of each seed's episode mean) with the min-max band at matching checkpoints; a
+    final-only condition as a point at its step with a min-max bar; the random policy as a horizontal line;
+    paper names only; seeds evaluated at different steps are rejected."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / 'summary.csv'
+        write_heldout(path, HELDOUT_VALUES, random=300.0)
+        curves, random = mf.heldout_curves(path)
+        assert random == 300.0 and list(curves) == ['pqn', 'ddqn', 'ddqn_g099']
+        mean, lo, hi = mf.band(curves['pqn'][1])
+        assert list(curves['pqn'][0]) == [1000, 2000] and list(mean) == [200, 600] and list(hi) == [300, 900]
+        fig, ax = plt.subplots()
+        mf.heldout_panel(ax, path)
+        lines = {l.get_label(): l for l in ax.lines}
+        assert np.allclose(lines[mf.STYLE['pqn'][0]].get_ydata(), [200, 600])
+        assert list(lines['random policy'].get_ydata()) == [300.0, 300.0]
+        g = [c for c in ax.containers if c.get_label() == mf.STYLE['ddqn_g099'][0]][0]  # errorbar container
+        assert np.allclose(g.lines[0].get_xydata(), [[5.0, 41.0]])
+        assert (ax.get_xlabel(), ax.get_ylabel()) == ('Environment steps', 'Max x-position on 2-1')
+        legend = ax.get_legend_handles_labels()[1]
+        assert sorted(legend) == sorted([mf.STYLE[c][0] for c in mf.FIG1B] + ['random policy']), legend
+        assert not [l for l in legend if re.search(r'pqn_|ddqn_|cand5m|var_', l)], legend
+        plt.close(fig)
+        bad = {**HELDOUT_VALUES, 'ddqn': {0: {1000: 50}, 1: {1000: 50}, 2: {1500: 50}}}
+        write_heldout(path, bad)
+        try:
+            mf.heldout_curves(path)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError('seeds with different checkpoint steps were accepted')
+    print('  Fig. 1b: seed mean + min-max band, final-only as a point, random line, paper names')
+
+
 def test_runs_on_synthetic_csv() -> None:
     """pqn seeds clear 1, 1, 2 stages, pqn_noln 0, pqn_epochs2 0.5: final S must be exactly that, all three
     PDFs must be written, and a wrong reference must raise."""
@@ -109,7 +167,9 @@ def test_runs_on_synthetic_csv() -> None:
         for cond, values in known.items():
             for seed, stages in zip(mf.CFG.seeds, values):
                 write_run(tmp / 'data' / mf.PATHS[cond] / str(seed), stages, rng)
-        mf.main(data_dir=tmp / 'data', fig_dir=tmp / 'pdf', preview_dir=tmp / 'png', reference=known)
+        write_heldout(tmp / 'heldout.csv', HELDOUT_VALUES)
+        mf.main(data_dir=tmp / 'data', fig_dir=tmp / 'pdf', preview_dir=tmp / 'png', reference=known,
+                heldout=tmp / 'heldout.csv')
         for name in ('fig1_results', 'fig2_ablation', 'fig3_variations'):
             assert (tmp / 'pdf' / f'{name}.pdf').stat().st_size > 1000, name
             assert (tmp / 'png' / f'{name}.png').exists(), name
@@ -125,7 +185,8 @@ def test_runs_on_synthetic_csv() -> None:
 
 
 if __name__ == '__main__':
-    for test in (test_palette_matches_report, test_style_table, test_fig1a_ddqn_g099, test_runs_on_synthetic_csv):
+    for test in (test_palette_matches_report, test_style_table, test_fig1a_ddqn_g099, test_fig1b_heldout,
+                 test_runs_on_synthetic_csv):
         test()
         print('passed', test.__name__)
     print('FIGURE_TESTS_OK')

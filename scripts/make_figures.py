@@ -7,6 +7,7 @@ Style: colors and line styles from report/palette.md (via scripts/palette.py); s
 frameless legend below the panels.
 Run: PYTHONPATH="starter:." python scripts/make_figures.py
 """
+import csv
 import gzip
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,7 +17,7 @@ matplotlib.use('Agg')  # headless: no window, files only
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import font_manager
-from matplotlib.ticker import LogLocator, NullFormatter, ScalarFormatter
+from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter, ScalarFormatter
 
 from scripts.palette import LINESTYLE, PALETTE, STYLE
 
@@ -45,6 +46,8 @@ PATHS = {'pqn': 'cand5m_pqn/ln_on', 'pqn_noln': 'cand5m_pqn/ln_off', 'ddqn': 'ca
          'pqn_epochs2': 'var_epochs/e2', 'pqn_epochs4': 'var_epochs/e4'}
 # Fig. 1a: ddqn_g099 (gamma = 0.99) sits next to ddqn as the gamma confound check for §4 (Omar).
 FIG1A = ('pqn', 'ddqn', 'ddqn_g099')
+FIG1B = FIG1A  # Fig. 1b: the same three conditions on held-out 2-1 (results/heldout/summary.csv)
+HELDOUT = REPO / 'results' / 'heldout' / 'summary.csv'
 LAMBDA = {'pqn_lambda0': 0.0, 'pqn_lambda035': 0.35, 'pqn_lambda050': 0.5, 'pqn': 0.65,
           'pqn_lambda090': 0.9, 'pqn_lambda100': 1.0}
 # Step 08a (PROJECT_LOG.md), final S for seeds 0 / 1 / 2. Replaced by results/analysis/criteria.csv in ans-04.
@@ -164,12 +167,46 @@ def save(fig, axes, name: str, fig_dir: Path, preview_dir: Path) -> None:
     plt.close(fig)
 
 
-def fig1(data: dict, fig_dir: Path, preview_dir: Path) -> None:
-    """(a) training S, pqn vs ddqn and ddqn_g099 (FIG1A).
-    (b) held-out 2-1 max_x: placeholder until results/heldout/summary.csv."""
+def heldout_curves(summary_csv: Path) -> tuple[dict, float]:
+    """summary.csv (one row per condition, seed, checkpoint) -> ({cond: (steps (n,), [max_x_mean (n,) per seed])},
+    the random policy's max_x_mean). Each seed value is already that seed's 10-episode mean; every seed of a
+    condition must have the same checkpoint steps, so the seed mean is taken at matching steps."""
+    with summary_csv.open(encoding='utf-8', newline='') as f:
+        rows = list(csv.DictReader(f))
+    (random,) = [float(r['max_x_mean']) for r in rows if r['condition'] == 'random']
+    curves = {}
+    for c in FIG1B:
+        per_seed = [{int(r['checkpoint_env_steps']): float(r['max_x_mean']) for r in rows
+                     if r['condition'] == c and r['seed'] == str(s)} for s in CFG.seeds]
+        assert all(per_seed), f'{c}: a seed has no held-out rows in {summary_csv}'
+        steps = sorted(per_seed[0])
+        assert all(sorted(d) == steps for d in per_seed), f'{c}: seeds were evaluated at different steps'
+        curves[c] = (np.array(steps), [np.array([d[k] for k in steps]) for d in per_seed])
+    return curves, random
+
+
+def heldout_panel(ax, summary_csv: Path) -> None:
+    """Held-out 2-1 max_x vs checkpoint env steps: mean over seeds with the min-max band; a condition with only
+    its final checkpoint is a point with a min-max bar; the random policy is a horizontal reference line."""
+    curves, random = heldout_curves(summary_csv)
+    for c, (steps, per_seed) in curves.items():
+        if len(steps) == 1:
+            label, color, _, marker = STYLE[c]
+            mean, lo, hi = band(per_seed)
+            ax.errorbar(steps / 1e6, mean, yerr=[mean - lo, hi - mean], color=color, marker=marker, ls='none',
+                        capsize=2, label=label)
+        else:
+            plot_band(ax, steps / 1e6, per_seed, c)
+    ax.axhline(random, color=PALETTE['Slate'], lw=0.8, label='random policy')
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f'{v:g}M'))
+    ax.set(xlabel='Environment steps', ylabel='Max x-position on 2-1')
+
+
+def fig1(data: dict, fig_dir: Path, preview_dir: Path, heldout: Path = HELDOUT) -> None:
+    """(a) training S, pqn vs ddqn and ddqn_g099 (FIG1A). (b) held-out 2-1 max_x (heldout_panel)."""
     fig, axes = plt.subplots(1, 2, figsize=(CFG.width_cm * CM, 5.5 * CM))
     curves_S(axes[0], data, FIG1A)
-    pending(axes[1], 'held-out 2-1 max_x (results/heldout/summary.csv)')
+    heldout_panel(axes[1], heldout)
     save(fig, axes, 'fig1_results', fig_dir, preview_dir)
 
 
@@ -235,10 +272,12 @@ def check_table(data: dict, reference: dict) -> None:
 
 
 def main(data_dir: Path = REPO / 'results' / 'data', fig_dir: Path = REPO / 'report' / 'figures',
-         preview_dir: Path = REPO / 'results' / 'figures', reference: dict = REFERENCE_S) -> None:
+         preview_dir: Path = REPO / 'results' / 'figures', reference: dict = REFERENCE_S,
+         heldout: Path = HELDOUT) -> None:
     setup_style()
     data = {c: load_condition(c, data_dir) for c in PATHS}
-    for make in (fig1, fig2, fig3):
+    fig1(data, fig_dir, preview_dir, heldout)
+    for make in (fig2, fig3):
         make(data, fig_dir, preview_dir)
     check_table(data, reference)
 
