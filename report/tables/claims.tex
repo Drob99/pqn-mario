@@ -20,8 +20,9 @@ $7.6\times$ faster ($6.6$--$8.3\times$ across seeds): 963 vs.\ 127 environment s
 The paper credits its speed to environments vectorized on the GPU (Sec.~2.3). Mario's emulator runs on the CPU, with 16 environments on 12 cores, against 1 environment on 4 cores for DDQN. \\
 % Step 12c: results/run_hardware.csv, mean(pqn)/mean(ddqn) = 963.4/126.8 = 7.60; min(pqn)/max(ddqn) = 6.62; max(pqn)/min(ddqn) = 8.28.
 % 2. Paper: §5.2, Atari: "surpasses ... Double-DQN and Prioritised DDQN in the same number of frames", with 780k vs 12.5M updates.
-% Ours (Omar, Q4, N3): evidence is the 5M result only (Fig. 1a). §3 (not this table) says the 1M smoke failure used the
-% paper's faster eps, and that at 5M E=2 is not worse than E=8 (var_epochs/e2 S 1.2563/1.3147/1.3155). Official verdict:
+% Ours (Omar, Q4, N3): evidence is the 5M result only (Fig. 1a). The 1M smoke failure (E=2, eps over 100k)
+% was not due to eps alone: E=8 or a slower eps each gave some 1-1 clears (results/smoke/SUMMARY.md, v1 and v3).
+% At 5M, E=2 is not worse than E=8 (var_epochs/e2 S 1.2563/1.3147/1.3155). Official verdict:
 % criteria.csv (Thursday).
 % step10b export: S pqn 1.2404 / 1.2826 / 1.2706, ddqn 0.7756 / 0.8014 / 0.8367 (seeds 0/1/2), 3/3 pairs ordered.
 % Recheck against Thursday's export and criteria.csv before submission.
@@ -47,7 +48,7 @@ The value carries over from Atari to Mario, but our rule could not separate it f
 % Step 12c: results/analysis/criteria.csv rows expB_lambda0/035/050/090/100 verdicts.
 % 7. Wording from Omar (Q14); Selim matches §7.2 to it. Verdict: pre-registered f thresholds on the official var_lnplace
 % runs, from criteria.csv (Thursday). "No arm diverged": check nonfinite_updates in diagnostics.csv before submission.
-5. Only the final-layer weights affect TD stability in wide LayerNorm networks (Sec.~3.2, Thm.~2); the paper puts LayerNorm after every layer and never tests it on the final layer alone &
+5. Only the final-layer weights affect TD stability in wide LayerNorm networks \parencite[Sec.~3.2]{gallici2025pqn}; the paper puts LayerNorm after every layer and never tests it on the final layer alone &
 LayerNorm on the dense layer alone recovered 65\% of the full gain; on the convolutional layers alone, 1\% (\cref{fig:variations}b) &
 Thm.~2 assumes $\ell_2$ regularization and a wide network; our runs have neither. The theory is about stability, $S$ measures performance, and no arm diverged. \\
 % Step 12c: results/analysis/criteria.csv var2_gap_ln_dense f = 0.650991, var2_gap_ln_conv f = 0.009940.

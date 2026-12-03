@@ -1,14 +1,14 @@
 % Owner: Ans | Budget: 0.4 page | First full draft: Omar (step 12c). Every number has a "% src" comment.
 \subsection{Update epochs}\label{sec:epochs}
 
-We changed the number of update epochs $E$ because we observed, in short pilot runs, that the paper's $E = 2$ learned too slowly at our 16 environments. % src: results/smoke/overnight.md rows ln_on_rs15 vs v1_reuse; runs/cand5m_pqn/ln_on/0/summary.json config.num_epochs, num_envs
-Like PPO \parencite{schulman2017ppo,lec16,lec17,lec18,lec19,lec20}, PQN reuses each rollout for $E$ passes over its minibatches, so a larger $E$ means more updates per environment step.
-Our method uses $E = 8$, and we tested $E = 2$ and $E = 4$ against it, predicting that $E = 8$ would beat $E = 2$. % src: runs/cand5m_pqn/ln_on/0/summary.json config.num_epochs; docs/preregistration.md (g)
+We changed the number of update epochs $E$ because we observed, in short pilot runs, that the paper's $E = 2$ learned too slowly with our 16 environments. % src: results/smoke/overnight.md rows ln_on_rs15 vs v1_reuse; runs/cand5m_pqn/ln_on/0/summary.json config.num_epochs, num_envs
+Like PPO \parencite{schulman2017ppo,lec16,lec17,lec18,lec19,lec20}, PQN trains on each rollout $E$ times, so a larger $E$ gives more updates per environment step.
+Our method uses $E = 8$; we compared it with $E = 2$ and $E = 4$, and predicted that $E = 8$ would beat $E = 2$. % src: runs/cand5m_pqn/ln_on/0/summary.json config.num_epochs; docs/preregistration.md (g)
 
-The prediction failed: at the full budget, fewer epochs did as well.
+This prediction failed, since fewer epochs did as well at the full budget.
 $E = 2$ reached $S = 1.30$ (1.26--1.32) and $E = 4$ reached 1.19 (1.10--1.24), against 1.26 for $E = 8$. % src: results/analysis/criteria.csv rows expC_epochs2, expC_epochs4 S_arm_mean/min/max, S_ref_mean
 Neither difference passed the decision rule. % src: results/analysis/criteria.csv rows expC_epochs2, expC_epochs4 verdict
 Fewer epochs also saved time: $E = 2$ trained in 1.29 hours (1.14--1.52), against 1.45 (1.35--1.61) for $E = 8$. % src: results/run_hardware.csv wall_s / 3600, pqn_epochs2 and pqn
-The saving is small because the CPU emulator, not the gradient steps, limits the speed.
+The saving is small, likely because the CPU emulator limits the speed.
 \Cref{fig:variations}c shows the three settings against wall-clock time.
-This indicates that the extra reuse that helped in our short pilots was not needed at 5M steps. % src: runs/var_epochs/*/*/summary.json total_env_steps
+This suggests that the extra epochs, which helped in short pilots with a faster $\varepsilon$ decay, were not needed at 5M steps. % src: runs/var_epochs/*/*/summary.json total_env_steps
