@@ -33,23 +33,33 @@ def fake_commit(path: str, old: str, new: str) -> str:
     return git('commit-tree', tree, '-p', 'HEAD', '-m', 'fake PR (test_check_report_pr)')
 
 
+def unique_word() -> str:
+    """A word of 6+ letters that occurs exactly once in 04_results at HEAD, so the fake edits below do not depend on
+    the section's current prose (members reword it; a fixed phrase broke this test on step 13a's merge results)."""
+    text = git('show', f'HEAD:{RESULTS}')
+    prose = ' '.join(line.split('%')[0] for line in text.splitlines() if not line.lstrip().startswith(('%', '\\')))
+    return next(w for w in prose.split() if w.isalpha() and w.islower() and len(w) >= 6 and text.count(w) == 1)
+
+
 def verdicts(head: str, member: str) -> dict[str, bool]:
     return {check: ok for check, ok, _ in run_checks(git('rev-parse', 'HEAD'), head, member, do_build=False)}
 
 
 def test_one_word_change_passes() -> None:
-    head = fake_commit(RESULTS, 'Both agents trained from scratch', 'Both agents learned from scratch')
+    word = unique_word()
+    head = fake_commit(RESULTS, word, word.upper())
     assert verdicts(head, 'Muhammet') == {'(a) files': True, '(b) numbers': True, '(c) words': True,
                                          '(d) lint': True, '(e) pages': True}
     print('  one word changed by its owner: every check passes')
 
 
 def test_unsafe_changes_fail() -> None:
-    head = fake_commit(RESULTS, 'Both agents trained from scratch', 'Both agents learned from scratch')
+    word = unique_word()
+    head = fake_commit(RESULTS, word, word.upper())
     assert not verdicts(head, 'Abdou')['(a) files']  # Abdou does not own 04_results
-    head = fake_commit(RESULTS, 'PQN reached $S = 1.26$', 'PQN reached $S = 1.27$')
+    head = fake_commit(RESULTS, '$S = 1.26$', '$S = 1.27$')
     assert not verdicts(head, 'Muhammet')['(b) numbers']  # audit FAIL and "1.26" lost
-    head = fake_commit(RESULTS, 'Both agents trained from scratch', 'Both agents trained ' + 'very ' * 30 + 'slowly')
+    head = fake_commit(RESULTS, word, word + ' very' * 30)
     assert not verdicts(head, 'Muhammet')['(c) words']
     print('  other member\'s file, changed number, over the word cap: each fails its check')
 
