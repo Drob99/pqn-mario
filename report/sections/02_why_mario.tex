@@ -1,12 +1,12 @@
 % Owner: Selim | Budget: 0.4 page | First full draft: Omar (step 12c).
 \section{Why this paper for Mario}\label{sec:why}
 
-PQN targets two problems that the course's Mario task makes concrete: unstable TD learning and slow training.
+PQN targets two challenges that the course's Mario task makes concrete: the risk of unstable TD learning and slow training.
 The starter baseline needs a replay buffer and a target network, and it learns from one emulator at a time.
-PQN removes both and learns from many emulators in parallel, which promises the same learning in less wall-clock time \parencite[Sec.~1]{gallici2025pqn}.
+PQN omits both and learns from many emulators in parallel, aiming to retain sample efficiency while reducing wall-clock time \parencite[Sec.~1]{gallici2025pqn}.
 This matters for a course project, where every condition needs several seeds at a fixed step budget.
 
-PQN does not target exploration, and Mario needs little of it.
-Mario's reward is dense: the agent is rewarded for moving right at almost every step, and receives a large bonus for each stage it clears.
-A method built for hard exploration would therefore address a problem that Mario barely poses.
-We chose PQN after short pilot tests of three candidate papers, because it was the one whose central claim we could test within our compute budget.
+PQN does not target hard exploration, but the course reward gives Mario dense feedback.
+Moving right yields step rewards, and clearing a stage gives a large bonus. % src: PROJECT_LOG.md step01 reward statistics; starter/mario_env.py
+Thus, hard exploration is less central here than stable, efficient learning.
+Among three candidate papers, we chose PQN because its pilot runs produced a measurable learning signal within our compute budget, while the exploration candidates did not show their predicted effects. % src: docs/group/paper_choice_memo.pdf; PROJECT_LOG.md step04 and step06b
