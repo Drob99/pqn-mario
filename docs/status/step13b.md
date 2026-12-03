@@ -61,3 +61,4 @@ Questions for Omar:
 
 Suggested next step: step 14, fresh-clone reproducibility on a non-Ibex machine (and the CreationDate fix if approved).
 Walkthrough: docs/walkthroughs/step13b.md
+Commit:                  e99881c

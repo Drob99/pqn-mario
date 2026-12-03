@@ -163,7 +163,10 @@ def save(fig, axes, name: str, fig_dir: Path, preview_dir: Path) -> None:
     legend_below(fig, axes)
     fig.tight_layout(rect=(0, 0.1, 1, 1), pad=0.4)
     fig_dir.mkdir(parents=True, exist_ok=True), preview_dir.mkdir(parents=True, exist_ok=True)
-    fig.savefig(fig_dir / f'{name}.pdf'), fig.savefig(preview_dir / f'{name}.png', dpi=300)
+    # No CreationDate: matplotlib stamps the build time into each PDF, so a rebuild from the same data would
+    # otherwise differ in bytes (step 14: committed figures must rebuild byte-identically).
+    fig.savefig(fig_dir / f'{name}.pdf', metadata={'CreationDate': None})
+    fig.savefig(preview_dir / f'{name}.png', dpi=300)
     plt.close(fig)
 
 

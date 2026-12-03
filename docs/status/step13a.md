@@ -62,3 +62,4 @@ Questions for Omar:
 Suggested next step: apply the approved theory fixes, merge #25 after Abdou's fix, then step 13b (number audit of the
   21 GIVEN items) on the integrated PDF.
 Walkthrough: docs/walkthroughs/step13a.md
+Commit:                  1590442
