@@ -32,5 +32,5 @@ Or upload the whole `report/` folder to Overleaf and choose pdfLaTeX; Overleaf r
   tables and figures by label with `\cref{tab:...}` / `\cref{fig:...}`, never by number.
 - **Figures:** Ans's script writes `figures/<name>.pdf`. Until then a box of the planned size stands
   in its place.
-- **Citations:** `\parencite[§5.5]{gallici2025pqn}` gives "(Gallici et al., 2025, §5.5)". Keys are in
-  `refs.bib`.
+- **Citations:** `\parencite[Sec.~5.5]{gallici2025pqn}` gives "(Gallici et al., 2025, Sec. 5.5)". Keys are in
+  `references.bib`; only the works listed there may be cited.

@@ -42,8 +42,8 @@ from src.runinfo import REPO_ROOT
 RUNS = Path('/ibex/user/abdaob0b/cs224-mario/runs')  # logs and checkpoints are not in git
 SEEDS, LAST = (0, 1, 2), 500_000
 PQN_CONDITIONS = [c for c in PATHS if not c.startswith('ddqn')]
-ACT_CONDITIONS = ('pqn', 'pqn_noln', 'pqn_ln_dense', 'pqn_ln_conv', 'ddqn')
-HARDWARE_CONDITIONS = [c for c in PATHS if c != 'ddqn_g099']  # ddqn_g099 is added in step 12c
+ACT_CONDITIONS = ('pqn', 'pqn_noln', 'pqn_ln_dense', 'pqn_ln_conv', 'ddqn', 'ddqn_g099')
+HARDWARE_CONDITIONS = list(PATHS)  # every official run, ddqn_g099 included (step 12d)
 BATCH_SIZE, BATCH_LEVELS, BATCH_SEED, BATCH_EVERY = 256, ('1-1', '1-2'), 0, 8
 DIAG_FIELDS = ['condition', 'seed', 'source', 'metric', 'layer', 'value']
 HW_FIELDS = ['condition', 'seed', 'host', 'gpu', 'env_steps', 'wall_s', 'env_steps_per_s']

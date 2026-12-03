@@ -9,20 +9,21 @@ Double DQN further reduces overestimation by choosing the next action with the o
 Both patches cost time and memory, and the target network slows the spread of new information.
 
 Gallici et al.\ (\citeyear{gallici2025pqn}) argue that normalization can replace both patches.
-Their Theorem~1 states, in words, that TD is stable when two terms of its update are bounded: an off-policy term and a term from the network's nonlinearity \parencite[Sec.~3]{gallici2025pqn}. % src: Gallici et al. (2025), Sec. 3, Theorem 1
-LayerNorm \parencite{ba2016layernorm} rescales each layer's activations to zero mean and unit variance, which bounds both terms.
-Theorem~2 studies the network % src: Gallici et al. (2025), Theorem 2, Eq. 5
+Their Theorem~1 states that TD converges if its expected update has a negative-definite Jacobian, a condition they call the TD stability criterion \parencite[Sec.~3.1]{gallici2025pqn}. % src: Gallici et al. (2025), p. 5, Theorem 1; docs/checks/theorem_wording.md
+They then split this criterion into an off-policy term and a nonlinear term, and either can break it.
+LayerNorm \parencite{ba2016layernorm} rescales each layer's activations to zero mean and unit variance.
+For the network
 \begin{equation}
-  Q(x) = w^{\top} \sigma\bigl(\mathrm{LayerNorm}(M x)\bigr),
+  Q(x) = w^{\top} \sigma_{\text{post}}\bigl(\mathrm{LayerNorm}(\sigma_{\text{pre}}(M x))\bigr),
   \label{eq:pqnnet}
 \end{equation}
-with input $x$, weights $M$, nonlinearity $\sigma$ and final-layer weights $w$ \parencite[Eq.~5]{gallici2025pqn}. % src: Gallici et al. (2025), Eq. 5
-It shows that, as the layer grows wide and with $\ell_2$ regularization on $w$, the nonlinear term vanishes and the off-policy term is controlled. % src: Gallici et al. (2025), Sec. 3.2, Theorem 2
-Only the final-layer weights then affect stability \parencite[Sec.~3.2]{gallici2025pqn}.
+with input $x$, weights $M$, activations $\sigma_{\text{pre}}, \sigma_{\text{post}}$ and final-layer weights $w$, the paper bounds both terms \parencite[Eq.~5, Lemma~2]{gallici2025pqn}. % src: Gallici et al. (2025), p. 6, Eq. 5 and Lemma 2
+Their Theorem~2 adds $\ell_2$ regularization of $w$ and $M$ to the TD update, and shows that the criterion then holds above some finite layer width. % src: Gallici et al. (2025), p. 6, Theorem 2 and Eq. 9
+Their analysis suggests that only the final-layer weights affect stability in wide LayerNorm networks \parencite[Sec.~3.2]{gallici2025pqn}.
 
 The resulting algorithm, PQN (parallelized Q-network), drops both the target network and the replay buffer \parencite[Alg.~1]{gallici2025pqn}.
 It collects short rollouts from many parallel environments, computes $\lambda$-returns backward over each rollout (\cref{eq:lambda}), and takes several epochs of minibatch steps on them.
 Since the data come from the current policy with $\varepsilon$-greedy exploration, they are close to on-policy.
-The theory rests on three assumptions: a wide final layer, $\ell_2$ regularization, and LayerNorm in the right place. % src: Gallici et al. (2025), Sec. 3.2 (Theorem 2 assumptions)
-Our network is the narrow starter network and has no $\ell_2$ term, so our conclusions are empirical rather than guaranteed by the theorems. % src: runs/cand5m_pqn/ln_on/0/summary.json config.l2_final = 0.0; src/pqn_net.py (512-unit dense layer)
-\Cref{sec:lnplace} tests the third assumption directly.
+The theorems also assume decaying step sizes and smooth activations, besides a wide layer and $\ell_2$ regularization. % src: Gallici et al. (2025), p. 3 Assumption 1, p. 4 Assumption 2, p. 6 Eq. 5; docs/checks/theorem_wording.md
+Our narrow starter network has no $\ell_2$ term, a constant learning rate and ReLU activations, so our conclusions are empirical rather than guaranteed by the theorems. % src: runs/cand5m_pqn/ln_on/0/summary.json config.l2_final = 0.0; src/pqn_net.py (512-unit dense layer)
+\Cref{sec:lnplace} tests where LayerNorm is needed.

@@ -13,7 +13,7 @@ import shutil
 
 from src.runinfo import REPO_ROOT
 
-EXPERIMENTS = ('cand5m_pqn', 'cand5m_ddqn', 'var_lambda', 'var_epochs', 'pqn_smoke', 'pqn_diag', 'pqn_mario',
+EXPERIMENTS = ('cand5m_pqn', 'cand5m_ddqn', 'ddqn_g099', 'var_lambda', 'var_epochs', 'pqn_smoke', 'pqn_diag', 'pqn_mario',
                'pqn_stress', 'ddqn_ref', 'ddqn_explore_go')
 LOGS = ('updates.csv', 'episodes.csv')  # DDQN runs have no updates.csv
 RUNS, DATA = REPO_ROOT / 'runs', REPO_ROOT / 'results' / 'data'
