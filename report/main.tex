@@ -73,7 +73,7 @@
 \usepackage[style=authoryear,maxcitenames=2,uniquelist=false,uniquename=init,giveninits=true,backend=biber,
   doi=true,eprint=true,url=false,isbn=false,useprefix=true]{biblatex}   % useprefix: "van Hasselt et al.", sorted under V
 \renewcommand*{\nameyeardelim}{\addcomma\space}
-\addbibresource{references.bib}   % step 12c: the report's reference list (refs.bib is no longer used)
+\addbibresource{references.bib}   % the report's reference list (step 12c; refs.bib removed in 12d)
 
 % ---------- links and cross-references (hyperref, then cleveref) ----------
 \usepackage[colorlinks=true,linkcolor=Slate,citecolor=Slate,urlcolor=Slate]{hyperref}
@@ -90,6 +90,15 @@
 \addtokomafont{subtitle}{\normalsize\rmfamily\color{Ink}}
 \addtokomafont{author}{\normalsize}
 
+% Page measurement (step 12d): \posmark{<key>} writes its page and vertical position, and the text-block geometry, to
+% the .aux file as \posmark{<key>}{<page>}{<y sp>}{<text top sp>}{<text height sp>}. Placed before each section and
+% after the last one, it lets a script measure pages per section and pages before the references. Prints nothing.
+\makeatletter
+\newcommand{\posmark}[1]{\par\pdfsavepos\write\@auxout{\string\posmarkentry{#1}{\thepage}{\the\pdflastypos}%
+  {\number\dimexpr\paperheight-1in-\voffset-\topmargin-\headheight-\headsep\relax}{\number\textheight}}}
+\newcommand{\posmarkentry}[5]{}
+\makeatother
+
 \begin{document}
 \maketitle
 \vspace{-4ex}
@@ -103,15 +112,16 @@ The paper's $\lambda = 0.65$ transferred, and LayerNorm on the final hidden laye
 On the held-out stage 2-1, PQN went further than DDQN, but no agent cleared it. % src: results/heldout/summary.csv
 \end{abstract}
 
-\input{sections/01_summary}
-\input{sections/02_why_mario}
-\input{sections/03_implementation}
-\input{sections/04_results}
-\input{sections/05_ablation}
-\input{sections/06_claims}
-\input{sections/07_variations}
-\input{sections/08_contributions}
-\input{sections/09_limitations}
+\posmark{01_summary}\input{sections/01_summary}
+\posmark{02_why_mario}\input{sections/02_why_mario}
+\posmark{03_implementation}\input{sections/03_implementation}
+\posmark{04_results}\input{sections/04_results}
+\posmark{05_ablation}\input{sections/05_ablation}
+\posmark{06_claims}\input{sections/06_claims}
+\posmark{07_variations}\input{sections/07_variations}
+\posmark{08_contributions}\input{sections/08_contributions}
+\posmark{09_limitations}\input{sections/09_limitations}
+\posmark{end}
 
 \printbibliography[heading=bibintoc,title={References}]
 \end{document}

@@ -3,21 +3,18 @@
 \section{Ablation: removing LayerNorm}\label{sec:ablation}
 
 We removed every LayerNorm layer from PQN and changed nothing else.
-LayerNorm is the part of PQN that the theory relies on to replace the target network \parencite[Sec.~3.2]{gallici2025pqn}.
-If it is what keeps TD stable here, removing it should slow learning or make the Q-values diverge.
+The theory relies on LayerNorm to replace the target network \parencite[Sec.~3.2]{gallici2025pqn}, so removing it should slow learning or make the Q-values diverge.
 
 Before the runs, we fixed a decision rule for ``A is better than B''.
-Each seed of A is paired with the same seed of B, and A must score higher in all three pairs (criterion a). % src: scripts/analyze_conditions.py (criterion_a), docs/preregistration.md
+A must score higher than B in all three seed pairs (criterion a). % src: scripts/analyze_conditions.py (criterion_a), docs/preregistration.md
 The mean difference must also exceed the larger min--max range over seeds of the two arms (criterion b).
-The rule is two-sided for the variations of \cref{sec:variations}, so either arm can win.
-The primary metric of this ablation is the clear share over the last 500k steps.\footnote{The rule was fixed before the runs with the clear share as its metric. Four minutes after the first run started, before any result existed, we switched the reported metric to $S$. Both metrics give the same verdict (\cref{tab:criteria}).} % src: results/analysis/criteria.csv row ablation_ln prereg_section
+For the variations of \cref{sec:variations} the rule is two-sided, so either arm can win.
+The primary metric here is the clear share over the last 500k steps.\footnote{The rule was fixed before the runs with the clear share as its metric. Four minutes after the first run started, before any result existed, we switched the reported metric to $S$. Both metrics give the same verdict (\cref{tab:criteria}).} % src: results/analysis/criteria.csv row ablation_ln prereg_section
 
-LayerNorm improved learning clearly, by both metrics.
-\Cref{tab:criteria} lists the verdicts of every comparison in this report.
-With LayerNorm, the clear share was 0.94 (0.92--0.95), against 0.81 (0.76--0.86) without it. % src: results/analysis/criteria.csv row ablation_ln S_arm_mean/min/max, S_ref_mean/min/max
-PQN scored higher in all three seed pairs, and the difference of 0.13 exceeds the larger range of 0.10. % src: results/analysis/criteria.csv row ablation_ln pairs_ordered, mean_diff; range = S_ref_max - S_ref_min = 0.856346 - 0.758543
-As \cref{fig:ablation}a shows, $S$ separated in the second half of training, reaching 1.26 (1.24--1.28) against 0.86 (0.83--0.89). % src: results/analysis/criteria.csv row ablation_ln_S
-This shows that LayerNorm matters for PQN on Mario at our budget.
+LayerNorm clearly improved learning (\cref{tab:criteria}).
+The clear share was 0.94 (0.92--0.95) with LayerNorm and 0.81 (0.76--0.86) without it. % src: results/analysis/criteria.csv row ablation_ln S_arm_mean/min/max, S_ref_mean/min/max
+PQN led in all three seed pairs, by 0.13, against a larger range of 0.10. % src: results/analysis/criteria.csv row ablation_ln pairs_ordered, mean_diff; range = S_ref_max - S_ref_min = 0.856346 - 0.758543
+$S$ separated in the second half of training, reaching 1.26 (1.24--1.28) against 0.86 (0.83--0.89) (\cref{fig:ablation}a). % src: results/analysis/criteria.csv row ablation_ln_S
 
 \begin{figure}[htbp]
   \centering
@@ -32,11 +29,9 @@ This shows that LayerNorm matters for PQN on Mario at our budget.
   \input{tables/criteria}
 \end{table}
 
-However, removing LayerNorm did not make training unstable.
-None of the updates in any of our 33 PQN runs produced a non-finite value. % src: results/analysis/diagnostics.csv metric nonfinite_updates = 0 for all 11 PQN conditions x 3 seeds
-The largest $|Q|$ seen during training was 1,405 (1,361--1,437) with LayerNorm and 1,450 (1,420--1,465) without it, in reward units. % src: results/analysis/diagnostics.csv source train_log metric q_abs_max, pqn and pqn_noln
-Without LayerNorm, the median gradient norm before clipping over the last 500k steps was about twice as large: 25.8 (23.7--28.0) against 11.6 (10.9--12.6) (\cref{fig:ablation}b). % src: results/analysis/diagnostics.csv metric grad_norm_median_last500k, pqn_noln and pqn
-We also measured the activations that each LayerNorm would receive, on one fixed batch of 256 frames from stages 1-1 and 1-2 collected by a uniform random policy. % src: scripts/build_diagnostics.py BATCH_SIZE, BATCH_LEVELS; results/analysis/diagnostics.csv source final_ckpt
-Their sizes differed between the two arms, but neither arm showed exploding activations (\cref{sec:lnplace}).
-This suggests that, in Mario, LayerNorm acts as an aid to optimization rather than as the guard against divergence that the theory describes.
-\Cref{sec:claims} returns to this gap between claim and observation.
+However, removing LayerNorm did not destabilize training.
+No update in our 33 PQN runs produced a non-finite value. % src: results/analysis/diagnostics.csv metric nonfinite_updates = 0 for all 11 PQN conditions x 3 seeds
+The largest $|Q|$ during training was 1,405 (1,361--1,437) with LayerNorm and 1,450 (1,420--1,465) without, in reward units. % src: results/analysis/diagnostics.csv source train_log metric q_abs_max, pqn and pqn_noln
+Without LayerNorm, the median gradient norm before clipping over the last 500k steps roughly doubled, from 11.6 (10.9--12.6) to 25.8 (23.7--28.0) (\cref{fig:ablation}b). % src: results/analysis/diagnostics.csv metric grad_norm_median_last500k, pqn and pqn_noln
+Neither arm showed exploding activations on a fixed batch of frames (\cref{sec:lnplace}).
+This suggests that, in Mario, LayerNorm aids optimization rather than guarding against divergence (\cref{sec:claims}).

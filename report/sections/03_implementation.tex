@@ -4,7 +4,7 @@
 
 We kept the starter's network and reward, and changed only what PQN requires and what Mario forced us to change.
 The network is the starter's Q-network: three convolutional layers with 64 channels each, a dense layer of 512 units, and a one-hot input for the previous action. % src: src/pqn_net.py (Conv2d 64/64/64, Linear 512); starter/ddqn.py MarioQNet
-We added LayerNorm after each convolutional layer, normalizing the 64 channels at every pixel, and after the dense layer, as in \cref{eq:pqnnet}. % src: src/pqn_net.py ChannelLayerNorm(64), nn.LayerNorm(512)
+We added LayerNorm after each convolutional layer, normalizing the 64 channels at every pixel, and after the dense layer, as in the authors' code \parencite{gallici2025code}. % src: src/pqn_net.py ChannelLayerNorm(64), nn.LayerNorm(512)
 The output layer has no normalization, and all weights use PyTorch's default initialization.
 
 Each update starts from a rollout of 32 steps in each of 16 parallel environments, or 512 transitions. % src: runs/cand5m_pqn/ln_on/0/summary.json config.num_steps, num_envs
@@ -17,7 +17,7 @@ Actions are $\varepsilon$-greedy, with $\varepsilon$ falling linearly from 1.0 t
 The reward is the starter's course reward without extra shaping, scaled by $1/15$ for learning. % src: runs/cand5m_pqn/ln_on/0/summary.json config.reward_scale
 Most steps give between $-30$ and $+12$, but clearing a stage gives a bonus of $+500$. % src: results/smoke/SUMMARY.md; runs/cand5m_pqn/ln_on/0/summary.json config.r_max_raw
 At scale 1, every update in our pilot runs hit the gradient clip, so we scaled the reward down. % src: results/smoke/SUMMARY.md, section 1 ("At reward scale 1.0, every update is gradient-clipped")
-Scaling by a positive constant leaves the greedy policy unchanged, unlike clipping, which would remove the stage bonus.
+The authors' code clips rewards to $[-1, 1]$ \parencite{gallici2025code}, which would remove the stage bonus; scaling by a positive constant keeps it and leaves the greedy policy unchanged. % src: authors' code, pqn_atari.yaml l.22 (reward_clip: True), PROJECT_LOG step03a
 We report all Q-values in unscaled reward units.
 
 \Cref{tab:hyper} compares our values with those of the paper and gives the reason for each change.

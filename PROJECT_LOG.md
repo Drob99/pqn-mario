@@ -1631,3 +1631,28 @@ supplementary `ddqn_g099` isolates the discount, because PQN uses γ = 0.99.
   - Claims table: Ans's rows kept; rows "gradient clipping" and "reward clipping" dropped (evidence not in the freeze
     files / claim only in the authors' code, which the reference list cannot cite).
   - 8 pages before the references (9 with them); lint 0 problems; compiled PDF in report/draft/report_draft_v1.pdf.
+
+## step12d — draft cleanup before the team revises (2026-12-03)
+
+No data change: the data freeze 83384c9 stays the only number source.
+- **Lectures** (Omar): no guessed titles; each entry is "Lecture N", note "CS224 Reinforcement Learning, KAUST, Fall
+  2026". Lectures 16-20 are now five entries, cited together for PPO.
+- **Theorem wording** (docs/checks/theorem_wording.md, from docs/papers/PQN.pdf, which is git-ignored): v1 of Sec. 1
+  claimed more than the paper. Theorem 1 is a convergence result under a negative-definite TD Jacobian; the
+  off-policy/nonlinear split comes after it. Theorem 2's ℓ2 term is on w and M, and it gives a finite width k′. Sec. 1
+  rewritten on these points only; the assumptions we break (no ℓ2, constant step size, ReLU, narrow network) named.
+- **refs.bib removed.** ddqn_g099 added to the condition lists of export_data.py, eval_heldout.py and
+  build_diagnostics.py (tests/test_ddqn_g099_lists.py). Regenerated with the scripts as committed: all 104 exported
+  .csv.gz byte-identical to the freeze (ddqn_g099 included); diagnostics.csv and run_hardware.csv byte-identical
+  (same sha256); eval_heldout resolves the same 39 (condition, seed) checkpoint sets as the frozen per-episode files,
+  ddqn_g099 -> final.pt only. No 2-1 episode was run. Note: the random task moves from array index 36 to 39, while
+  slurm/eval_heldout.sbatch still says --array=0-36 (not changed: outside this step's files; never to be rerun).
+- **Held-out table**: pre-registered mean ± std only; min-max dropped; the Note points to Fig. 1b.
+- **Authors' code** cited (@misc gallici2025code, github.com/mttga/purejaxql) for LayerNorm placement and reward
+  clipping to [-1, 1]; Table 1 has a reward row (clipping vs. our 1/15 scaling, with the reason).
+- **Stuck at the start** (max_x <= 50, from the per-episode files): all-or-nothing per checkpoint. Final checkpoints
+  with 10/10: ddqn_g099 seeds 0, 1, 2; pqn_lambda035 seed 1; pqn_lambda050 seed 1; pqn_ln_dense seed 1. All other
+  final checkpoints 0/10 (pqn, ddqn: 0/30). One sentence in Sec. 4.
+- **Pages**: Sec. 4 and 5 cut; body 7.77 pages before the references (was 8.00). Measured by \posmark entries in the
+  .aux file (main.tex), reported by scripts/lint_report.py.
+- **Lint committed** (scripts/lint_report.py + tests/test_lint_report.py): 0 .tex problems, 0 build/PDF problems.

@@ -48,6 +48,7 @@ CONDITIONS = {
     'pqn_epochs4': ('var_epochs/e4', 'final'),
     'pqn_ln_dense': ('var_lnplace/ln_dense', 'final'),
     'pqn_ln_conv': ('var_lnplace/ln_conv', 'final'),
+    'ddqn_g099': ('ddqn_g099', 'final'),  # preregistration §k: final checkpoint only
 }
 
 

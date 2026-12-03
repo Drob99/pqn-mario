@@ -1,6 +1,8 @@
 % Table 0 (first full draft, step 12c). Ours: runs/cand5m_pqn/ln_on/0/summary.json config (num_envs 16, num_steps 32,
 % num_epochs 8, num_minibatches 4, lr 0.00025, gamma 0.99, lam 0.65, eps 1.0 -> 0.05 over 300000, max_grad_norm 10,
 % use_layernorm true, reward_scale 1/15, total_steps 5000000). Paper: arXiv:2407.04811v6, App. E, Table 5, p. 41.
+% Code values (step 12d): authors' code github.com/mttga/purejaxql: LayerNorm after every conv and dense layer
+% (src/pqn_net.py comments, authors' l.68/l.88); reward_clip: True (pqn_atari.yaml l.22; PROJECT_LOG step03a).
 % Pilot evidence: results/smoke/overnight.md (E = 2 base runs: 0.0 share clearing 1-1 at 1M) and results/smoke/SUMMARY.md.
 \begin{tabular}{@{}l l l >{\raggedright\arraybackslash}p{5.6cm}@{}}
 \toprule
@@ -16,9 +18,9 @@ Discount $\gamma$ & 0.99 & 0.99 & \\
 $\lambda$ & 0.65 & 0.65 & \\
 $\varepsilon$ schedule & $1 \to 0.001$ over 10\% & $1 \to 0.05$ over 300k steps & Matches the end point and length of the starter DDQN's schedule. \\
 Max gradient norm & 10 & 10 & \\
-LayerNorm & yes & yes & After every convolutional layer and the dense layer. \\
-Reward & -- & $\times 1/15$ & Unscaled, every update hit the gradient clip. \\
+LayerNorm & every layer\textsuperscript{c} & every layer & After each convolutional layer and the dense layer, as in the code. \\
+Reward & clipped to $[-1, 1]$\textsuperscript{c} & scaled by $1/15$ & Clipping would erase the $+500$ stage bonus; unscaled, every update hit the gradient clip. \\
 \bottomrule
 \end{tabular}
 
-\smallskip\raggedright\small\textit{Note.} Paper values from \textcite[App.~E, Table~5]{gallici2025pqn}; ours from the training configuration. A dash means the paper's table gives no value.
+\smallskip\raggedright\small\textit{Note.} Paper values from \textcite[App.~E, Table~5]{gallici2025pqn}; \textsuperscript{c}from the authors' code \parencite{gallici2025code}. Ours from the training configuration.
