@@ -3,27 +3,27 @@
 \section{Implementation}\label{sec:impl}
 
 We kept the starter's network and reward, and changed only what PQN requires and what Mario forced us to change.
-The network is the starter's Q-network: three convolutional layers with 64 channels each, a dense layer of 512 units, and a one-hot input for the previous action. % src: src/pqn_net.py (Conv2d 64/64/64, Linear 512); starter/ddqn.py MarioQNet
-We added LayerNorm after each convolutional layer, normalizing the 64 channels at every pixel, and after the dense layer, as in the authors' code \parencite{gallici2025code}. % src: src/pqn_net.py ChannelLayerNorm(64), nn.LayerNorm(512)
+The network is the starter's Q-network: three convolutional layers with 64 channels each, a dense layer of 512 units, and a one-hot input for the previous action. % src: src/pqn_net.py /nn.Conv2d\(\w+, (\d+)/; src/pqn_net.py /nn.Linear\(in_features, (\d+)\)/; starter/ddqn.py MarioQNet (same layers)
+We added LayerNorm after each convolutional layer, normalizing the 64 channels at every pixel, and after the dense layer, as in the authors' code \parencite{gallici2025code}. % src: src/pqn_net.py /ChannelLayerNorm\((\d+)\)/; src/pqn_net.py /nn.LayerNorm\((\d+), eps/
 The output layer has no normalization, and all weights use PyTorch's default initialization.
 
-Each update starts from a rollout of 32 steps in each of 16 parallel environments, or 512 transitions. % src: runs/cand5m_pqn/ln_on/0/summary.json config.num_steps, num_envs
-We compute the $\lambda$-return of \cref{eq:lambda} backward over the rollout, with $\gamma = 0.99$ and $\lambda = 0.65$. % src: runs/cand5m_pqn/ln_on/0/summary.json config.gamma, lam
-The loss is half the mean squared error between $Q(s_t, a_t)$ and $G^{\lambda}_t$, minimized with Adam over 8 epochs of 4 minibatches. % src: src/pqn.py (0.5 * F.mse_loss, torch.optim.Adam); config.num_epochs, num_minibatches
+Each update starts from a rollout of 32 steps in each of 16 parallel environments, or 512 transitions. % src: runs/cand5m_pqn/ln_on/0/summary.json config.num_steps config.num_envs; = one[runs/cand5m_pqn/ln_on/0/summary.json config.num_steps] * one[runs/cand5m_pqn/ln_on/0/summary.json config.num_envs]
+We compute the $\lambda$-return of \cref{eq:lambda} backward over the rollout, with $\gamma = 0.99$ and $\lambda = 0.65$. % src: runs/cand5m_pqn/ln_on/0/summary.json config.gamma config.lam
+The loss is half the mean squared error between $Q(s_t, a_t)$ and $G^{\lambda}_t$, minimized with Adam over 8 epochs of 4 minibatches. % src: src/pqn.py /(0\.5) \* F\.mse_loss/; src/pqn.py (torch.optim.Adam); runs/cand5m_pqn/ln_on/0/summary.json config.num_epochs config.num_minibatches
 As in the starter code, a lost life ends the return, so its target is the reward alone.
 An episode that reaches stage 2-1 is cut off to protect the held-out stage, and its target is bootstrapped, because the cut is ours and not the game's.
-Actions are $\varepsilon$-greedy, with $\varepsilon$ falling linearly from 1.0 to 0.05 over the first 300k environment steps. % src: runs/cand5m_pqn/ln_on/0/summary.json config.eps_start, eps_finish, eps_decay_steps
+Actions are $\varepsilon$-greedy, with $\varepsilon$ falling linearly from 1.0 to 0.05 over the first 300k environment steps. % src: runs/cand5m_pqn/ln_on/0/summary.json config.eps_start config.eps_finish config.eps_decay_steps
 
 The reward is the starter's course reward without extra shaping, scaled by $1/15$ for learning. % src: runs/cand5m_pqn/ln_on/0/summary.json config.reward_scale
-Most steps give between $-30$ and $+12$, but clearing a stage gives a bonus of $+500$. % src: results/smoke/SUMMARY.md; runs/cand5m_pqn/ln_on/0/summary.json config.r_max_raw
-At scale 1, every update in our pilot runs hit the gradient clip, so we scaled the reward down. % src: results/smoke/SUMMARY.md, section 1 ("At reward scale 1.0, every update is gradient-clipped")
-The authors' code clips rewards to $[-1, 1]$ \parencite{gallici2025code}, which would remove the stage bonus; scaling by a positive constant keeps it and leaves the greedy policy unchanged. % src: authors' code, pqn_atari.yaml l.22 (reward_clip: True), PROJECT_LOG step03a
+Most steps give between $-30$ and $+12$, but clearing a stage gives a bonus of $+500$. % src: results/smoke/reward_stats_cpus8.json reward_per_step.p0 reward_per_step.p100 (random play); PROJECT_LOG.md /the \+(500) stage bonus/
+At scale 1, every update in our pilot runs hit the gradient clip, so we scaled the reward down. % src: results/smoke/SUMMARY.md /At reward scale (1)\.0, every update is gradient-clipped/
+The authors' code clips rewards to $[-1, 1]$ \parencite{gallici2025code}, which would remove the stage bonus; scaling by a positive constant keeps it and leaves the greedy policy unchanged. % src: given -1 1 (authors' code: reward_clip True clips to [-1, 1], pqn_atari.yaml l.22, PROJECT_LOG step03a)
 We report all Q-values in unscaled reward units.
 
 \Cref{tab:hyper} compares our values with those of the paper and gives the reason for each change.
-Most changes follow from running the emulator on the CPU, with 16 environments instead of 128. % src: tables/hyperparams.tex
-We raised the number of epochs from 2 to 8 after short pilot runs in which $E = 2$ never cleared stage 1-1. % src: results/smoke/overnight.md rows ln_on_rs15/0,1 (share clearing 1-1 = 0.0 at 1M steps)
-At the full budget, however, $E = 2$ did as well as $E = 8$ (\cref{sec:epochs}). % src: results/analysis/criteria.csv row expC_epochs2 verdict
+Most changes follow from running the emulator on the CPU, with 16 environments instead of 128. % src: runs/cand5m_pqn/ln_on/0/summary.json config.num_envs; given 128 (paper App. E, Table 5); tables/hyperparams.tex
+We raised the number of epochs from 2 to 8 after short pilot runs in which $E = 2$ never cleared stage 1-1. % src: runs/pqn_smoke/ln_on_rs15/*/summary.json config.num_epochs; runs/cand5m_pqn/ln_on/0/summary.json config.num_epochs; results/smoke/overnight.md rows ln_on_rs15/0,1 (share clearing 1-1 = 0.0 at 1M steps)
+At the full budget, however, $E = 2$ did as well as $E = 8$ (\cref{sec:epochs}). % src: runs/var_epochs/*/*/summary.json config.num_epochs; runs/cand5m_pqn/ln_on/0/summary.json config.num_epochs; results/analysis/criteria.csv comparison=expC_epochs2 verdict
 
 \begin{table}[htbp]
   \centering

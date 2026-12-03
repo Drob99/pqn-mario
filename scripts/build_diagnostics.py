@@ -8,7 +8,7 @@ Those numbers must come from one script and one CSV each, not from ad-hoc comman
   * source train_log (PQN conditions; DDQN has no updates.csv): q_abs_max (raw reward units, whole run),
     grad_norm_median_last500k (pre-clip), td_loss_median_last500k (raw units: logged loss / reward_scale^2),
     nonfinite_updates (update rows with a non-finite logged value).
-  * source final_ckpt (pqn, pqn_noln, pqn_ln_dense, pqn_ln_conv, ddqn): act_norm_mean per layer (conv1..3, dense;
+  * source final_ckpt (pqn, pqn_noln, pqn_ln_dense, pqn_ln_conv, ddqn, ddqn_g099): act_norm_mean per layer (conv1..3, dense;
     the output of each layer before any LayerNorm, Selim's scripts/activation_norms.measure_network) and
     q_abs_max on the batch in raw reward units (PQN nets predict reward x reward_scale, so / reward_scale;
     DDQN is unscaled), from final.pt on ONE fixed batch (build_batch).

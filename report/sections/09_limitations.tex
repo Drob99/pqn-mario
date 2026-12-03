@@ -2,7 +2,7 @@
 \section{Limitations and conclusions}\label{sec:limits}
 
 Our evidence has clear limits.
-Each condition had 3 seeds and 5M environment steps, far below the paper's Atari budget, so small differences cannot be resolved. % src: runs/*/summary.json total_env_steps; three seed folders per condition
+Each condition had 3 seeds and 5M environment steps, far below the paper's Atari budget, so small differences cannot be resolved. % src: runs/cand5m_pqn/*/*/summary.json total_env_steps; runs/cand5m_ddqn/*/summary.json total_env_steps; runs/var_*/*/*/summary.json total_env_steps
 All verdicts use training stages, and the only held-out evidence is one stage, 2-1, which no agent cleared. % src: results/heldout/summary.csv completion_rate = 0.000
 We never tested the $\ell_2$ term that Theorem~2 assumes, and our reward scaling departs from the paper's setting. % src: runs/*/summary.json config.l2_final = 0.0; config.reward_scale
 The speed comparison used different numbers of CPU cores for the two methods.
@@ -11,4 +11,4 @@ Future work could test more held-out stages, add the $\ell_2$ term, and run the 
 We draw three conclusions.
 First, PQN learned more than the starter's Double DQN at the same budget, in about one eighth of the wall-clock time, and a larger discount did not close the gap (\cref{sec:results}). % src: results/run_hardware.csv (ratio 7.60); results/analysis/criteria.csv
 Second, LayerNorm improved learning but was not needed for stability: no run diverged without it (\cref{sec:ablation,sec:claims}).
-Third, PQN's $\lambda = 0.65$ transferred to Mario, while LayerNorm needed more than the final layer, and fewer update epochs did as well as ours (\cref{sec:variations}). % src: results/analysis/criteria.csv rows expB_lambda*, var2_gap_ln_dense, expC_epochs2/4
+Third, PQN's $\lambda = 0.65$ transferred to Mario, while LayerNorm needed more than the final layer, and fewer update epochs did as well as ours (\cref{sec:variations}). % src: runs/cand5m_pqn/ln_on/0/summary.json config.lam; results/analysis/criteria.csv comparison=expB_lambda* verdict; results/analysis/criteria.csv comparison=var2_gap_ln_dense verdict; results/analysis/criteria.csv comparison=expC_epochs* verdict
