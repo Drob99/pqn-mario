@@ -2,9 +2,9 @@
 % freeze at 83384c96320398a0591bb2be61240094a8ecbee7. Subsections: 07a Abdou, 07b Selim, 07c Ans.
 \section{Design variations}\label{sec:variations}
 
-We ran three variations of PQN, each changing one design choice, with 3 seeds at 5M environment steps. % src: runs/var_lambda/*/*/summary.json total_env_steps; runs/var_lnplace/*/*/summary.json total_env_steps; runs/var_epochs/*/*/summary.json total_env_steps
-Each comparison uses the two-sided decision rule of \cref{sec:ablation} on $S$, fixed before the runs, and \cref{tab:criteria} lists every verdict.
-\Cref{fig:variations} shows the results.
+We tested three PQN choices: $\lambda$, LayerNorm placement, and update epochs.
+Each arm changed one field, used 3 seeds at 5M steps, and followed the pre-registered two-sided rule on $S$. % src: scripts/test_pqn.py test_variation_configs; docs/preregistration.md; runs/var_lambda/*/*/summary.json total_env_steps; runs/var_lnplace/*/*/summary.json total_env_steps; runs/var_epochs/*/*/summary.json total_env_steps
+\Cref{fig:variations} shows the results, and \cref{tab:criteria} lists every verdict.
 
 \begin{figure}[htbp]
   \centering
