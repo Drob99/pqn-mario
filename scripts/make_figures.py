@@ -43,6 +43,8 @@ PATHS = {'pqn': 'cand5m_pqn/ln_on', 'pqn_noln': 'cand5m_pqn/ln_off', 'ddqn': 'ca
          'pqn_lambda090': 'var_lambda/lam090', 'pqn_lambda100': 'var_lambda/lam100',
          'pqn_ln_conv': 'var_lnplace/ln_conv', 'pqn_ln_dense': 'var_lnplace/ln_dense',
          'pqn_epochs2': 'var_epochs/e2', 'pqn_epochs4': 'var_epochs/e4'}
+# Fig. 1a: ddqn_g099 (gamma = 0.99) sits next to ddqn as the gamma confound check for §4 (Omar).
+FIG1A = ('pqn', 'ddqn', 'ddqn_g099')
 LAMBDA = {'pqn_lambda0': 0.0, 'pqn_lambda035': 0.35, 'pqn_lambda050': 0.5, 'pqn': 0.65,
           'pqn_lambda090': 0.9, 'pqn_lambda100': 1.0}
 # Step 08a (PROJECT_LOG.md), final S for seeds 0 / 1 / 2. Replaced by results/analysis/criteria.csv in ans-04.
@@ -63,7 +65,7 @@ def load_condition(cond: str, data_dir: Path) -> list | None:
     for s in CFG.seeds:
         run_dir = data_dir / PATHS[cond] / str(s)
         if not (run_dir / 'episodes.csv.gz').exists():
-            print(f'WARNING: {cond} skipped, no {PATHS[cond]}/{s}/episodes.csv.gz')
+            print(f'WARNING: {cond} skipped (data pending), no {PATHS[cond]}/{s}/episodes.csv.gz')
             return None
         upd = run_dir / 'updates.csv.gz'
         runs.append({'episodes': read_csv_gz(run_dir / 'episodes.csv.gz', ('env_steps', 'stages_cleared')),
@@ -163,9 +165,10 @@ def save(fig, axes, name: str, fig_dir: Path, preview_dir: Path) -> None:
 
 
 def fig1(data: dict, fig_dir: Path, preview_dir: Path) -> None:
-    """(a) training S, pqn vs ddqn. (b) held-out 2-1 max_x: placeholder until results/heldout/summary.csv."""
+    """(a) training S, pqn vs ddqn and ddqn_g099 (FIG1A).
+    (b) held-out 2-1 max_x: placeholder until results/heldout/summary.csv."""
     fig, axes = plt.subplots(1, 2, figsize=(CFG.width_cm * CM, 5.5 * CM))
-    curves_S(axes[0], data, ('pqn', 'ddqn'))
+    curves_S(axes[0], data, FIG1A)
     pending(axes[1], 'held-out 2-1 max_x (results/heldout/summary.csv)')
     save(fig, axes, 'fig1_results', fig_dir, preview_dir)
 
