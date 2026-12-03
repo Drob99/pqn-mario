@@ -124,27 +124,17 @@ python scripts/lint_report.py            # style and build checks; prints pages 
 | Table 3 (decision-rule verdicts) | typed from `analyze_conditions.py`'s output | `results/analysis/criteria.csv` (from `results/data/`, `runs/*/summary.json`) |
 | Table 4 (claims) and Sec. 5 diagnostics | typed | `criteria.csv`, `results/analysis/diagnostics.csv`, `run_hardware.csv` |
 
-Three outputs need files that only exist on Ibex. They are committed, so the steps above do not need them:
-- `results/analysis/diagnostics.csv` and `results/run_hardware.csv`: `python scripts/build_diagnostics.py`. It
-  reads the final checkpoints (`runs/**/final.pt`, not in git) and the GPU type from `sacct`. Rerunning it on
-  another node changes the 7th significant digit of some float32 values. No reported value changes.
-- `results/heldout/summary.csv`: built from the two per-episode files of the held-out 2-1 evaluation. It reads
-  each run's `summary.json` at the absolute checkpoint path recorded in those files. The step 12c command
-  (it rebuilds the committed file byte for byte):
-  ```sh
-  python - <<'EOF'
-  import csv
-  from scripts.summarize_heldout import FIELDS, summarize
-  rows = []
-  for name, role in [('heldout_2-1.csv', 'main'), ('heldout_2-1_ddqn_g099.csv', 'supplementary')]:
-      with open(f'results/heldout/{name}', encoding='utf-8', newline='') as f:
-          rows += [dict(r, role=role) for r in summarize(list(csv.DictReader(f)))]
-  with open('results/heldout/summary.csv', 'w', encoding='utf-8', newline='') as f:
-      w = csv.DictWriter(f, fieldnames=FIELDS + ['role'], lineterminator='\n'); w.writeheader(); w.writerows(rows)
-  EOF
-  ```
-  Do not run `scripts/summarize_heldout.py` with its defaults for this. It reads only the first file and
-  writes no `role` column, and `make_figures.py` then stops, because the `ddqn_g099` rows are missing.
+`results/heldout/summary.csv` (Fig. 1b, Table 2) is rebuilt from the two committed per-episode files of the
+held-out 2-1 evaluation by the plain command; it gives the committed file byte for byte, also on a fresh clone:
+
+```sh
+python scripts/summarize_heldout.py      # results/heldout/heldout_2-1.csv + heldout_2-1_ddqn_g099.csv -> summary.csv
+```
+
+Two outputs need files that only exist on Ibex. They are committed, so the steps above do not need them:
+`results/analysis/diagnostics.csv` and `results/run_hardware.csv`, made by `python scripts/build_diagnostics.py`.
+It reads the final checkpoints (`runs/**/final.pt`, not in git) and the GPU type from `sacct`. Rerunning it on
+another node changes the 7th significant digit of some float32 values; no reported value changes.
 
 ## Retraining every condition in the report (Ibex, Slurm)
 
@@ -167,12 +157,22 @@ The held-out 2-1 evaluation (`slurm/eval_heldout.sbatch`, `scripts/eval_heldout.
 submission was fixed. Its per-episode results are in `results/heldout/`. Do not rerun it for the report:
 every new run is a new look at the held-out stage.
 
-## Evaluating a checkpoint with the course's verify.py
+## Running the submission with the course's verify.py
 
-Copy `submission/agent.py` and `submission/pqn_net.py` next to `verify.py` (a copy of `starter/`, never
-`starter/` itself), then `python verify.py path/to/model.pt` (our submission: `submission/final.pt`).
-verify.py plays into 2-1, so its results are reported once at the end and are never used to choose
-settings.
+The submission is three files: `submission/agent.py` (the `load_policy` interface), `submission/pqn_net.py`
+(the network it imports) and `submission/final.pt` (PQN, seed 1, chosen by the rule in
+`docs/preregistration.md` §a). `verify.py` imports `agent` from its own folder, so run it from a copy of
+`starter/` that holds our two files (never edit `starter/` itself):
+
+```sh
+source scripts/env.sh
+cp -r starter /tmp/verify_copy
+cp submission/agent.py submission/pqn_net.py /tmp/verify_copy/
+cd /tmp/verify_copy && python verify.py "$REPO_ROOT/submission/final.pt"
+```
+
+It plays one game from 1-1 and prints the stages cleared and the score (ours: 2 stages, 40,050). verify.py
+plays into 2-1, the held-out stage, so we ran it once at the end and never used it to choose anything.
 
 ## Where results live
 

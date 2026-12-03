@@ -50,7 +50,7 @@ The value carries over from Atari to Mario, but our rule could not separate it f
 % runs, from criteria.csv (Thursday). "No arm diverged": check nonfinite_updates in diagnostics.csv before submission.
 5. Only the final-layer weights affect TD stability in wide LayerNorm networks \parencite[Sec.~3.2]{gallici2025pqn}; the paper puts LayerNorm after every hidden layer and never tests it on the last hidden (dense) layer alone &
 LayerNorm on the dense layer alone recovered 65\% of the full gain; on the convolutional layers alone, 1\% (\cref{fig:variations}b) & % src: results/analysis/criteria.csv comparison=var2_gap_ln_dense gap_fraction_f; results/analysis/criteria.csv comparison=var2_gap_ln_conv gap_fraction_f
-Thm.~2 assumes $\ell_2$ regularization and a wide network; our runs have neither. The theory is about stability, $S$ measures performance, and no arm diverged. \\
+Thm.~2 assumes $\ell_2$ regularization and a width above an unspecified $k'$; we use no $\ell_2$ term and cannot check the width. The theory is about stability, $S$ measures performance, and no arm diverged. \\
 % Step 12c: results/analysis/criteria.csv var2_gap_ln_dense f = 0.650991, var2_gap_ln_conv f = 0.009940.
 \bottomrule
 \end{tabular}

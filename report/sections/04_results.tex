@@ -6,9 +6,9 @@ We trained both methods from scratch on stages 1-1 to 1-4 for 5M environment ste
 Our baseline was the unchanged starter Double DQN, with discount $\gamma = 0.9$. % src: runs/cand5m_ddqn/0/summary.json config.gamma
 PQN used $\gamma = 0.99$, so we also trained DDQN at $\gamma = 0.99$ to test whether the discount explained the gap. % src: runs/cand5m_pqn/ln_on/0/summary.json config.gamma; runs/ddqn_g099/*/summary.json config.gamma
 
-DDQN improved faster initially, but PQN ultimately learned more than either DDQN variant (\cref{fig:results}a).
+DDQN improved faster at first, but PQN learned more than either DDQN variant (\cref{fig:results}a).
 Over the last 500k steps, PQN averaged $S = 1.26$ (1.24--1.28), versus $0.80$ (0.78--0.84) for DDQN and $0.73$ (0.70--0.79) with $\gamma = 0.99$. % src: results/analysis/criteria.csv comparison=ablation_ln_S S_arm_mean S_arm_min S_arm_max; results/analysis/criteria.csv comparison=suppl_ddqn_g099 S_arm_mean S_arm_min S_arm_max; = (mean[results/data/cand5m_ddqn/0/episodes.csv.gz env_steps>max-500000 stages_cleared] + mean[results/data/cand5m_ddqn/1/episodes.csv.gz env_steps>max-500000 stages_cleared] + mean[results/data/cand5m_ddqn/2/episodes.csv.gz env_steps>max-500000 stages_cleared]) / 3 (DDQN S, mean of seeds); results/data/cand5m_ddqn/*/episodes.csv.gz env_steps>max-500000 stages_cleared (DDQN S per seed); runs/ddqn_g099/*/summary.json config.gamma
-Even PQN's lowest-scoring seed exceeded DDQN's highest-scoring seed. % src: same files; PQN min 1.2404 > DDQN max 0.8367
+PQN's worst seed beat DDQN's best. % src: same files; PQN min 1.2404 > DDQN max 0.8367
 Increasing DDQN's discount lowered its score, supporting our prediction that discount alone did not explain the gap. % src: results/analysis/criteria.csv row suppl_ddqn_g099 (0.7278) vs DDQN 0.8046 (episodes.csv.gz); docs/preregistration.md (k)
 
 \begin{figure}[htbp]
@@ -17,24 +17,25 @@ Increasing DDQN's discount lowered its score, supporting our prediction that dis
   \caption{PQN vs.\ the DDQN baseline. (a) Stages cleared per training episode, per 100k-step window. (b) Max $x$-position on the held-out stage 2-1 at each saved checkpoint; DDQN with $\gamma = 0.99$ was evaluated at its final checkpoint only. Lines show the mean over 3 seeds and bands the min--max.}\label{fig:results} % src: scripts/make_figures.py /window: int = (100_000)/; runs/ddqn_g099/*/summary.json config.gamma
 \end{figure}
 
-PQN's advantage extended to the unseen stage 2-1, although no agent cleared it.
+PQN's advantage extended to the unseen stage 2-1.
 We evaluated each final checkpoint greedily for 10 episodes on 2-1; no training episode entered this stage. % src: scripts/eval_heldout.py /^K_DEFAULT = (\d+)/; runs/cand5m_pqn/*/*/summary.json guard_events (0: no training episode entered 2-1)
-Nine episodes began after a fixed delay of 1 to 30 no-op actions, producing different starting states. % src: scripts/eval_heldout.py /^N_NOOPS = .*integers\((\d+), 31\)/; = one[scripts/eval_heldout.py /^N_NOOPS = .*integers\(1, (\d+)\)/] - 1 (numpy integers excludes the upper bound); results/heldout/heldout_2-1.csv n_noops
-Each ended on a stage clear or life loss; we measured its furthest horizontal position, max~$x$.
+Nine episodes began after a fixed delay of 1 to 30 no-op actions, giving different starts. % src: scripts/eval_heldout.py /^N_NOOPS = .*integers\((\d+), 31\)/; = one[scripts/eval_heldout.py /^N_NOOPS = .*integers\(1, (\d+)\)/] - 1 (numpy integers excludes the upper bound); results/heldout/heldout_2-1.csv n_noops
+Each ended on a stage clear or life loss; we recorded its furthest $x$-position, max~$x$.
 In \cref{tab:heldout}, mean max~$x = 839$ for PQN, $493$ for DDQN, and $447$ for a uniformly random policy. % src: results/heldout/summary.csv condition=pqn checkpoint_env_steps=5000192 max_x_mean; results/heldout/summary.csv condition=ddqn checkpoint_env_steps=5000000 max_x_mean; results/heldout/summary.csv condition=random max_x_mean
 None of the evaluated checkpoints cleared 2-1. % src: results/heldout/summary.csv completion_rate = 0.000 in all 154 rows
 All 30 episodes of DDQN with $\gamma = 0.99$ stopped at $x \le 50$; no episode from the final PQN or standard DDQN checkpoints did so. % src: results/heldout/heldout_2-1_ddqn_g099.csv max_x (30 rows, 40-41); runs/ddqn_g099/*/summary.json config.gamma; given 50 (the x <= 50 threshold this sentence defines, while pqn and ddqn final checkpoints: 0/30 with max_x <= 50 in results/heldout/heldout_2-1.csv)
 Across checkpoints, PQN usually reached farther, with substantial variation between seeds (\cref{fig:results}b).
-This suggests better transfer, though evidence from one held-out stage remains limited.
-The repeated evaluation matched all 60 shared episodes exactly. % src: results/heldout/repro_check_attempt1_vs_attempt2.txt /^(\d+) episodes compared.*ALL IDENTICAL/
+This suggests better transfer, though one held-out stage is limited evidence.
+The held-out evaluation ran once to completion.
+An earlier run, stopped by a CPU configuration problem and never used, matched it exactly on all 60 episodes both completed, so the evaluation is deterministic. % src: results/heldout/repro_check_attempt1_vs_attempt2.txt /^(\d+) episodes compared.*ALL IDENTICAL/
 
-PQN trained about eight times faster in wall-clock time, although the hardware allocations differed.
+PQN trained about eight times faster in wall-clock time, on different hardware allocations.
 Its throughput was $963$ (864--1030) environment steps per second, versus $127$ (124--131) for DDQN. % src: results/run_hardware.csv condition=pqn env_steps_per_s; results/run_hardware.csv condition=ddqn env_steps_per_s
 The ratio of mean throughputs was $7.60$; the extreme-seed ratios ranged from $6.62$ to $8.28$. % src: = mean[results/run_hardware.csv condition=pqn env_steps_per_s] / mean[results/run_hardware.csv condition=ddqn env_steps_per_s]; = min[results/run_hardware.csv condition=pqn env_steps_per_s] / max[results/run_hardware.csv condition=ddqn env_steps_per_s]; = max[results/run_hardware.csv condition=pqn env_steps_per_s] / min[results/run_hardware.csv condition=ddqn env_steps_per_s]
 Both used V100 GPUs, but PQN ran 16 environments on 12 CPU cores while DDQN ran 1 on 4 cores. % src: results/run_hardware.csv condition=pqn gpu; runs/cand5m_pqn/ln_on/0/summary.json config.num_envs cpus_allocated; runs/cand5m_ddqn/*/summary.json cpus_allocated; given 1 (the starter DDQN steps one environment, starter/train.py)
 The paper credits GPU-vectorized environments for its speed \parencite[Sec.~2.3]{gallici2025pqn}; Mario's emulator cannot use them.
 
-We submitted the final checkpoint of the PQN seed with the highest training $S$, selected before seeing held-out results. % src: docs/preregistration.md (a)
+We submitted the final checkpoint of the PQN seed with the highest training $S$, chosen by a rule fixed before any 2-1 episode. % src: docs/preregistration.md (a)
 Seed 1 had $S = 1.28$. % src: results/data/cand5m_pqn/ln_on/1/episodes.csv.gz env_steps>max-500000 stages_cleared (S of seed 1); given 1 (the seed folder runs/cand5m_pqn/ln_on/1, and submission/final.pt has the sha256 of its checkpoints/final.pt)
 The course verification script started at stage 1-1 and reported two stages cleared and a score of 40,050. % src: results/heldout/verify_output.txt /STAGES CLEARED: (\d+)/; results/heldout/verify_output.txt /GAME SCORE: (\d+)/
 

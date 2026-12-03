@@ -23,7 +23,11 @@ Their analysis suggests that only the final-layer weights affect stability in wi
 
 The resulting algorithm, PQN (parallelized Q-network), drops both the target network and the replay buffer \parencite[Alg.~1]{gallici2025pqn}.
 It collects short rollouts from many parallel environments, computes $\lambda$-returns backward over each rollout (\cref{eq:lambda}), and takes several epochs of minibatch steps on them.
-Since the data come from the current policy with $\varepsilon$-greedy exploration, they are close to on-policy.
+Like Peng's Q($\lambda$) \parencite{peng1996qlambda}, these returns use no importance-sampling correction and do not cut traces for the off-policy data. % src: Peng and Williams (1996), Eq. 2 above (no importance weights); Kozuno et al. (2021), abstract (non-conservative: does not cut traces)
+\Textcite{kozuno2021peng} prove that Peng's Q($\lambda$) still converges to an optimal policy, under the condition that the behavior policy slowly tracks a greedy policy. % src: Kozuno et al. (2021), abstract
+PQN keeps all three parts of the deadly triad \parencites[Sec.~11.3]{sutton2018rl}{lec11}: function approximation (a convolutional network), bootstrapping ($\lambda$-returns built on $\max_a Q$) and off-policy data.
+Its data are off-policy because the targets are greedy while actions are $\varepsilon$-greedy, and each batch is reused for several epochs while the network changes.
+Parallel environments make the data fresh, not on-policy; PQN relies on LayerNorm for stability.
 The theorems also assume decaying step sizes and smooth activations, besides a wide layer and $\ell_2$ regularization. % src: Gallici et al. (2025), p. 3 Assumption 1, p. 4 Assumption 2, p. 6 Eq. 5; docs/checks/theorem_wording.md
-Our narrow starter network has no $\ell_2$ term, a constant learning rate and ReLU activations, so our conclusions are empirical rather than guaranteed by the theorems. % src: runs/cand5m_pqn/ln_on/0/summary.json config.l2_final = 0.0; src/pqn_net.py (512-unit dense layer)
+Our starter network has no $\ell_2$ term, a constant learning rate and ReLU activations, so our conclusions are empirical rather than guaranteed by the theorems. % src: runs/cand5m_pqn/ln_on/0/summary.json config.l2_final = 0.0; src/pqn_net.py (512-unit dense layer)
 \Cref{sec:lnplace} tests where LayerNorm is needed.

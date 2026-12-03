@@ -22,7 +22,7 @@ In Mario, LayerNorm helped learning, and we saw no divergence for it to prevent.
 The result in the box surprised us most.
 The paper shows divergence on Baird's counterexample, a problem built to make TD diverge \parencite[Sec.~5.1]{gallici2025pqn}.
 Our setup, with Adam, scaled rewards and 16 environments, is likely stable even without LayerNorm. % src: runs/cand5m_pqn/ln_off/0/summary.json config.reward_scale config.num_envs
-This suggests that, in our setting, the better learning from LayerNorm mattered more than its stability guarantee.
+This suggests that, in our setting, the better learning from LayerNorm mattered more than its role in the stability analysis.
 
 The final-layer claim held only in part.
 The paper's analysis says that, in wide LayerNorm networks, only the final-layer weights affect whether TD is stable \parencite[Sec.~3.2]{gallici2025pqn}.

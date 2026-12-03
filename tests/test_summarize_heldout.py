@@ -4,6 +4,8 @@ Why: summary.csv is what the report quotes for 2-1, so each (condition, seed, ch
 row (never averaged over seeds), with mean / min / max of max_x and the completion rate computed by hand here.
 Step 12b: final.pt rows take checkpoint_env_steps from the run's summary.json (eval_heldout records 5,000,000
 for every final.pt; a PQN run ends at 5,000,192), so the hand-made rows live in a temporary runs/ tree.
+Step 13b: a recorded path from another machine resolves to this repo's runs/ copy, and the plain command rebuilds
+the committed results/heldout/summary.csv byte for byte.
 Run: source scripts/env.sh && python tests/test_summarize_heldout.py
 """
 import csv
@@ -62,6 +64,26 @@ def test_final_env_steps_from_summary() -> None:
         raise AssertionError('a final.pt without summary.json was accepted')
 
 
+def test_summary_json_from_repo() -> None:
+    """A final.pt recorded under another machine's checkout reads summary.json from this repo's runs/ (in git)."""
+    elsewhere = '/not/this/machine/cs224-mario/runs/cand5m_pqn/ln_on/1/checkpoints/final.pt'
+    s = summarize(episodes('pqn', '1', elsewhere, '5000000', [1], [0]))
+    assert s[0]['checkpoint_env_steps'] == '5000192' and s[0]['checkpoint'] == elsewhere, s
+    assert summarize(episodes('ddqn_g099', '0', elsewhere, '5000000', [1], [0]))[0]['role'] == 'supplementary'
+    print('passed test_summary_json_from_repo')
+
+
+def test_default_rebuilds_committed_summary() -> None:
+    """The plain command (both per-episode files by default) gives the committed summary.csv byte for byte."""
+    committed = REPO_ROOT / 'results' / 'heldout' / 'summary.csv'
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / 'summary.csv'
+        subprocess.run([sys.executable, str(REPO_ROOT / 'scripts' / 'summarize_heldout.py'), '--out', str(out)],
+                       check=True, cwd=REPO_ROOT, capture_output=True)
+        assert out.read_bytes() == committed.read_bytes(), 'summary.csv differs from the committed file'
+    print('passed test_default_rebuilds_committed_summary')
+
+
 def test_duplicate_episode_fails() -> None:
     try:
         summarize(ROWS + ROWS[:1])
@@ -93,6 +115,8 @@ if __name__ == '__main__':
         test_final_env_steps_from_summary()
         test_duplicate_episode_fails()
         test_cli()
+        test_summary_json_from_repo()
+        test_default_rebuilds_committed_summary()
     finally:
         shutil.rmtree(RUNS)
     print('SUMMARIZE_HELDOUT_TESTS_OK')
