@@ -8,18 +8,18 @@
 \toprule
 Hyperparameter & Paper & Ours & Reason for the change \\
 \midrule
-Parallel environments & 128 & 16 & The emulator runs on the CPU; 16 environments fit a 12-core job. \\
-Rollout length & 32 & 32 & \\
-Update epochs $E$ & 2 & 8 & With $E = 2$, short pilot runs never cleared stage 1-1 (but see \cref{sec:epochs}). \\
-Minibatches & 32 & 4 & Keeps 128 transitions per minibatch with 16 environments. \\
-Learning rate & $2.5 \times 10^{-4}$ & $2.5 \times 10^{-4}$ & \\
+Parallel environments & 128 & 16 & The emulator runs on the CPU; 16 environments fit a 12-core job. \\ % src: given 128 (paper App. E, Table 5); runs/cand5m_pqn/ln_on/0/summary.json config.num_envs cpus_allocated
+Rollout length & 32 & 32 & \\ % src: given 32 (paper App. E, Table 5); runs/cand5m_pqn/ln_on/0/summary.json config.num_steps
+Update epochs $E$ & 2 & 8 & With $E = 2$, short pilot runs never cleared stage 1-1 (but see \cref{sec:epochs}). \\ % src: given 2 (paper App. E, Table 5); runs/cand5m_pqn/ln_on/0/summary.json config.num_epochs
+Minibatches & 32 & 4 & Keeps 128 transitions per minibatch with 16 environments. \\ % src: given 32 (paper App. E, Table 5); runs/cand5m_pqn/ln_on/0/summary.json config.num_minibatches config.num_envs; = one[runs/cand5m_pqn/ln_on/0/summary.json config.num_envs] * one[runs/cand5m_pqn/ln_on/0/summary.json config.num_steps] / one[runs/cand5m_pqn/ln_on/0/summary.json config.num_minibatches]
+Learning rate & $2.5 \times 10^{-4}$ & $2.5 \times 10^{-4}$ & \\ % src: given 0.00025 (paper App. E, Table 5); runs/cand5m_pqn/ln_on/0/summary.json config.lr
 Learning-rate decay & none & none & \\
-Discount $\gamma$ & 0.99 & 0.99 & \\
-$\lambda$ & 0.65 & 0.65 & \\
-$\varepsilon$ schedule & $1 \to 0.001$ over 10\% & $1 \to 0.05$ over 300k steps & Matches the end point and length of the starter DDQN's schedule. \\
-Max gradient norm & 10 & 10 & \\
+Discount $\gamma$ & 0.99 & 0.99 & \\ % src: given 0.99 (paper App. E, Table 5); runs/cand5m_pqn/ln_on/0/summary.json config.gamma
+$\lambda$ & 0.65 & 0.65 & \\ % src: given 0.65 (paper App. E, Table 5); runs/cand5m_pqn/ln_on/0/summary.json config.lam
+$\varepsilon$ schedule & $1 \to 0.001$ over 10\% & $1 \to 0.05$ over 300k steps & Matches the end point and length of the starter DDQN's schedule. \\ % src: given 1 0.001 10 (paper App. E, Table 5: 1 -> 0.001 over 10% of training); runs/cand5m_pqn/ln_on/0/summary.json config.eps_start config.eps_finish config.eps_decay_steps
+Max gradient norm & 10 & 10 & \\ % src: given 10 (paper App. E, Table 5); runs/cand5m_pqn/ln_on/0/summary.json config.max_grad_norm
 LayerNorm & every layer\textsuperscript{c} & every layer & After each convolutional layer and the dense layer, as in the code. \\
-Reward & clipped to $[-1, 1]$\textsuperscript{c} & scaled by $1/15$ & Clipping would erase the $+500$ stage bonus; unscaled, every update hit the gradient clip. \\
+Reward & clipped to $[-1, 1]$\textsuperscript{c} & scaled by $1/15$ & Clipping would erase the $+500$ stage bonus; unscaled, every update hit the gradient clip. \\ % src: given -1 1 (authors' code: reward_clip True clips to [-1, 1], pqn_atari.yaml l.22, PROJECT_LOG step03a); runs/cand5m_pqn/ln_on/0/summary.json config.reward_scale; PROJECT_LOG.md /the \+(500) stage bonus/
 \bottomrule
 \end{tabular}
 

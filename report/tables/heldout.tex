@@ -11,16 +11,16 @@
 \toprule
 Agent & Training $S$ & 2-1 max $x$ & 2-1 cleared & Wall-clock (h) \\
 \midrule
-PQN                       & 1.26 & 839 $\pm$ 294 & 0/30 & 1.45 \\
-DDQN (starter baseline)   & 0.80 & 493 $\pm$ 82  & 0/30 & 10.96 \\
-DDQN with $\gamma = 0.99$ & 0.73 & 40 $\pm$ 1    & 0/30 & 11.09 \\
-PQN without LayerNorm     & 0.86 & 548 $\pm$ 179 & 0/30 & 1.51 \\
+PQN                       & 1.26 & 839 $\pm$ 294 & 0/30 & 1.45 \\ % src: results/analysis/criteria.csv comparison=ablation_ln_S S_arm_mean; results/heldout/summary.csv condition=pqn checkpoint_env_steps=5000192 max_x_mean completion_rate n_episodes; = mean[results/run_hardware.csv condition=pqn wall_s] / 3600
+DDQN (starter baseline)   & 0.80 & 493 $\pm$ 82  & 0/30 & 10.96 \\ % src: = (mean[results/data/cand5m_ddqn/0/episodes.csv.gz env_steps>max-500000 stages_cleared] + mean[results/data/cand5m_ddqn/1/episodes.csv.gz env_steps>max-500000 stages_cleared] + mean[results/data/cand5m_ddqn/2/episodes.csv.gz env_steps>max-500000 stages_cleared]) / 3 (DDQN S, mean of seeds); results/data/cand5m_ddqn/*/episodes.csv.gz env_steps>max-500000 stages_cleared (DDQN S per seed); results/heldout/summary.csv condition=ddqn checkpoint_env_steps=5000000 max_x_mean completion_rate n_episodes; = mean[results/run_hardware.csv condition=ddqn wall_s] / 3600
+DDQN with $\gamma = 0.99$ & 0.73 & 40 $\pm$ 1    & 0/30 & 11.09 \\ % src: results/analysis/criteria.csv comparison=suppl_ddqn_g099 S_arm_mean; runs/ddqn_g099/*/summary.json config.gamma; results/heldout/summary.csv condition=ddqn_g099 max_x_mean completion_rate n_episodes; = mean[results/run_hardware.csv condition=ddqn_g099 wall_s] / 3600
+PQN without LayerNorm     & 0.86 & 548 $\pm$ 179 & 0/30 & 1.51 \\ % src: results/analysis/criteria.csv comparison=ablation_ln_S S_ref_mean; results/heldout/summary.csv condition=pqn_noln max_x_mean completion_rate n_episodes; = mean[results/run_hardware.csv condition=pqn_noln wall_s] / 3600
 \midrule
-Submitted checkpoint (PQN, seed 1) & 1.28 & 1008 & 0/10 & 1.35 \\
-Uniformly random policy   & --   & 447  & 0/10 & -- \\
+Submitted checkpoint (PQN, seed 1) & 1.28 & 1008 & 0/10 & 1.35 \\ % src: results/data/cand5m_pqn/ln_on/1/episodes.csv.gz env_steps>max-500000 stages_cleared (S of seed 1); results/heldout/summary.csv condition=pqn seed=1 checkpoint_env_steps=5000192 max_x_mean completion_rate n_episodes; = one[results/run_hardware.csv condition=pqn seed=1 wall_s] / 3600; given 1 (the submitted seed, Sec. 4)
+Uniformly random policy   & --   & 447  & 0/10 & -- \\ % src: results/heldout/summary.csv condition=random max_x_mean completion_rate n_episodes
 \bottomrule
 \end{tabular}
 
-\smallskip\small\textit{Note.} Means over 3 seeds. For 2-1, mean $\pm$ standard deviation (ddof = 1) over seeds of
-each seed's 10-episode mean, as fixed before the evaluation; \cref{fig:results}b shows the per-seed spread. Training
+\smallskip\small\textit{Note.} Means over 3 seeds. For 2-1, mean $\pm$ standard deviation (ddof = 1) over seeds of % src: given 1 (ddof = 1, the sample standard deviation, docs/preregistration.md (d))
+each seed's 10-episode mean, as fixed before the evaluation; \cref{fig:results}b shows the per-seed spread. Training % src: scripts/eval_heldout.py /^K_DEFAULT = (\d+)/
 $S$ is measured on the last 500k training steps.

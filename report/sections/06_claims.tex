@@ -6,22 +6,22 @@ We checked five claims of the paper against our measurements, as \cref{tab:claim
 Three held in direction, one held only in part, and one did not hold in our setting.
 
 The speed claim held in direction but not in size.
-The paper reports up to fifty times the speed of DQN, and we measured $7.6$ times. % src: results/run_hardware.csv mean(pqn)/mean(ddqn) = 7.60
+The paper reports up to fifty times the speed of DQN, and we measured $7.6$ times. % src: = mean[results/run_hardware.csv condition=pqn env_steps_per_s] / mean[results/run_hardware.csv condition=ddqn env_steps_per_s]
 Most of the paper's gain comes from running the environments on the GPU \parencite[Sec.~2.3]{gallici2025pqn}, and the Mario emulator runs on the CPU.
 Our gain therefore comes only from parallel CPU environments and from fewer gradient steps per environment step.
 
 The claim that PQN beats Double DQN at equal environment steps held at our budget (\cref{sec:results}).
-The claim on $\lambda$ also held in direction: $\lambda = 0.65$ beat four of the five other values, and tied with 0.5 (\cref{sec:lambda}). % src: results/analysis/criteria.csv rows expB_lambda*
+The claim on $\lambda$ also held in direction: $\lambda = 0.65$ beat four of the five other values, and tied with 0.5 (\cref{sec:lambda}). % src: runs/var_lambda/*/0/summary.json config.lam; runs/cand5m_pqn/ln_on/0/summary.json config.lam; results/analysis/criteria.csv comparison=expB_lambda* verdict
 
 \begin{claimbox}[title={Claim vs.\ reality: LayerNorm and divergence}]
 \textbf{Claim.} Without LayerNorm, TD learning without a target network can diverge \parencite[Sec.~3.2]{gallici2025pqn}.
-\textbf{Reality.} No run without LayerNorm diverged, and its largest $|Q|$ was close to that of PQN (\cref{sec:ablation}). LayerNorm still raised the clear share from 0.81 to 0.94. % src: results/analysis/criteria.csv row ablation_ln S_ref_mean, S_arm_mean
+\textbf{Reality.} No run without LayerNorm diverged, and its largest $|Q|$ was close to that of PQN (\cref{sec:ablation}). LayerNorm still raised the clear share from 0.81 to 0.94. % src: results/analysis/criteria.csv comparison=ablation_ln S_ref_mean S_arm_mean
 In Mario, LayerNorm helped learning, not stability.
 \end{claimbox}
 
 The divergence claim, in the box above, was the most surprising result.
 The paper's evidence for divergence is Baird's counterexample, a problem built so that TD diverges \parencite[Sec.~5.1]{gallici2025pqn}.
-Mario with Adam, scaled rewards and 16 environments likely stays in a regime where plain TD is already stable. % src: runs/cand5m_pqn/ln_off/0/summary.json config (reward_scale, num_envs)
+Mario with Adam, scaled rewards and 16 environments likely stays in a regime where plain TD is already stable. % src: runs/cand5m_pqn/ln_off/0/summary.json config.reward_scale config.num_envs
 This suggests that the stability guarantee matters less in practice than the speed of learning that LayerNorm brings.
 
 The claim about the final layer held only in part.

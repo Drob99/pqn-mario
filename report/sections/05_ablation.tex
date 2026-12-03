@@ -12,14 +12,14 @@ For the variations of \cref{sec:variations} the rule is two-sided, so either arm
 The primary metric here is the clear share over the last 500k steps.\footnote{The rule was fixed before the runs with the clear share as its metric. Four minutes after the first run started, before any result existed, we switched the reported metric to $S$. Both metrics give the same verdict (\cref{tab:criteria}).} % src: results/analysis/criteria.csv row ablation_ln prereg_section
 
 LayerNorm clearly improved learning (\cref{tab:criteria}).
-The clear share was 0.94 (0.92--0.95) with LayerNorm and 0.81 (0.76--0.86) without it. % src: results/analysis/criteria.csv row ablation_ln S_arm_mean/min/max, S_ref_mean/min/max
-PQN led in all three seed pairs, by 0.13, against a larger range of 0.10. % src: results/analysis/criteria.csv row ablation_ln pairs_ordered, mean_diff; range = S_ref_max - S_ref_min = 0.856346 - 0.758543
-$S$ separated in the second half of training, reaching 1.26 (1.24--1.28) against 0.86 (0.83--0.89) (\cref{fig:ablation}a). % src: results/analysis/criteria.csv row ablation_ln_S
+The clear share was 0.94 (0.92--0.95) with LayerNorm and 0.81 (0.76--0.86) without it. % src: results/analysis/criteria.csv comparison=ablation_ln S_arm_mean S_arm_min S_arm_max S_ref_mean S_ref_min S_ref_max
+PQN led in all three seed pairs, by 0.13, against a larger range of 0.10. % src: results/analysis/criteria.csv comparison=ablation_ln pairs_ordered mean_diff; = one[results/analysis/criteria.csv comparison=ablation_ln S_ref_max] - one[results/analysis/criteria.csv comparison=ablation_ln S_ref_min] (the larger range)
+$S$ separated in the second half of training, reaching 1.26 (1.24--1.28) against 0.86 (0.83--0.89) (\cref{fig:ablation}a). % src: results/analysis/criteria.csv comparison=ablation_ln_S S_arm_mean S_arm_min S_arm_max S_ref_mean S_ref_min S_ref_max
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig2_ablation.pdf}
-  \caption{PQN with and without LayerNorm. (a) Stages cleared per training episode. (b) Median gradient norm before clipping, per 100k-step window (log scale). Lines show the mean over 3 seeds and bands the min--max.}\label{fig:ablation}
+  \caption{PQN with and without LayerNorm. (a) Stages cleared per training episode. (b) Median gradient norm before clipping, per 100k-step window (log scale). Lines show the mean over 3 seeds and bands the min--max.}\label{fig:ablation} % src: scripts/make_figures.py /window: int = (100_000)/
 \end{figure}
 
 \begin{table}[htbp]
@@ -30,8 +30,8 @@ $S$ separated in the second half of training, reaching 1.26 (1.24--1.28) against
 \end{table}
 
 However, removing LayerNorm did not destabilize training.
-No update in our 33 PQN runs produced a non-finite value. % src: results/analysis/diagnostics.csv metric nonfinite_updates = 0 for all 11 PQN conditions x 3 seeds
-The largest $|Q|$ during training was 1,405 (1,361--1,437) with LayerNorm and 1,450 (1,420--1,465) without, in reward units. % src: results/analysis/diagnostics.csv source train_log metric q_abs_max, pqn and pqn_noln
-Without LayerNorm, the median gradient norm before clipping over the last 500k steps roughly doubled, from 11.6 (10.9--12.6) to 25.8 (23.7--28.0) (\cref{fig:ablation}b). % src: results/analysis/diagnostics.csv metric grad_norm_median_last500k, pqn and pqn_noln
+No update in our 33 PQN runs produced a non-finite value. % src: results/analysis/diagnostics.csv source=train_log metric=nonfinite_updates value (33 rows = 11 PQN conditions x 3 seeds, all 0)
+The largest $|Q|$ during training was 1,405 (1,361--1,437) with LayerNorm and 1,450 (1,420--1,465) without, in reward units. % src: results/analysis/diagnostics.csv condition=pqn source=train_log metric=q_abs_max value; results/analysis/diagnostics.csv condition=pqn_noln source=train_log metric=q_abs_max value
+Without LayerNorm, the median gradient norm before clipping over the last 500k steps roughly doubled, from 11.6 (10.9--12.6) to 25.8 (23.7--28.0) (\cref{fig:ablation}b). % src: results/analysis/diagnostics.csv condition=pqn metric=grad_norm_median_last500k value; results/analysis/diagnostics.csv condition=pqn_noln metric=grad_norm_median_last500k value
 Neither arm showed exploding activations on a fixed batch of frames (\cref{sec:lnplace}).
 This suggests that, in Mario, LayerNorm aids optimization rather than guarding against divergence (\cref{sec:claims}).
