@@ -50,3 +50,14 @@ resolve each line with Ans's prose and 12e's comment, or ask Ans to rebase. This
 3. After the last merge: `python scripts/audit_numbers.py` (expect 0 FAIL), build, lint, then fast-forward the main
    checkout (`git -C /ibex/user/abdaob0b/cs224-mario pull --ff-only`, if `squeue` shows nothing PENDING).
 4. Step 13: wait for Omar's prompt. The deadline is Fri 4 Dec 23:59.
+
+## Addendum (17:55, second session)
+
+- **Last finished jobs and their logs** (all COMPLETED; outputs already analysed and frozen in step 12c):
+  - `56936209_0-5` var_lnplace → `runs/var_lnplace/var_lnplace-56936209_<i>.out`, ended 2026-12-02 17:33–18:03;
+  - `56941287_0-2` ddqn_g099 → `runs/ddqn_g099/ddqn_g099-56941287_<i>.out`, ended 2026-12-03 05:09–06:10.
+- **Untracked leftovers, not to commit:**
+  - `.venv` symlinks in the `.claude/worktrees/*` checkouts;
+  - `fig1_results.png`, `fig2_ablation.png` and `fig3_variations.png` in
+    `.claude/worktrees/omar-step12c/results/figures/`. These are PNG builds from 10:41; the report uses
+    the tracked PDFs in `report/figures/`.
