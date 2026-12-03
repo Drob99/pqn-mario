@@ -1,8 +1,14 @@
-% Owner: Selim (everyone sends 1-2 bullets by Thu 21:00) | Budget: 0.4 page | Figures/tables: none
+% Owner: Selim | Budget: 0.4 page | First full draft: Omar (step 12c). Every number has a "% src" comment.
 \section{Limitations and conclusions}\label{sec:limits}
-\prose{0.36}{Selim}{\begin{itemize}
-\item Limitations: 5M steps and 3 seeds; one held-out level; training-level S for the verdicts; the DDQN
-  baseline keeps the starter $\gamma$; no $\ell_2$ tested.
-\item Future work: Ans's world-model idea; more levels.
-\item Three conclusions, each pointing back to its section.
-\end{itemize}}
+
+Our evidence has clear limits.
+Each condition had 3 seeds and 5M environment steps, far below the paper's Atari budget, so small differences cannot be resolved. % src: runs/*/summary.json total_env_steps; three seed folders per condition
+All verdicts use training stages, and the only held-out evidence is one stage, 2-1, which no agent cleared. % src: results/heldout/summary.csv completion_rate = 0.000
+We never tested the $\ell_2$ term that Theorem~2 assumes, and our reward scaling departs from the paper's setting. % src: runs/*/summary.json config.l2_final = 0.0; config.reward_scale
+The speed comparison used different numbers of CPU cores for the two methods.
+Future work could test more held-out stages, add the $\ell_2$ term, and run the emulator in larger batches. % src: none (future work; the l2 term of Theorem 2)
+
+We draw three conclusions.
+First, PQN learned more than the starter's Double DQN at the same budget, in about one eighth of the wall-clock time, and a larger discount did not close the gap (\cref{sec:results}). % src: results/run_hardware.csv (ratio 7.60); results/analysis/criteria.csv
+Second, LayerNorm improved learning but was not needed for stability: no run diverged without it (\cref{sec:ablation,sec:claims}).
+Third, PQN's $\lambda = 0.65$ transferred to Mario, while LayerNorm needed more than the final layer, and fewer update epochs did as well as ours (\cref{sec:variations}). % src: results/analysis/criteria.csv rows expB_lambda*, var2_gap_ln_dense, expC_epochs2/4

@@ -1,7 +1,17 @@
-% Owner: Omar (each member sends their own 2 lines) | Budget: 0.3 page | Figures/tables: none
+% Owner: Omar (each member checks their own line) | Budget: 0.3 page | First full draft (step 12c), from git
+% authorship on main and the task split in docs/report_plan.md. Omar may remove the last sentence.
 \section{Contribution statement}\label{sec:contrib}
-\prose{0.26}{Omar}{\begin{itemize}
-\item One line per member: the code files they developed and the sections they wrote. It must match
-  \texttt{docs/tasks/*.md} and the git authorship.
-\item One sentence on tools, if the course policy requires it.
-\end{itemize}}
+
+
+\textbf{Omar Bahaeldin Abdalla} implemented PQN (network, rollouts, $\lambda$-returns, training loop), and ran the training and held-out evaluations on the cluster.
+Omar also wrote the analysis and decision-rule scripts, prepared the submission, and wrote the first full draft of the report.
+
+\textbf{Muhammet Annayev} wrote the held-out evaluation harness and its tests, and the job scripts for the $\lambda$ sweep, and is responsible for \cref{sec:results}.
+
+\textbf{Abdou Ben Romdhane} reran the $\lambda$ sweep independently on a separate machine and analyzed it, and is responsible for \cref{sec:ablation} and \cref{sec:lambda}.
+
+\textbf{Salim Ksous} implemented the LayerNorm placement switch and the activation-norm diagnostic, and reran the placement experiment independently, and is responsible for \cref{sec:why}, \cref{sec:lnplace} and \cref{sec:limits}.
+
+\textbf{Ans Rehman} built the figure pipeline, the color palette, an update-count test and the claims table, and is responsible for \cref{sec:claims} and \cref{sec:epochs}.
+
+Code and text were developed with the help of an AI assistant; every member reviewed and can explain the parts they own.

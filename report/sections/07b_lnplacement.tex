@@ -1,6 +1,28 @@
-% Owner: Selim | Budget: 0.55 page | Fig. 3b, Table 2 rows (LN placement), activation norms.
+% Owner: Selim | Budget: 0.55 page | First full draft: Omar (step 12c). Every number has a "% src" comment.
 \subsection{Where LayerNorm goes}\label{sec:lnplace}
-\prose{0.4}{Selim}{\begin{itemize}
-\item ``We changed where LN sits because \ldots'': the $2\times2$ design, the gap fraction $f$, activation norms,
-  the verdict, \cref{fig:variations}b.
-\end{itemize}}
+
+We changed where LayerNorm sits because we observed in \cref{sec:ablation} that LayerNorm mattered, and the theory points to the layer before the output \parencite[Sec.~3.2]{gallici2025pqn}.
+Our network has LayerNorm after each of its three convolutional layers and after the dense layer.
+Together with PQN and PQN without LayerNorm, two new arms complete a $2 \times 2$ design: LayerNorm on the dense layer only, and on the convolutional layers only. % src: runs/var_lnplace/{ln_dense,ln_conv}/*/summary.json config.placement
+For each arm we computed the gap fraction
+\begin{equation}
+  f = \frac{\bar S_{\text{arm}} - \bar S_{\text{none}}}{\bar S_{\text{PQN}} - \bar S_{\text{none}}},
+  \label{eq:gap}
+\end{equation}
+the share of the full LayerNorm gain that the arm recovers, with each $\bar S$ a mean over 3 seeds. % src: scripts/analyze_conditions.py (gap kind); results/analysis/criteria.csv n_seeds = 3
+Before the runs, we set $f \ge 0.75$ as ``most of the gain'' and $f \le 0.25$ as ``no gain''. % src: docs/preregistration.md (c); scripts/analyze_conditions.py f_most = 0.75, f_none = 0.25
+We predicted the first for the dense layer and the second for the convolutional layers. % src: docs/preregistration.md (c); scripts/analyze_conditions.py f_most, f_none
+
+The dense layer alone recovered only part of the gain, so the prediction failed for it.
+As \cref{fig:variations}b shows, LayerNorm on the dense layer only reached $S = 1.12$ (1.09--1.19), so $f = 0.65$, a partial gain. % src: results/analysis/criteria.csv row var2_gap_ln_dense S_arm_mean/min/max, gap_fraction_f
+It still beat no LayerNorm by the decision rule, in all three seed pairs. % src: results/analysis/criteria.csv row var2_08a_ln_dense verdict, pairs_ordered
+On the convolutional layers only, $S$ was 0.87 (0.84--0.88) and $f = 0.01$, as predicted. % src: results/analysis/criteria.csv row var2_gap_ln_conv S_arm_mean/min/max, gap_fraction_f
+The two partial gains, 0.26 and 0.004, add up to less than the full gain of 0.40. % src: results/analysis/criteria.csv mean_diff of var2_gap_ln_dense, var2_gap_ln_conv, ablation_ln_S
+We report this as an observation; we did not test for an interaction.
+An independent rerun on another machine gave the same two gap-fraction verdicts, but there the dense-only arm did not pass the decision rule against no LayerNorm. % src: results/replication/selim/analysis/ln_placement_verdicts.csv gap_verdict, paired_verdict
+
+The activation sizes offer a possible explanation of the partial gain.
+We measured the mean norm of the activations entering each LayerNorm on one fixed batch of 256 frames from stages 1-1 and 1-2 collected by a uniform random policy. % src: scripts/build_diagnostics.py BATCH_SIZE, BATCH_LEVELS; results/analysis/diagnostics.csv source final_ckpt
+With LayerNorm on the dense layer only, the input to that LayerNorm had a norm of 435 (427--445), against 102 (93--109) in PQN. % src: results/analysis/diagnostics.csv act_norm_mean layer dense, pqn_ln_dense and pqn
+Without normalization of the convolutional features, the dense layer may thus work at a scale four times larger, which may make it harder to train.
+This suggests that normalizing earlier layers also helps, even though the convolutional layers alone do not recover the gain.
