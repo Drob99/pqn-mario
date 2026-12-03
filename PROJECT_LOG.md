@@ -1674,3 +1674,27 @@ No prose change and no data change; the compiled PDF's text is byte-identical to
   in its 3 files (Ans rewrote lines whose comments this step rewrote); resolution: Ans's prose + this step's comment.
 - **Hygiene**: slurm/eval_heldout.sbatch --array=0-39 with a "frozen, do not rerun" comment; build_diagnostics.py
   docstring lists ddqn_g099.
+
+## step13a — 12e verified, member PRs merged, compliance checks, draft v3 (2026-12-03, ~22:00–)
+
+New allocation 57046920 (cn504-15, ends 2026-12-05 21:49). Everything pushed before 56786990 ended is on origin;
+nothing lost (the only local-only commit is the old scratch merge `scratch-pr3-merge`).
+- **12e was complete**: status, both scripts, both tests (15/15 test files), eval_heldout --array=0-39, diagnostics
+  docstring. Audit 342 OK / 21 GIVEN / 0 FAIL.
+- **Checker test fixed (PR #26)**: tests/test_check_report_pr.py edited the fixed phrase "Both agents trained from
+  scratch", which #24 rewords, so the test failed on #24's merge result. It now picks a word that occurs once in
+  04_results. Test change only.
+- **Member PRs**, one at a time, checker rerun after each merge, tests on each merge result (15/15):
+  #24 Muhammet (375/393 words, 7.77 p) merged; #21 Ans (no conflict left: GitHub merged cleanly; 313/316,
+  155/156) merged; #23 Selim (7.86 p; 09_limitations exactly at its cap 169) merged. #25 Abdou: (d) lint FAIL only
+  (07a_lambda l.5 "Ch.~12" without % src after a sentence split); exact one-line fix commented and verified on a
+  local copy (then SAFE TO MERGE, 7.86 p); not merged. No member pushed outside a PR or edited another's file.
+- **Lecture citations** (Omar's mapping from the lecture PDFs): Q-learning L10, deadly triad L11, DQN L14, Double DQN
+  L14 + L15, PPO epochs L19 (was "16-20"); bib note "Lecture notes, CS224 Introduction to Reinforcement Learning,
+  KAUST, Fall 2026"; uncited L16-18, L20 removed. PDF text vs. main: only citation labels and reference entries.
+- **Compliance** (docs/checks/): handout all PASS except the repo being **private** (the TA needs access); README
+  gained the report-reproduction and retraining commands (fresh-clone check: criteria.csv, run_hardware.csv and
+  Figs. 1-3 identical; summary.csv only via the 12c call, now in the README). Theory: deadly triad as run (Sec. 1)
+  and 5,000,192 vs 5,000,000 (Sec. 3) are missing; held-out wording in Sec. 4 partial ("repeated evaluation"
+  unexplained); no-importance-sampling not stated (7a); 4 nits. All are prose: listed for Omar, not edited.
+- **Draft v3**: 7.84 pages before the references, audit 0 FAIL, lint 0/0.
