@@ -2,7 +2,7 @@
 \subsection{Update epochs}\label{sec:epochs}
 
 We changed the number of update epochs $E$ because we observed, in short pilot runs, that the paper's $E = 2$ learned too slowly with our 16 environments. % src: runs/pqn_smoke/ln_on_rs15/*/summary.json config.num_epochs; runs/cand5m_pqn/ln_on/0/summary.json config.num_envs; results/smoke/overnight.md rows ln_on_rs15 vs v1_reuse
-Like PPO \parencite{schulman2017ppo,lec16,lec17,lec18,lec19,lec20}, PQN trains on each rollout $E$ times, so a larger $E$ gives more updates per environment step.
+Like PPO \parencite{schulman2017ppo,lec19}, PQN trains on each rollout $E$ times, so a larger $E$ gives more updates per environment step.
 Our method uses $E = 8$; we compared it with $E = 2$ and $E = 4$, and predicted that $E = 8$ would beat $E = 2$. % src: runs/var_epochs/*/*/summary.json config.num_epochs; runs/cand5m_pqn/ln_on/0/summary.json config.num_epochs; docs/preregistration.md (g)
 
 This prediction failed, since fewer epochs did as well at the full budget.
