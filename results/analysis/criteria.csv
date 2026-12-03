@@ -1,0 +1,15 @@
+comparison,arm,reference,n_seeds,S_arm_mean,S_arm_min,S_arm_max,S_ref_mean,S_ref_min,S_ref_max,mean_diff,pairs_ordered,criterion_a,criterion_b,gap_fraction_f,verdict,prereg_section,metric
+ablation_ln,pqn,pqn_noln,3,0.935157,0.924991,0.945048,0.806336,0.758543,0.856346,0.128820,3,True,True,,LN-on > LN-off,PROJECT_LOG 07c (bd48de8),clear_share_1-1
+ablation_ln_S,pqn,pqn_noln,3,1.264576,1.240444,1.282636,0.862028,0.832305,0.892157,0.402548,3,True,True,,LN-on > LN-off,"PROJECT_LOG 07c-amend (f3a7998): amendment 4 min after the first 5M run started, before any result",S
+var1_lambda,pqn,pqn_lambda0,3,1.264576,1.240444,1.282636,0.867593,0.834653,0.892625,0.396983,3,True,True,,λ 0.65 > λ 0,§b,S
+var2_gap_ln_dense,pqn_ln_dense,pqn_noln,3,1.124083,1.088664,1.191539,0.862028,0.832305,0.892157,0.262055,,,,0.650991,partial,§c,S
+var2_gap_ln_conv,pqn_ln_conv,pqn_noln,3,0.866029,0.836820,0.881709,0.862028,0.832305,0.892157,0.004001,,,,0.009940,does not deliver the gain,§c,S
+var2_08a_ln_dense,pqn_ln_dense,pqn_noln,3,1.124083,1.088664,1.191539,0.862028,0.832305,0.892157,0.262055,3,True,True,,pqn_ln_dense > pqn_noln,§c (also reported),S
+expB_lambda0,pqn_lambda0,pqn,3,0.867593,0.834653,0.892625,1.264576,1.240444,1.282636,-0.396983,3,True,True,,0.65 beats λ=0,§f,S
+expB_lambda035,pqn_lambda035,pqn,3,0.924443,0.908990,0.940217,1.264576,1.240444,1.282636,-0.340133,3,True,True,,0.65 beats λ=0.35,§f,S
+expB_lambda050,pqn_lambda050,pqn,3,1.182753,1.067442,1.286073,1.264576,1.240444,1.282636,-0.081823,2,False,False,,no difference by our criterion,§f,S
+expB_lambda090,pqn_lambda090,pqn,3,1.180487,1.153465,1.205514,1.264576,1.240444,1.282636,-0.084089,3,True,True,,0.65 beats λ=0.9,§f,S
+expB_lambda100,pqn_lambda100,pqn,3,0.516722,0.368317,0.648417,1.264576,1.240444,1.282636,-0.747854,3,True,True,,0.65 beats λ=1,§f,S
+expC_epochs2,pqn_epochs2,pqn,3,1.295476,1.256281,1.315453,1.264576,1.240444,1.282636,0.030900,3,True,False,,no difference by our criterion,§g,S
+expC_epochs4,pqn_epochs4,pqn,3,1.188123,1.096471,1.240858,1.264576,1.240444,1.282636,-0.076453,3,True,False,,no difference by our criterion,§g,S
+suppl_ddqn_g099,ddqn_g099,pqn,3,0.727804,0.696721,0.786603,1.264576,1.240444,1.282636,-0.536772,,,,,"descriptive, no verdict",§k,S
