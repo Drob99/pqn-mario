@@ -2,32 +2,32 @@
 % one claimbox. First full draft of the prose: Omar (step 12c). Every number has a "% src" comment.
 \section{Claims vs.\ reality}\label{sec:claims}
 
-We checked five claims of the paper against our measurements, as \cref{tab:claims} summarizes.
-Three held in direction, one held only in part, and one did not hold in our setting.
+We compared five claims of the paper with our own measurements (\cref{tab:claims}).
+Three of them held in direction, one held in part, and one did not appear in our setting.
 
-The speed claim held in direction but not in size.
-The paper reports up to fifty times the speed of DQN, and we measured $7.6$ times. % src: = mean[results/run_hardware.csv condition=pqn env_steps_per_s] / mean[results/run_hardware.csv condition=ddqn env_steps_per_s]
-Most of the paper's gain comes from running the environments on the GPU \parencite[Sec.~2.3]{gallici2025pqn}, and the Mario emulator runs on the CPU.
-Our gain therefore comes only from parallel CPU environments and from fewer gradient steps per environment step.
+PQN was faster than DQN in our setting too, but by much less than the paper reports.
+The paper gives a speedup of up to fifty times, while ours was $7.6$ times. % src: = mean[results/run_hardware.csv condition=pqn env_steps_per_s] / mean[results/run_hardware.csv condition=ddqn env_steps_per_s]
+The paper credits its speed to environments that run on the GPU \parencite[Sec.~2.3]{gallici2025pqn}, but the Mario emulator runs on the CPU.
+Our gain therefore likely comes from parallel environments on more CPU cores and from fewer gradient steps per environment step.
 
-The claim that PQN beats Double DQN at equal environment steps held at our budget (\cref{sec:results}).
-The claim on $\lambda$ also held in direction: $\lambda = 0.65$ beat four of the five other values, and tied with 0.5 (\cref{sec:lambda}). % src: runs/var_lambda/*/0/summary.json config.lam; runs/cand5m_pqn/ln_on/0/summary.json config.lam; results/analysis/criteria.csv comparison=expB_lambda* verdict
+PQN also beat Double DQN after the same number of environment steps (\cref{sec:results}).
+The $\lambda$ claim mostly held: $\lambda = 0.65$ beat four of the five other values, and our rule could not separate it from 0.5 (\cref{sec:lambda}). % src: runs/var_lambda/*/0/summary.json config.lam; runs/cand5m_pqn/ln_on/0/summary.json config.lam; results/analysis/criteria.csv comparison=expB_lambda* verdict
 
 \begin{claimbox}[title={Claim vs.\ reality: LayerNorm and divergence}]
 \textbf{Claim.} Without LayerNorm, TD learning without a target network can diverge \parencite[Sec.~3.2]{gallici2025pqn}.
 \textbf{Reality.} No run without LayerNorm diverged, and its largest $|Q|$ was close to that of PQN (\cref{sec:ablation}). LayerNorm still raised the clear share from 0.81 to 0.94. % src: results/analysis/criteria.csv comparison=ablation_ln S_ref_mean S_arm_mean
-In Mario, LayerNorm helped learning, not stability.
+In Mario, LayerNorm helped learning, and we saw no divergence for it to prevent.
 \end{claimbox}
 
-The divergence claim, in the box above, was the most surprising result.
-The paper's evidence for divergence is Baird's counterexample, a problem built so that TD diverges \parencite[Sec.~5.1]{gallici2025pqn}.
-Mario with Adam, scaled rewards and 16 environments likely stays in a regime where plain TD is already stable. % src: runs/cand5m_pqn/ln_off/0/summary.json config.reward_scale config.num_envs
-This suggests that the stability guarantee matters less in practice than the speed of learning that LayerNorm brings.
+The result in the box surprised us most.
+The paper shows divergence on Baird's counterexample, a problem built to make TD diverge \parencite[Sec.~5.1]{gallici2025pqn}.
+Our setup, with Adam, scaled rewards and 16 environments, is likely stable even without LayerNorm. % src: runs/cand5m_pqn/ln_off/0/summary.json config.reward_scale config.num_envs
+This suggests that, in our setting, the better learning from LayerNorm mattered more than its stability guarantee.
 
-The claim about the final layer held only in part.
-The theory says that, in wide networks, only the final-layer weights decide whether TD is stable \parencite[Thm.~2]{gallici2025pqn}.
-LayerNorm on the dense layer before the output recovered most but not all of the gain, and LayerNorm on the convolutional layers alone recovered almost none (\cref{sec:lnplace}).
-Since no arm diverged, this measures performance and not stability, so it neither confirms nor refutes the theorem.
+The final-layer claim held only in part.
+The paper's analysis says that, in wide LayerNorm networks, only the final-layer weights affect whether TD is stable \parencite[Sec.~3.2]{gallici2025pqn}.
+In our runs, LayerNorm on the dense layer alone recovered a partial gain, and on the convolutional layers alone almost none (\cref{sec:lnplace}).
+Since no arm diverged, this result is about performance, so it neither confirms nor refutes the theory.
 
 \begin{table}[htbp]
   \centering
