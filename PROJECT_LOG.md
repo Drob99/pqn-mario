@@ -1723,3 +1723,21 @@ nothing lost (the only local-only commit is the old scratch merge `scratch-pr3-m
   files.
 - **Draft v4**: 7.99 pages before the references (Sec. 9 ends at the foot of p. 8), audit 348 OK / 21 GIVEN / 0
   FAIL, lint 0/0.
+
+## step14 — status-report rule, figure determinism, environment check, ready-made cuts (2026-12-04)
+
+- **Status reports**: docs/status/step13a.md and step13b.md were on main with every field; the `Commit:` line
+  (optional in the file) is now added (1590442, e99881c). In the chat, 13a and 13b had ended with a summary instead of
+  the full report; both are now printed in full, and the rule is saved to memory.
+- **Figures**: make_figures.py saves PDFs with `metadata={'CreationDate': None}`. Two builds -> byte-identical
+  (new test_pdfs_deterministic, also asserts no /CreationDate). Regenerated figures vs. the committed ones: text
+  (gs txtwrite) and pixels (150 dpi) identical, 40 bytes smaller (the removed date line). Report rebuilt: text and
+  pixels identical to v4 on all 9 pages; 7.99 pages before the references; draft v4 PDF replaced (new figure bytes).
+  `pdftotext` is not installed on Ibex; Ghostscript was used.
+- **Environment**: `uv pip freeze` of the shared venv == requirements.lock.txt (47 packages, no difference). The venv
+  has no pip (uv-built).
+- **Cuts** (docs/checks/candidate_cuts.md, not applied): measured by building each. Page 8 holds only text, so only
+  page-8 cuts move the body end (−0.02 p per line; A1 + A2 + A3 -> 7.93). Cuts before page 8 shorten their section
+  but the floats absorb the space (0.00 p even all together).
+- **verify.py**: plays from 1-1 through later stages until game over or 8-4, so it can enter 2-1. It ran once (12a
+  part B4, after SUBMISSION FIXED at 920b0df), cleared 2 stages (1-1, 1-2), and never reached 2-1.
