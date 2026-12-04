@@ -31,7 +31,7 @@ $S$ began to separate in the second half of training, reaching 1.26 (1.24--1.28)
 \end{table}
 
 Removing LayerNorm did not make training diverge.
-Across our 33 PQN runs, no update produced a non-finite value. % src: results/analysis/diagnostics.csv source=train_log metric=nonfinite_updates value (33 rows = 11 PQN conditions x 3 seeds, all 0)
+Across our 33 pre-registered PQN runs, no update produced a non-finite value. % src: = count[results/analysis/diagnostics.csv source=train_log metric=nonfinite_updates value] - count[results/analysis/diagnostics.csv source=train_log metric=nonfinite_updates condition=pqn_lambda_staged value]; results/analysis/diagnostics.csv source=train_log metric=nonfinite_updates value (all 0, the 3 post hoc staged-schedule runs included)
 The largest $|Q|$ during training was 1,405 (1,361--1,437) with LayerNorm and 1,450 (1,420--1,465) without it, in reward units. % src: results/analysis/diagnostics.csv condition=pqn source=train_log metric=q_abs_max value; results/analysis/diagnostics.csv condition=pqn_noln source=train_log metric=q_abs_max value
 Over the last 500k steps, the median gradient norm before clipping rose from 11.6 (10.9--12.6) to 25.8 (23.7--28.0) without LayerNorm (\cref{fig:ablation}b). % src: results/analysis/diagnostics.csv condition=pqn metric=grad_norm_median_last500k value; results/analysis/diagnostics.csv condition=pqn_noln metric=grad_norm_median_last500k value
 Neither arm had exploding activations on a fixed batch of frames (\cref{sec:lnplace}).

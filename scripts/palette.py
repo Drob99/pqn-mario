@@ -27,6 +27,7 @@ STYLE = {
     'pqn_ln_dense':  ('PQN, LayerNorm in dense layer only',  PALETTE['Purple'],    '-.', 'P'),
     'pqn_epochs2':   ('PQN, E = 2 epochs',                   PALETTE['Orange'],    '-.', 'v'),
     'pqn_epochs4':   ('PQN, E = 4 epochs',                   PALETTE['Blue'],      '--', 'D'),
+    'pqn_lambda_staged': (r'PQN, $\lambda$ schedule 1 $\to$ 0.65 $\to$ 0', PALETTE['Gold'], ':', '*'),
 }
 
 # Fig. 1b's reference line (the random policy): thin, black, dash-dot, no marker.
