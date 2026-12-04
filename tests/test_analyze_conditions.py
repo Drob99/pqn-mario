@@ -55,7 +55,7 @@ def test_a_without_b() -> None:
 
 
 def test_two_ablation_rows() -> None:
-    # S 2 vs 1: S row holds. Clear share 1 vs 1 (both S >= 1): no pair ordered, so the bd48de8 row does not.
+    # S 2 vs 1: S row holds. Clear share 1 vs 1 (both S >= 1): no pair ordered, so the clear-share row does not.
     rows = run({'pqn': [2.0] * 3, 'pqn_noln': [1.0] * 3})
     cs, s = rows['ablation_ln'], rows['ablation_ln_S']
     assert (cs['metric'], cs['prereg_section']) == ('clear_share_1-1', 'PROJECT_LOG 07c (bd48de8)'), cs

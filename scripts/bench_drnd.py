@@ -1,11 +1,7 @@
-"""DRND smoke test, Part A (step 04): does the bonus fall with the visit count n? DRND vs. RND, no RL.
+"""Check on Mario frames, without RL, that the DRND bonus falls with the visit count n faster than RND's.
 
-Why: DRND's claim (§4.3, §5.1 Fig. 4) is that its bonus tracks visit counts better than RND's, with
-b2 ~ 1/sqrt(n) (Lemma 4.3). Before building PPO + DRND we check this on Mario frames.
-A stream of states with very uneven visit counts comes from the pretrained starter policy plus
-epsilon-greedy noise: the start of 1-1 is seen in every episode, later screens rarely. States are
-binned by (stage, x // 64). The predictor is trained online on the stream in visit order, as an agent
-would train it, and the bonus per bin is compared with n at several checkpoints.
+DRND claims b2 ~ 1/sqrt(n) (Lemma 4.3; §4.3, §5.1 Fig. 4). The pretrained starter policy with epsilon noise gives
+states with very uneven visit counts, binned by (stage, x // 64); the predictor trains online in visit order.
 
 Run (CPU node): source scripts/env.sh && python scripts/bench_drnd.py
 """

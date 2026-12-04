@@ -1,23 +1,7 @@
-"""Many Mario games stepped in parallel, for training.
+"""Many starter Mario games stepped in parallel, one CPU worker process each, as PQN and DRND collect data.
 
-Why this module exists: all three candidate papers collect experience from many environments at
-once (PQN Table 5: 128 envs; DRND Appendix D, Table 6: M = 128). The NES emulator runs on the CPU,
-so we run one starter `make_env(...)` game per worker process (gymnasium AsyncVectorEnv) and step
-them together. Nothing here changes the game, the reward or the observations: it only wraps the
-starter environment.
-
-Two details matter for correctness (both checked in scripts/test_vec_env.py):
-
-1. Lost lives. starter/train.py stores a lost life as a terminal transition and detects it with
-   current_life(env), which reads the emulator object. The parent process of an AsyncVectorEnv has
-   no emulator object. info['life'] exists, but on some deaths it still shows the life count of the
-   frame that triggered the death (one step late). So LifeInfo reads current_life(env) inside the
-   worker and puts the result in info.
-
-2. Auto-reset. We use gymnasium's SAME_STEP mode (https://farama.org/Vector-Autoreset-Mode): when a
-   game ends, step() already returns the first observation of the next episode, and the true last
-   observation is in infos['final_obs']. real_next_obs() swaps it back in, so a stored transition
-   never pairs the end of one episode with the start of the next.
+The game, reward and observations are unchanged. The wrappers below report lost lives from inside the
+worker and undo SAME_STEP auto-reset, so no transition joins two episodes (scripts/test_vec_env.py).
 """
 import gymnasium as gym
 import numpy as np
@@ -31,10 +15,9 @@ MP_CONTEXT = "forkserver"
 
 
 class LifeInfo(gym.Wrapper):
-    """Adds info['lives'] (emulator life counter after the step) and info['life_lost'] (bool).
+    """Adds info['lives'] (emulator life counter) and info['life_lost'] (bool), read inside the worker.
 
-    Needed because the vector env's parent cannot call current_life(env), and info['life'] can be
-    one step late on a death (see the module docstring). life_lost uses starter/train.py's rule.
+    The parent process has no emulator to call current_life() on, and info['life'] can be one step late.
     """
 
     def reset(self, **kwargs):
@@ -54,12 +37,9 @@ class LifeInfo(gym.Wrapper):
 
 
 class HeldOutGuard(gym.Wrapper):
-    """Ends an episode as *truncated* the moment it enters the held-out stage (default 2-1).
+    """Truncates an episode when it enters the held-out stage (default 2-1) and sets info['held_out_guard'].
 
-    Why: with one_stage=False the game plays on past each flag, so a good agent would reach 2-1, the
-    held-out evaluation level (CLAUDE.md: never tune on it). Truncation, not termination: the
-    episode is cut, not lost, so the learner may still bootstrap (Omar's decision, PROJECT_LOG 03a).
-    Sets info['held_out_guard'] = True on that step.
+    Training must never see the evaluation level; truncation, not termination, so the learner may still bootstrap.
     """
 
     def __init__(self, env: gym.Env, held_out: tuple[int, int] = (2, 1)):
@@ -74,14 +54,10 @@ class HeldOutGuard(gym.Wrapper):
 
 def make_vec_env(num_envs: int, start: str = '1-1', one_stage: bool = False, actions=None,
                  seed: int = 0) -> gym.vector.VectorEnv:
-    """Build `num_envs` starter Mario games (HeldOutGuard(LifeInfo(make_env(...)))) that step together.
+    """num_envs games HeldOutGuard(LifeInfo(make_env(...))) with SAME_STEP auto-reset (sync if num_envs == 1).
 
-    Returns a SyncVectorEnv when num_envs == 1 (no worker process needed), otherwise an
-    AsyncVectorEnv with one worker process per game. Both use SAME_STEP auto-reset.
-    Observations: uint8 (num_envs, 4, 64, 84). Rewards, terminated, truncated: (num_envs,).
-
-    The emulator has no randomness of its own (make_env uses no random no-op starts), so `seed`
-    only seeds envs.action_space (random actions). Call envs.reset(seed=seed) for the first reset.
+    Observations uint8 (num_envs, 4, 64, 84); rewards and flags (num_envs,). The emulator is deterministic,
+    so `seed` seeds only envs.action_space; pass it to envs.reset(seed=seed) too.
     """
     def make_one():
         return HeldOutGuard(LifeInfo(make_env(start=start, one_stage=one_stage, actions=actions)))
@@ -97,11 +73,8 @@ def make_vec_env(num_envs: int, start: str = '1-1', one_stage: bool = False, act
 
 def real_next_obs(obs: np.ndarray, terminated: np.ndarray, truncated: np.ndarray,
                   infos: dict) -> np.ndarray:
-    """The correct next state s' for each env's transition, shape (num_envs, 4, 64, 84).
-
-    With SAME_STEP auto-reset, obs[i] of an env that just finished is already the first observation
-    of its next episode; the real last observation of the finished episode is infos['final_obs'][i].
-    """
+    """The real next state s', (num_envs, 4, 64, 84): infos['final_obs'][i] where env i just finished,
+    since obs[i] there already starts the next episode."""
     next_obs = obs.copy()
     for i in np.flatnonzero(np.logical_or(terminated, truncated)):
         next_obs[i] = infos['final_obs'][i]
@@ -109,12 +82,8 @@ def real_next_obs(obs: np.ndarray, terminated: np.ndarray, truncated: np.ndarray
 
 
 def real_info(infos: dict, key: str, done: np.ndarray, default=0) -> np.ndarray:
-    """info[key] of the step each env just took, shape (num_envs,); `default` where the key is absent.
-
-    For an env that just finished, infos[key] already describes the reset of the next episode;
-    the finished step's value is in infos['final_info'][key]. Gymnasium marks which envs carry a key
-    with a boolean array infos['_' + key].
-    """
+    """info[key] of the step each env just took, (num_envs,), taken from infos['final_info'] where the env
+    finished; `default` where gymnasium's mask infos['_' + key] says the key is absent."""
     values = []
     for i, finished in enumerate(done):
         source = infos['final_info'] if finished else infos

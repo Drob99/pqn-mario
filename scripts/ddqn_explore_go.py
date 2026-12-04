@@ -1,11 +1,8 @@
-"""DDQN + Explore-Go (step 06a): the unchanged starter train_agent, with an exploration phase at every reset.
+"""DDQN + Explore-Go: the unchanged starter train_agent, with an exploration phase at every reset.
 
-Why: Explore-Go's claim is generalisation to unreachable contexts. We test it on DDQN (the method
-must sit on the baseline) with the paper's simplest pure-exploration policy (uniform random, App. F.1
-and App. C) and K = 136 (step 02b/05). Exploration steps count in the budget (Omar, step02b): training
-stops when agent steps + exploration-phase steps reach the budget. train_agent has no such stop,
+Tests Explore-Go's claim of better generalisation on DDQN, with the paper's uniform random exploration
+policy (App. C, F.1) and K = 136. Exploration steps count in the budget, and train_agent has no such stop,
 so a wrapper raises BudgetReached and this script catches it and saves the policy.
-As in ddqn_ref.py, only module attributes of starter/train.py change (make_env, DDQNAgent).
 
 Run (GPU node): source scripts/env.sh && python scripts/ddqn_explore_go.py --seed 0
 """
@@ -58,10 +55,10 @@ class CountedBudget(gym.Wrapper):
 
 
 def configure_starter(budget: int, seed: int, K: int, run_dir) -> tuple[train.AgentConfig, dict]:
-    """Baseline from scratch, starter evaluation off; returns the agent config and a dict that will hold
-    the envs and the agent (train_agent keeps them local, but we must save the agent on BudgetReached).
-    Wrapping: LoggedEpisodes(CountedBudget(ExploreGo(HeldOutGuard(LifeInfo(make_env)))));
-    episodes.csv's env_steps column is the counted total (agent + exploration)."""
+    """Sets up a from-scratch baseline with starter evaluation off. Returns the agent config and a dict that
+    holds the env and agent, which train_agent keeps local but BudgetReached needs to save the agent.
+    Env stack: LoggedEpisodes(CountedBudget(ExploreGo(HeldOutGuard(LifeInfo(make_env))))), so episodes.csv
+    logs the counted total (agent + exploration)."""
     train.INIT, train.SEED, train.TOTAL_STEPS = None, seed, 10 * budget  # the budget wrapper stops it first
     train.OUT_DIR, train.EVAL_EVERY, train.SNAPSHOT_EVERY = run_dir / 'checkpoints', 10 * budget, 250_000
     held = {}

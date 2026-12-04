@@ -1,11 +1,11 @@
-"""Checks of scripts/summarize_heldout.py on a hand-made per-episode file (step 12a).
+"""Checks of scripts/summarize_heldout.py on a hand-made per-episode file.
 
 Why: summary.csv is what the report quotes for 2-1, so each (condition, seed, checkpoint) must keep its own
 row (never averaged over seeds), with mean / min / max of max_x and the completion rate computed by hand here.
-Step 12b: final.pt rows take checkpoint_env_steps from the run's summary.json (eval_heldout records 5,000,000
-for every final.pt; a PQN run ends at 5,000,192), so the hand-made rows live in a temporary runs/ tree.
-Step 13b: a recorded path from another machine resolves to this repo's runs/ copy, and the plain command rebuilds
-the committed results/heldout/summary.csv byte for byte.
+final.pt rows take checkpoint_env_steps from the run's summary.json (eval_heldout records 5,000,000 for every
+final.pt; a PQN run ends at 5,000,192), so the hand-made rows live in a temporary runs/ tree. A recorded path from
+another machine resolves to this repo's runs/ copy, and the plain command rebuilds the committed
+results/heldout/summary.csv byte for byte.
 Run: source scripts/env.sh && python tests/test_summarize_heldout.py
 """
 import csv

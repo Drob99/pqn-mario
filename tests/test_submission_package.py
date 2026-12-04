@@ -1,4 +1,4 @@
-"""submission/pqn_net.py must stay a byte-identical copy of src/pqn_net.py (step 12b).
+"""submission/pqn_net.py must stay a byte-identical copy of src/pqn_net.py.
 
 Why: the grader's verify.py imports our agent.py, which imports pqn_net from the same folder, so submission/
 carries its own copy of the network file. If the two copies ever differed, the submitted agent could build a

@@ -1,17 +1,16 @@
-"""Command line for one PQN run (src/pqn.py), or one task of the step-03a smoke array.
+"""Command line for one PQN run (src/pqn.py), or one task of a Slurm array grid.
 
-Why: the Slurm array passes only an index; SMOKE_GRID maps it to a run, and this file is the one
-place where that mapping lives, so `--print-grid` shows exactly what each task will do.
-Runs log to runs/<experiment>/<name>/<seed>/.
+The Slurm array passes only an index; GRIDS maps it to a run in this one place, so `--print-grid` shows
+what each task will do. Runs log to runs/<experiment>/<name>/<seed>/.
 
   python scripts/train_pqn.py --array-index 3          # smoke task 3
-  python scripts/train_pqn.py --grid diag --array-index 2 --experiment pqn_diag   # step-06a task 2
-  python scripts/train_pqn.py --grid mario --array-index 0 --experiment pqn_mario  # step-07 task 0
-  python scripts/train_pqn.py --grid stress --array-index 0 --experiment pqn_stress  # step-07b task 0
-  python scripts/train_pqn.py --grid cand5m --array-index 0 --experiment cand5m_pqn --total-env-steps 5000000  # 07c
-  python scripts/train_pqn.py --grid var_lambda --array-index 0 --experiment var_lambda --total-env-steps 5000000  # 08c
-  python scripts/train_pqn.py --grid lambda_sweep --array-index 0 --experiment var_lambda --total-env-steps 5000000  # 09b B
-  python scripts/train_pqn.py --grid var_epochs --array-index 0 --experiment var_epochs --total-env-steps 5000000  # 09b C
+  python scripts/train_pqn.py --grid diag --array-index 2 --experiment pqn_diag
+  python scripts/train_pqn.py --grid mario --array-index 0 --experiment pqn_mario
+  python scripts/train_pqn.py --grid stress --array-index 0 --experiment pqn_stress
+  python scripts/train_pqn.py --grid cand5m --array-index 0 --experiment cand5m_pqn --total-env-steps 5000000
+  python scripts/train_pqn.py --grid var_lambda --array-index 0 --experiment var_lambda --total-env-steps 5000000
+  python scripts/train_pqn.py --grid lambda_sweep --array-index 0 --experiment var_lambda --total-env-steps 5000000
+  python scripts/train_pqn.py --grid var_epochs --array-index 0 --experiment var_epochs --total-env-steps 5000000
   python scripts/train_pqn.py --print-grid             # show all tasks
   python scripts/train_pqn.py --name x --no-layernorm --total-env-steps 2000   # a custom run
 """
@@ -21,7 +20,7 @@ import dataclasses
 from src.pqn import PQNConfig, train_pqn
 
 # Each entry: a run name plus PQNConfig fields that differ from the defaults.
-# Omar's decision (PROJECT_LOG 03a): reward_scale 1/15 x LayerNorm on/off x seeds 0, 1; plus scale 1.0, seed 0.
+# Smoke grid: reward_scale 1/15 x LayerNorm on/off x seeds 0, 1; plus scale 1.0, seed 0.
 SMOKE_GRID = [
     {'name': 'ln_on_rs15', 'use_layernorm': True, 'reward_scale': 1 / 15, 'seed': 0},
     {'name': 'ln_off_rs15', 'use_layernorm': False, 'reward_scale': 1 / 15, 'seed': 0},
@@ -30,7 +29,7 @@ SMOKE_GRID = [
     {'name': 'ln_on_rs1', 'use_layernorm': True, 'reward_scale': 1.0, 'seed': 0},
     {'name': 'ln_off_rs1', 'use_layernorm': False, 'reward_scale': 1.0, 'seed': 0},
 ]
-# Step 06a (PROJECT_LOG): from the smoke config (LN on, scale 1/15) change ONE thing per variant, 2 seeds.
+# Diagnosis grid: from the smoke config (LN on, scale 1/15) change one thing per variant, 2 seeds.
 BASE = {'use_layernorm': True, 'reward_scale': 1 / 15}
 DIAG_GRID = [
     {'name': 'v1_reuse', **BASE, 'num_epochs': 8, 'seed': 0},   # each transition used 8x instead of 2x
@@ -40,20 +39,20 @@ DIAG_GRID = [
     {'name': 'v3_eps', **BASE, 'eps_finish': 0.05, 'eps_decay': 0.3, 'seed': 0},  # 1.0 -> 0.05 over 300k
     {'name': 'v3_eps', **BASE, 'eps_finish': 0.05, 'eps_decay': 0.3, 'seed': 1},
 ]
-# Step 07 pre-flight (PROJECT_LOG): Table 5 except scale 1/15, 8 epochs (v1), eps 1.0 -> 0.05 over 300k (v3).
+# Mario config: Table 5 except scale 1/15, 8 epochs (v1), eps 1.0 -> 0.05 over 300k (v3).
 MARIO = {'reward_scale': 1 / 15, 'num_epochs': 8, 'eps_finish': 0.05, 'eps_decay_steps': 300_000}
 MARIO_GRID = [{'name': f'ln_{"on" if ln else "off"}', **MARIO, 'use_layernorm': ln, 'seed': seed}
               for ln in (True, False) for seed in (0, 1)]
-# Step 07b stress test (PROJECT_LOG): pqn_mario with gradient clipping OFF, same 4 tasks.
+# Stress test: pqn_mario with gradient clipping off, same 4 tasks.
 STRESS_GRID = [dict(run, max_grad_norm=None) for run in MARIO_GRID]
-# Step 07c final candidates (PROJECT_LOG): pqn_mario (clipping 10), LN on = method, LN off = ablation,
+# Final candidates: pqn_mario (clipping 10), LN on = method, LN off = ablation,
 # seeds 0, 1, 2; run at 5M env steps. Indices 0-2: LN on, seeds 0-2; 3-5: LN off, seeds 0-2.
 CAND5M_GRID = [{'name': f'ln_{"on" if ln else "off"}', **MARIO, 'use_layernorm': ln, 'seed': seed}
                for ln in (True, False) for seed in (0, 1, 2)]
-# Step 08c Variation 1 (PROJECT_LOG): the method (cand5m ln_on) with one-step targets, lambda = 0, seeds 0-2, 5M.
+# Variation 1: the method (cand5m ln_on) with one-step targets, lambda = 0, seeds 0-2, 5M.
 # The lambda = 0.65 arm is the existing cand5m_pqn/ln_on runs.
 VAR_LAMBDA_GRID = [{'name': 'lam0', **MARIO, 'use_layernorm': True, 'lam': 0.0, 'seed': seed} for seed in (0, 1, 2)]
-# Step 09b (docs/preregistration.md §f, §g): named configs, one per condition id in docs/conditions.md.
+# Named configs, one per condition id in docs/conditions.md (docs/preregistration.md §f, §g).
 # pqn_mario is the method (= cand5m ln_on); every variation differs from it in exactly one PQNConfig field
 # (checked by test_variation_configs in scripts/test_pqn.py).
 CONFIGS = {'pqn_mario': {**MARIO, 'use_layernorm': True}}
@@ -62,7 +61,7 @@ CONFIGS |= {f'pqn_lambda{tag}': {**CONFIGS['pqn_mario'], 'lam': lam}
 CONFIGS |= {f'pqn_epochs{e}': {**CONFIGS['pqn_mario'], 'num_epochs': e} for e in (2, 4)}
 CONFIGS |= {f'pqn_ln_{site}': {**CONFIGS['pqn_mario'], 'placement': site}
             for site in ('dense', 'conv')}
-# Experiment B (run from Abdou's account): task order = §i priority, lambda 1 -> 0.9 -> 0.35 -> 0.5; 3 seeds each.
+# Experiment B: task order = §i priority, lambda 1 -> 0.9 -> 0.35 -> 0.5; 3 seeds each.
 LAMBDA_SWEEP_GRID = [{'name': f'lam{tag}', **CONFIGS[f'pqn_lambda{tag}'], 'seed': seed}
                      for tag in ('100', '090', '035', '050') for seed in (0, 1, 2)]
 # Experiment C: epochs 2 first (§i tier 1), then 4; 3 seeds each.

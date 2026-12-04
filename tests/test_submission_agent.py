@@ -1,11 +1,10 @@
-"""submission/agent.py loads every final checkpoint into exactly the network it was trained with (step 12a).
+"""submission/agent.py loads every final checkpoint into exactly the network it was trained with.
 
-Why: the held-out evaluation and verify.py both go through submission/agent.py. Before step 12a it built the
-network from 'use_layernorm' alone, so an LN-placement checkpoint (ln_dense, ln_conv) got the wrong net. Here,
-for every PQN condition with a final.pt (all seeds), the agent's network must (1) load the state_dict strictly
+Why: the held-out evaluation and verify.py both go through submission/agent.py, and an LN-placement checkpoint
+(ln_dense, ln_conv) needs its saved placement, not 'use_layernorm' alone. For every PQN condition with a final.pt (all seeds), the agent's network must (1) load the state_dict strictly
 and (2) give the same Q on a fixed batch of 8 observations as the training code's own loader
 (src/pqn.py load_checkpoint). The DDQN baseline is checked against the starter's loader. A checkpoint whose
-saved placement is wrong must fail to load. CPU only; reads Omar's checkpoints on Ibex.
+saved placement is wrong must fail to load. CPU only; reads the checkpoints in runs/ on Ibex.
 Run: source scripts/env.sh && python tests/test_submission_agent.py
 """
 import tempfile

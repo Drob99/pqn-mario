@@ -1,8 +1,7 @@
-"""Analysis of the step-06a overnight runs: PQN diagnostic, Explore-Go on V = 3-1, measured cost (step 06b).
+"""Apply the pre-registered criteria to the overnight PQN diagnostic and Explore-Go runs, and recompute the cost table.
 
-Why: step 06b applies the two criteria pre-registered in PROJECT_LOG (step06b) and recomputes the
-cost table from the speeds the real runs reached, which is what the paper and budget choice needs.
-Reads only logs, checkpoints and results/smoke/eval_validation.json; CPU only (greedy checks ~2 min).
+The cost uses the speeds the real runs reached. Reads only logs, checkpoints and results/smoke/eval_validation.json;
+CPU only (greedy checks take about 2 min).
 
 Run (CPU node): source scripts/env.sh && python scripts/analyse_overnight.py
 """
@@ -20,11 +19,11 @@ from src.runinfo import REPO_ROOT
 
 
 @dataclass(frozen=True)
-class Criteria:  # PROJECT_LOG step06b, fixed before this script was written
+class Criteria:  # pre-registered, fixed before the runs were analysed
     window: tuple = (300_000, 400_000)  # env steps for the 1-1 clear share
     first_clear_before: int = 500_000
     share_fraction: float = 0.5          # of the plain-DDQN share in the same window
-    stall_agent_steps: int = 15          # "stall kill within the first 15 agent steps" (06a artifact)
+    stall_agent_steps: int = 15          # a stall kill this early counts as an artifact
     P: int = 6                           # parallel GPU jobs and hours for the decision table
     H: int = 48
 
@@ -38,7 +37,7 @@ def clear_stats(ep: dict, c: Criteria) -> dict:
 
 
 def pqn_criterion(runs: dict, c: Criteria) -> tuple[dict, dict]:
-    """Per-run clear stats and, per PQN variant, the verdict in both readings of 'the DDQN share'."""
+    """Per-run clear stats and, per PQN variant, the verdict under both readings of 'the DDQN share'."""
     stats = {k: clear_stats(r['episodes'], c) for k, r in runs.items()}
     ddqn = {k: s['share_window'] for k, s in stats.items() if k.startswith('ddqn_ref/')}
     verdicts = {}
@@ -73,20 +72,19 @@ def measured_speeds() -> dict:
     def speeds(pattern: str) -> list:
         return [json.load(open(p))['steps_per_s'] for p in sorted((REPO_ROOT / 'runs').glob(pattern))]
     return {'DDQN (plain)': speeds('ddqn_ref/[0-9]/summary.json'),
-            # Table-5 schedule (2 epochs): the six smoke runs and the diag runs that keep it (v2, v3)
+            # 2-epoch schedule: the smoke runs and the diag runs that keep it (v2, v3)
             'PQN (2 epochs)': speeds('pqn_smoke/*/[0-9]/summary.json') + speeds('pqn_diag/v[23]_*/[0-9]/summary.json'),
             'PQN (8 epochs, v1)': speeds('pqn_diag/v1_reuse/[0-9]/summary.json'),
             'DDQN + Explore-Go (counted)': speeds('ddqn_explore_go/[0-9]/summary.json')}
 
 
 def measured_cost(c: Criteria) -> dict:
-    """Largest B per paper from the SLOWEST measured run of each kind (a batch lasts as long as its slowest
-    run). DRND was never trained, so it keeps the step02b model, scaled by PQN's measured / modelled speed
-    (both are dominated by the 16-env emulator)."""
+    """Largest budget B per method from the slowest measured run of each kind, since a batch lasts as long as its
+    slowest run. DRND was never trained, so its modelled speed is scaled by PQN's measured / modelled ratio."""
     cc, m = CostConfig(), load_measurements()
     sp = measured_speeds()
     m['t_ddqn'] = 1 / min(sp['DDQN (plain)'])  # the 3 baseline runs in every schedule
-    pqn_modelled, drnd_modelled = 1 / 0.558e-3, 1 / 0.649e-3  # step02b cost_table.md
+    pqn_modelled, drnd_modelled = 1 / 0.558e-3, 1 / 0.649e-3  # modelled seconds per env step from the cost model
     rates = {k: min(v) for k, v in sp.items() if k != 'DDQN (plain)'}
     rates['DRND (not measured: model x PQN measured/modelled)'] = drnd_modelled * min(sp['PQN (2 epochs)']) / pqn_modelled
     out = {'speeds': sp, 'baseline_steps_per_s': 1 / m['t_ddqn'], 'papers': {}}

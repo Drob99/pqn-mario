@@ -1,23 +1,8 @@
-"""Run-level data products that need only finished runs (step 12b): diagnostics.csv and run_hardware.csv.
+"""Write results/analysis/diagnostics.csv (training-log and final-checkpoint diagnostics) and results/run_hardware.csv
+(speed and GPU type per official run), so the report quotes these numbers from one script. Needs finished runs.
 
-Why: §5 (ablation) and §6 (claims vs. reality) quote training diagnostics (Q-value size, gradient norms, TD loss,
-non-finite updates) and pre-LayerNorm activation norms, and Table 3 row 1 quotes the PQN / DDQN speed ratio.
-Those numbers must come from one script and one CSV each, not from ad-hoc commands.
-
-- results/analysis/diagnostics.csv, long format (condition, seed, source, metric, layer, value):
-  * source train_log (PQN conditions; DDQN has no updates.csv): q_abs_max (raw reward units, whole run),
-    grad_norm_median_last500k (pre-clip), td_loss_median_last500k (raw units: logged loss / reward_scale^2),
-    nonfinite_updates (update rows with a non-finite logged value).
-  * source final_ckpt (pqn, pqn_noln, pqn_ln_dense, pqn_ln_conv, ddqn, ddqn_g099): act_norm_mean per layer (conv1..3, dense;
-    the output of each layer before any LayerNorm, Selim's scripts/activation_norms.measure_network) and
-    q_abs_max on the batch in raw reward units (PQN nets predict reward x reward_scale, so / reward_scale;
-    DDQN is unscaled), from final.pt on ONE fixed batch (build_batch).
-- results/run_hardware.csv: condition, seed, host, gpu, env_steps, wall_s, env_steps_per_s per official run, from
-  summary.json; the GPU type from sacct (summary.json does not record it).
-
-The fixed batch: 256 observations of a uniformly random policy (actions from np.random.default_rng(0)), 128 on 1-1
-and 128 on 1-2 (training levels; one_stage=True so an episode never leaves its level; never 2-1), every 8th frame
-kept. prev_action is the action that produced the frame, as the network sees it in training.
+diagnostics.csv is long format (condition, seed, source, metric, layer, value). Q values are in raw reward units
+(PQN values / reward_scale; DDQN is unscaled); TD loss is logged loss / reward_scale^2.
 
 Run (Ibex, CPU): source scripts/env.sh && python scripts/build_diagnostics.py [--skip-hardware]
 """
@@ -43,7 +28,7 @@ RUNS = Path('/ibex/user/abdaob0b/cs224-mario/runs')  # logs and checkpoints are 
 SEEDS, LAST = (0, 1, 2), 500_000
 PQN_CONDITIONS = [c for c in PATHS if not c.startswith('ddqn')]
 ACT_CONDITIONS = ('pqn', 'pqn_noln', 'pqn_ln_dense', 'pqn_ln_conv', 'ddqn', 'ddqn_g099')
-HARDWARE_CONDITIONS = list(PATHS)  # every official run, ddqn_g099 included (step 12d)
+HARDWARE_CONDITIONS = list(PATHS)  # every official run, ddqn_g099 included
 BATCH_SIZE, BATCH_LEVELS, BATCH_SEED, BATCH_EVERY = 256, ('1-1', '1-2'), 0, 8
 DIAG_FIELDS = ['condition', 'seed', 'source', 'metric', 'layer', 'value']
 HW_FIELDS = ['condition', 'seed', 'host', 'gpu', 'env_steps', 'wall_s', 'env_steps_per_s']
@@ -65,7 +50,8 @@ def train_log_rows(cond: str, seed: int, updates: Path, reward_scale: float) -> 
 
 
 def build_batch() -> tuple[torch.Tensor, torch.Tensor]:
-    """The fixed observation batch (see the module docstring): uint8 (256, 4, 64, 84) and long (256,)."""
+    """Fixed batch from a seeded uniform random policy, every 8th frame, 128 each on training levels 1-1 and 1-2.
+    Returns obs uint8 (256, 4, 64, 84) and prev_action long (256,), the action that produced each frame."""
     rng = np.random.default_rng(BATCH_SEED)
     obs_list, prev_list = [], []
     for level in BATCH_LEVELS:

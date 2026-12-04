@@ -1,7 +1,6 @@
-"""Final 5M runs (cand5m): the LayerNorm ablation verdict, on the criterion amended in step07c-amend (22e0d06).
+"""LayerNorm ablation verdict on the final 5M runs (cand5m), using stages cleared over the last 500k env steps.
 
-Why a new script: the old tools use the last 100k and max_x; the amended criterion needs the last 500k and
-stages cleared. Re-run once DDQN (56840882) finishes: a run is used only once it reaches 5M (DDQN has no updates.csv).
+A run is used only once it reaches 5M env steps; DDQN runs have no updates.csv.
 
 Run (CPU node): source scripts/env.sh && python scripts/analyse_cand5m.py
 """
@@ -20,7 +19,7 @@ COLORS = {ON: '#257de0', OFF: '#f47230', BASE: '#6b6b6b'}
 
 
 def load(path) -> dict | None:
-    """One run, or None until it has a summary.json with >= TOTAL env steps (the run finished)."""
+    """Load one run, or return None until its summary.json shows >= TOTAL env steps."""
     summary = json.load(open(path / 'summary.json')) if (path / 'summary.json').exists() else None
     if summary is None or summary['total_env_steps'] < TOTAL:
         return None
@@ -29,14 +28,14 @@ def load(path) -> dict | None:
 
 
 def per_window(ep: dict, values: np.ndarray) -> np.ndarray:
-    """Mean of `values` over episodes ending in each 100k window k = 0..49 (episodes just past 5M go to the last)."""
+    """Mean of `values` over episodes ending in each 100k window k = 0..49; episodes just past 5M go to the last."""
     k = np.minimum(ep['env_steps'] // WINDOW, TOTAL // WINDOW - 1).astype(int)
     return np.array([values[k == i].mean() for i in range(TOTAL // WINDOW)])
 
 
 def facts(run: dict) -> dict:
     ep, u, sm = run['episodes'], run['updates'], run['summary']
-    last = ep['env_steps'] > ep['env_steps'].max() - LAST  # amended criterion: episodes ending in (E - 500k, E]
+    last = ep['env_steps'] > ep['env_steps'].max() - LAST  # episodes ending in (E - 500k, E]
     f = {'S (last 500k)': float(ep['stages_cleared'][last].mean()),
          'clear share (last 500k, mean of 5 windows)': float(per_window(ep, ep['stages_cleared'] >= 1)[-5:].mean()),
          'guard events': int((ep['end'] == '2-1_guard').sum()), 'stopped non-finite at': sm.get('stopped_nonfinite_at')}
@@ -50,7 +49,7 @@ def facts(run: dict) -> dict:
 
 
 def verdict(on: list[float], off: list[float]) -> dict:
-    """22e0d06: LN-on > LN-off iff (a) higher in all 3 seed pairs AND (b) mean diff > larger max-min spread."""
+    """LN-on > LN-off iff (a) higher in all 3 seed pairs and (b) mean difference > the larger max-min spread."""
     a = all(x > y for x, y in zip(on, off))
     diff, spread = float(np.mean(on) - np.mean(off)), float(max(np.ptp(on), np.ptp(off)))
     return {'(a) all 3 pairs': a, 'mean difference': diff, 'larger spread': spread, '(b) difference > spread': diff > spread,

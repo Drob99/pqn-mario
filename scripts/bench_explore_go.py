@@ -1,10 +1,5 @@
-"""Explore-Go precondition check on CPU (step 05): how diverse are the start states, and at what step cost?
-
-Why: Explore-Go only helps if the exploration phase reaches start states that plain resets never give,
-at an affordable share of the step budget. No learning here. For each (policy, K) we make
-`episodes` starts from 1-1, then play the episode out with uniform random actions (an untrained
-agent, epsilon = 1), which gives the share of env steps spent in the phase for such an agent.
-Configs run in parallel processes (one env each).
+"""Check Explore-Go's precondition without learning: how diverse its start states are, and what share of env steps
+the exploration phase costs when an untrained (uniform random) agent plays each episode out. Configs run in parallel.
 
 Run (CPU node): source scripts/env.sh && python scripts/bench_explore_go.py
 """
@@ -30,13 +25,13 @@ HAND_WRITTEN = '## Answers (hand-written)'
 
 @dataclass(frozen=True)
 class ExploreGoBenchConfig:
-    Ks: tuple = (50, 136, 300)  # 136 = 0.4 x p95 random-play episode length (step 02b)
+    Ks: tuple = (50, 136, 300)  # 136 = 0.4 x p95 random-play episode length
     episodes: int = 500
     seed: int = 0
 
 
 def run_config(policy_name: str, K: int, episodes: int, seed: int) -> dict:
-    """Starts and plays `episodes` episodes; K = 0 is the plain-reset reference."""
+    """Start and play `episodes` episodes from 1-1; K = 0 is the plain-reset reference."""
     env = ExploreGo(HeldOutGuard(LifeInfo(make_env(start='1-1'))), K, POLICIES[policy_name], seed)
     rng = np.random.default_rng(seed + 1)
     start_x, start_stage, phase_steps, post_steps, discarded = [], [], [], [], []

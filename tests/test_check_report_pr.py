@@ -1,9 +1,8 @@
-"""Checks of scripts/check_report_pr.py on fake commits made from HEAD (step 12e).
+"""Checks of scripts/check_report_pr.py on fake commits made from HEAD.
 
-Why: tonight's merges rely on this script, so it must pass a harmless PR and fail each kind of unsafe one. The fake
+Why: report merges rely on this script, so it must pass a harmless PR and fail each kind of unsafe one. The fake
 commits are made with git plumbing (a temporary index, hash-object, commit-tree): no branch, no working-tree change,
-only unreferenced objects that git gc removes. The LaTeX build is skipped here (--no-build); the full run with the
-build is in the step 12e status report.
+only unreferenced objects that git gc removes. The LaTeX build is skipped here (--no-build).
 Run: source scripts/env.sh && python tests/test_check_report_pr.py
 """
 import os
@@ -35,7 +34,7 @@ def fake_commit(path: str, old: str, new: str) -> str:
 
 def unique_word() -> str:
     """A word of 6+ letters that occurs exactly once in 04_results at HEAD, so the fake edits below do not depend on
-    the section's current prose (members reword it; a fixed phrase broke this test on step 13a's merge results)."""
+    the section's current prose (members reword it, so a fixed phrase would break)."""
     text = git('show', f'HEAD:{RESULTS}')
     prose = ' '.join(line.split('%')[0] for line in text.splitlines() if not line.lstrip().startswith(('%', '\\')))
     return next(w for w in prose.split() if w.isalpha() and w.islower() and len(w) >= 6 and text.count(w) == 1)
@@ -56,7 +55,7 @@ def test_one_word_change_passes() -> None:
 def test_unsafe_changes_fail() -> None:
     word = unique_word()
     head = fake_commit(RESULTS, word, word.upper())
-    assert not verdicts(head, 'Abdou')['(a) files']  # Abdou does not own 04_results
+    assert not verdicts(head, 'Abdou')['(a) files']  # this member does not own 04_results
     head = fake_commit(RESULTS, '$S = 1.26$', '$S = 1.27$')
     assert not verdicts(head, 'Muhammet')['(b) numbers']  # audit FAIL and "1.26" lost
     head = fake_commit(RESULTS, word, word + ' very' * 30)

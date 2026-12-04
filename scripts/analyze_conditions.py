@@ -1,10 +1,7 @@
-"""Pre-registered comparisons -> results/analysis/criteria.csv (one row per comparison).
+"""Apply the comparisons in docs/preregistration.md to the exported logs and write results/analysis/criteria.csv.
 
-Why: every verdict in the report must come from one script that applies docs/preregistration.md as written,
-to the official export on main (results/data/ logs, runs/ summaries). Nothing here chooses a rule: the rows
-below are the pre-registered comparisons, no others. S is the step-08a function (scripts/analyse_cand5m.py
-facts), imported, not rewritten; so is the 1-1 clear share of the original ablation rule. A condition without exported data gives "data pending"; a run that did not
-reach the 5M budget gets no verdict (§i).
+Every report verdict comes from this one script; S and the 1-1 clear share come from analyse_cand5m.facts.
+Missing data gives "data pending"; a run short of the 5M budget gets no verdict (§i).
 
 Run (CPU): source scripts/env.sh && python scripts/analyze_conditions.py [--out PATH]
 """
@@ -24,7 +21,7 @@ from src.runinfo import REPO_ROOT
 FIELDS = ['comparison', 'arm', 'reference', 'n_seeds', 'S_arm_mean', 'S_arm_min', 'S_arm_max', 'S_ref_mean',
           'S_ref_min', 'S_ref_max', 'mean_diff', 'pairs_ordered', 'criterion_a', 'criterion_b', 'gap_fraction_f',
           'verdict', 'prereg_section', 'metric']
-# metric name in criteria.csv -> key of analyse_cand5m.facts(). The S_* columns hold the row's metric.
+# metric name in criteria.csv -> key of analyse_cand5m.facts(); the S_* columns hold the row's metric.
 METRICS = {'S': 'S (last 500k)', 'clear_share_1-1': 'clear share (last 500k, mean of 5 windows)'}
 
 
@@ -38,12 +35,11 @@ class AnalysisConfig:
 
 
 # (comparison, arm, reference, kind, prereg_section, metric, verdict words). Kinds:
-#   one_sided: 08a rule, arm > reference only -> (holds, does not hold)
-#   two_sided: 08a rule in both directions (§f, §g) -> (arm wins, reference wins, neither)
+#   one_sided: paired-seed rule, arm > reference only -> (holds, does not hold)
+#   two_sided: paired-seed rule in both directions (§f, §g) -> (arm wins, reference wins, neither)
 #   gap:       §c gap fraction; reference is pqn_noln, the denominator also uses pqn
 #   descriptive: numbers only, no verdict (§k)
-# The LN ablation has two rows (Omar, step 12a): bd48de8 was committed before every 5M run started (primary);
-# f3a7998 amended the metric to S 4 min after the first run started, before any result.
+# The LN ablation has two rows: the primary rule (1-1 clear share) and the amended metric S.
 LN_WORDS = ('LN-on > LN-off', 'LN-on not shown better than LN-off')
 COMPARISONS = [
     ('ablation_ln', 'pqn', 'pqn_noln', 'one_sided', 'PROJECT_LOG 07c (bd48de8)', 'clear_share_1-1', LN_WORDS),
@@ -64,8 +60,8 @@ COMPARISONS = [
 
 
 def read_episodes_gz(path: Path) -> dict[str, np.ndarray]:
-    """One episodes.csv.gz -> {column: (episodes,) array}. Same types as scripts/analyse_pqn_smoke.read_csv,
-    which cannot be reused here because it opens plain .csv files only."""
+    """Read one episodes.csv.gz into {column: (episodes,) array}, typed like analyse_pqn_smoke.read_csv,
+    which reads plain .csv only."""
     with gzip.open(path, 'rt', encoding='utf-8', newline='') as f:  # explicit: Windows defaults to cp1252
         rows = list(csv.DictReader(f))
     return {k: np.array([r[k] for r in rows], dtype=float if k not in ('furthest_stage', 'end') else object)
@@ -73,7 +69,7 @@ def read_episodes_gz(path: Path) -> dict[str, np.ndarray]:
 
 
 def condition_metrics(cond: str, cfg: AnalysisConfig) -> tuple[dict[str, list[float]] | None, str]:
-    """{metric: value per seed (seeds 0, 1, 2)} and '' if complete; otherwise (None, why there is no verdict)."""
+    """Return ({metric: value per seed 0, 1, 2}, '') if complete, else (None, why there is no verdict)."""
     runs = []
     for s in SEEDS:
         ep_path = cfg.data_dir / PATHS[cond] / str(s) / 'episodes.csv.gz'
@@ -88,7 +84,7 @@ def condition_metrics(cond: str, cfg: AnalysisConfig) -> tuple[dict[str, list[fl
 
 
 def criterion_08a(arm: list[float], ref: list[float], direction: int) -> tuple[int, bool, bool]:
-    """08a rule in one direction (+1: arm above reference, -1: reference above arm), seeds paired s with s.
+    """Paired-seed rule in one direction (+1: arm above reference, -1: reference above arm).
     Returns (pairs ordered that way, (a) all 3 pairs, (b) mean difference beyond the larger max-min spread)."""
     pairs = sum(direction * (x - y) > 0 for x, y in zip(arm, ref))
     diff = float(np.mean(arm) - np.mean(ref))
@@ -109,7 +105,7 @@ def num(x: float) -> str:
 
 def compare(row: dict, kind: str, words, A: list[float], R: list[float], pqn: list[float],
             cfg: AnalysisConfig) -> None:
-    """Fill the criterion fields and the verdict of one complete comparison (all values present).
+    """Fill the criterion fields and verdict of one complete comparison.
     A, R, pqn: the row's metric per seed for the arm, the reference and pqn (pqn is used by the gap only)."""
     row['mean_diff'] = num(float(np.mean(A) - np.mean(R)))
     if kind == 'descriptive':
@@ -121,7 +117,7 @@ def compare(row: dict, kind: str, words, A: list[float], R: list[float], pqn: li
         else:
             f = float(np.mean(A) - np.mean(R)) / denominator
             row['gap_fraction_f'], row['verdict'] = num(f), gap_verdict(f, cfg)
-    else:  # 08a rule; two-sided: only the direction of the mean difference can hold, so test that one
+    else:  # two-sided: only the direction of the mean difference can hold, so test that one
         direction = 1 if kind == 'one_sided' or np.mean(A) > np.mean(R) else -1
         pairs, a, b = criterion_08a(A, R, direction)
         row |= {'pairs_ordered': pairs, 'criterion_a': a, 'criterion_b': b}
@@ -132,7 +128,7 @@ def compare(row: dict, kind: str, words, A: list[float], R: list[float], pqn: li
 
 
 def analyze(cfg: AnalysisConfig) -> tuple[list[dict], dict]:
-    """All comparisons -> (rows with FIELDS, {condition: S per seed or None})."""
+    """Run all comparisons; return (rows with FIELDS, {condition: S per seed or None})."""
     conds = {c for _, arm, ref, *_ in COMPARISONS for c in (arm, ref)} | {'pqn'}
     loaded = {c: condition_metrics(c, cfg) for c in sorted(conds)}
     M = {c: v for c, (v, _) in loaded.items()}
@@ -157,7 +153,7 @@ def analyze(cfg: AnalysisConfig) -> tuple[list[dict], dict]:
 
 def write_csv(rows: list[dict], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('w', encoding='utf-8', newline='') as f:  # verdicts contain 'λ' and '§' (Ans, N7)
+    with path.open('w', encoding='utf-8', newline='') as f:  # verdicts contain 'λ' and '§'
         writer = csv.DictWriter(f, fieldnames=FIELDS, lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)

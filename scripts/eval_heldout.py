@@ -1,14 +1,12 @@
-"""Held-out evaluation harness (muhammet-02): preregistration §d / §j.
-
-Develop and dry-run on stage 1-1. Real 2-1 numbers from trained checkpoints only after Omar posts
-"submission fixed at <hash>" (muhammet-03). Reuses starter make_env / run_game and submission/agent.py
-load_policy (PQN and DDQN). No second loader.
+"""Held-out evaluation on stage 2-1 (preregistration §d, §j) with starter make_env / run_game and
+submission/agent.py load_policy. Dry runs use stage 1-1; 2-1 is run only on fixed checkpoints, so nothing
+is tuned on it.
 
   source scripts/env.sh
   python scripts/eval_heldout.py --print-tasks
   python scripts/eval_heldout.py --stage 1-1 --condition pqn --seed 0 --max-checkpoints 1 --episodes 3 \\
       --out-dir results/heldout/dry_1-1
-  python scripts/eval_heldout.py --array-index 0 --stage 2-1   # full job task (muhammet-03)
+  python scripts/eval_heldout.py --array-index 0 --stage 2-1   # one Slurm array task
   python scripts/eval_heldout.py --summarize results/heldout/heldout_2-1.csv
 """
 from __future__ import annotations
@@ -224,7 +222,6 @@ def summarize(rows: list[dict]) -> list[dict]:
     by = defaultdict(list)
     for r in rows:
         by[(r['condition'], r['env_steps'], r['seed'])].append(r)
-    # per-seed means
     per_seed = defaultdict(list)  # (condition, env_steps) -> list of (max_x_mean, completion_mean)
     n_episodes = {}
     for (cond, env_steps, seed), eps in by.items():

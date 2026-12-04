@@ -1,4 +1,4 @@
-"""Checks of scripts/build_diagnostics.py on hand-made inputs (step 12b).
+"""Checks of scripts/build_diagnostics.py on hand-made inputs.
 
 Why: diagnostics.csv and run_hardware.csv feed §5, §6 and Table 3, so each metric is checked against a value
 computed by hand: the last-500k window, the raw-unit TD loss, the non-finite count, the GPU parse, the

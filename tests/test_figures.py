@@ -1,4 +1,4 @@
-"""Checks of the figure pipeline (ans-02): the style table and a full run on a tiny synthetic CSV.
+"""Checks of the figure pipeline: the style table and a full run on a tiny synthetic CSV.
 
 Why: the figures are the only way readers see our results, so (1) every condition must have one fixed,
 distinct style, and (2) the script must turn known logs into known numbers, and stop on a mismatch.
@@ -63,7 +63,7 @@ def write_run(run_dir: Path, stages: float, rng: np.random.Generator) -> None:
 
 def test_fig1a_ddqn_g099() -> None:
     """Fig. 1a draws ddqn_g099 next to ddqn when its CSVs exist (LightGrey, dashed, 'x'), and skips it cleanly,
-    with a "data pending" warning, before Thursday's export."""
+    with a "data pending" warning, when they are missing."""
     assert mf.FIG1A == ('pqn', 'ddqn', 'ddqn_g099')
     rng = np.random.default_rng(1)
     with tempfile.TemporaryDirectory() as tmp:
@@ -179,7 +179,7 @@ def test_runs_on_synthetic_csv() -> None:
 
 
 def test_curves_differ_without_color() -> None:
-    """Step 15: in every panel of Fig. 1-3, no two labelled curves share a line style or a marker, and no two
+    """In every panel of Fig. 1-3, no two labelled curves share a line style or a marker, and no two
     bars share a hatch, so each figure reads correctly in grayscale. Built from synthetic logs."""
     rng = np.random.default_rng(2)
     panels = []
@@ -214,7 +214,7 @@ def test_curves_differ_without_color() -> None:
 
 
 def test_pdfs_deterministic() -> None:
-    """Two builds from the same synthetic logs give byte-identical PDFs (step 14: no creation date in the files)."""
+    """Two builds from the same synthetic logs give byte-identical PDFs (the files carry no creation date)."""
     known = {'pqn': (1.0, 1.0, 2.0), 'pqn_noln': (0.0, 0.0, 0.0), 'pqn_epochs2': (0.5, 0.5, 0.5)}
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)

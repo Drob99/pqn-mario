@@ -1,16 +1,10 @@
-"""Lint the report: the .tex prose and the compiled PDF's text (step 12c rules, committed in step 12d).
+"""Lint the report's .tex prose and compiled PDF text: no internal IDs, American spelling, no contractions,
+sentences of at most 30 words, and a "% src" comment on every prose line with a number, so each number traces to a file.
 
-Why: the PDF must contain no internal IDs (condition ids, file paths, hashes, step numbers), only American spelling,
-no contractions, sentences of at most 30 words, and a "% src" comment on every prose line with a number, so each
-number can be traced to a file at the data freeze. Checking this by eye before Friday's freeze is unreliable.
-
-Prose = .tex text outside comments, outside display math (equation, tabular are checked for tokens only), with
-inline math replaced by MATH and LaTeX commands with their reference/citation arguments removed. One sentence per
-source line is the report's convention, so the "% src" check is per line. Exempt from the digit check: stage names
-(1-1, 2-1), captions (their numbers are in the text), and lengths such as {-4ex}.
-
-It also prints, per section file, the prose word count and the pages it occupies (from the \\posmark positions that
-main.tex writes to the .aux file), and flags a body longer than MAX_PAGES before the references.
+Prose is .tex text outside comments and display math, with inline math as MATH and reference/citation commands
+removed. The report keeps one sentence per source line, so the "% src" check is per line; stage names, captions
+and lengths such as {-4ex} are exempt. It also prints each section's word count and pages (from the \\posmark
+positions in the .aux file) and flags a body longer than MAX_PAGES.
 
 Run (after `cd report && latexmk`): python scripts/lint_report.py [report dir]   -> prints problems, exit 1 if any
 """

@@ -3,13 +3,13 @@
 \section{Results vs.\ baseline}\label{sec:results}
 
 We trained both methods from scratch on stages 1-1 to 1-4 for 5M environment steps per seed, counting steps across parallel environments, with 3 seeds each. % src: runs/cand5m_pqn/ln_on/*/summary.json total_env_steps; runs/cand5m_ddqn/*/summary.json total_env_steps
-Our baseline was the unchanged starter Double DQN, with discount $\gamma = 0.9$. % src: runs/cand5m_ddqn/0/summary.json config.gamma
+Our baseline was the unchanged starter DDQN, with discount $\gamma = 0.9$. % src: runs/cand5m_ddqn/0/summary.json config.gamma
 PQN used $\gamma = 0.99$, so we also trained DDQN at $\gamma = 0.99$ to test whether the discount explained the gap. % src: runs/cand5m_pqn/ln_on/0/summary.json config.gamma; runs/ddqn_g099/*/summary.json config.gamma
 
 DDQN improved faster at first, but PQN learned more than either DDQN variant (\cref{fig:results}a).
 Over the last 500k steps, PQN averaged $S = 1.26$ (1.24--1.28), versus $0.80$ (0.78--0.84) for DDQN and $0.73$ (0.70--0.79) with $\gamma = 0.99$. % src: results/analysis/criteria.csv comparison=ablation_ln_S S_arm_mean S_arm_min S_arm_max; results/analysis/criteria.csv comparison=suppl_ddqn_g099 S_arm_mean S_arm_min S_arm_max; = (mean[results/data/cand5m_ddqn/0/episodes.csv.gz env_steps>max-500000 stages_cleared] + mean[results/data/cand5m_ddqn/1/episodes.csv.gz env_steps>max-500000 stages_cleared] + mean[results/data/cand5m_ddqn/2/episodes.csv.gz env_steps>max-500000 stages_cleared]) / 3 (DDQN S, mean of seeds); results/data/cand5m_ddqn/*/episodes.csv.gz env_steps>max-500000 stages_cleared (DDQN S per seed); runs/ddqn_g099/*/summary.json config.gamma
 PQN's worst seed beat DDQN's best. % src: same files; PQN min 1.2404 > DDQN max 0.8367
-Increasing DDQN's discount lowered its score, supporting our prediction that discount alone did not explain the gap. % src: results/analysis/criteria.csv row suppl_ddqn_g099 (0.7278) vs DDQN 0.8046 (episodes.csv.gz); docs/preregistration.md (k)
+Increasing DDQN's discount lowered its $S$, supporting our prediction that discount alone did not explain the gap. % src: results/analysis/criteria.csv row suppl_ddqn_g099 (0.7278) vs DDQN 0.8046 (episodes.csv.gz); docs/preregistration.md (k)
 
 \begin{figure}[htbp]
   \centering
@@ -37,7 +37,7 @@ The paper credits vectorized environments and fewer gradient updates for its spe
 
 We submitted the final checkpoint of the PQN seed with the highest training $S$, chosen by a rule fixed before any 2-1 episode. % src: docs/preregistration.md (a)
 Seed 1 had $S = 1.28$. % src: results/data/cand5m_pqn/ln_on/1/episodes.csv.gz env_steps>max-500000 stages_cleared (S of seed 1); given 1 (the seed folder runs/cand5m_pqn/ln_on/1, and submission/final.pt has the sha256 of its checkpoints/final.pt)
-The course verification script started at stage 1-1 and reported two stages cleared and a score of 40,050. % src: results/heldout/verify_output.txt /STAGES CLEARED: (\d+)/; results/heldout/verify_output.txt /GAME SCORE: (\d+)/
+The course verification script started at stage 1-1 and reported two stages cleared and a game score of 40,050. % src: results/heldout/verify_output.txt /STAGES CLEARED: (\d+)/; results/heldout/verify_output.txt /GAME SCORE: (\d+)/
 
 \begin{table}[htbp]
   \centering

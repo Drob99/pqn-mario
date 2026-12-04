@@ -1,7 +1,5 @@
-"""Metadata every run records (CLAUDE.md "Compute rules"): git commit, machine, Slurm job.
-
-Kept in one place so every script logs the same fields to runs/<experiment>/<seed>/summary.json.
-"""
+"""Run metadata (git commit, machine, Slurm job), kept in one place so every script logs the same
+fields to runs/<experiment>/<seed>/summary.json."""
 import json
 import os
 import platform

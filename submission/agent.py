@@ -1,28 +1,18 @@
-"""Our submission interface, the same as starter/agent.py's: load_policy(path) -> .actions / .reset() / .act(obs).
+"""Submission interface with the starter's form: load_policy(path) -> object with .actions, .reset(), .act(obs).
 
-Why not the starter's agent.py: it rebuilds a DDQNAgent, which has no LayerNorm, so it cannot load
-a PQN checkpoint. This file rebuilds the Q-network with pqn_net.build_pqn_net instead, and takes every
-architecture field from the checkpoint itself (step 12a: an LN-placement checkpoint must not be built
-with the default placement).
-- PQN checkpoints (src/pqn.py save_checkpoint) store the training config in 'agent_cfg', with
-  'use_layernorm' and, since step 11, 'placement'.
-- Starter DDQN checkpoints (save_policy) store the DDQN config, which has no 'use_layernorm'. With
-  LayerNorm off, the PQN network is exactly the starter's online branch (same layers, same parameter
-  names), so they load the same way.
-So this one file can stand in for the starter's agent.py for both kinds of checkpoint.
-
-verify.py imports `agent` from its own folder, so put this file and pqn_net.py next to verify.py
-(see share/smoke_models/README.md).
+The starter's agent.py builds a DDQN network without LayerNorm, so it cannot load PQN checkpoints. This file builds
+the network from the architecture saved in each checkpoint, which also loads starter DDQN checkpoints. Put it and
+pqn_net.py next to the starter's verify.py.
 """
 import numpy as np
 import torch
 
 from mario_env import validate_actions  # starter
-from pqn_net import build_pqn_net       # our network file (src/pqn_net.py), copied next to this one
+from pqn_net import build_pqn_net       # a copy of src/pqn_net.py
 
 
 class GreedyQPolicy:
-    """Greedy in Q. The network also sees the previous action (one-hot), as in training; it starts at 0 (NOOP)."""
+    """Greedy policy; the network also takes the previous action, as in training, starting at 0 (NOOP)."""
 
     def __init__(self, net: torch.nn.Module, actions: list):
         self.net, self.actions, self.prev_action = net, actions, 0
@@ -39,14 +29,13 @@ class GreedyQPolicy:
 
 
 def saved_architecture(saved: dict) -> tuple[bool, str]:
-    """(use_layernorm, placement) as recorded in the checkpoint; nothing is filled from a default."""
+    """(use_layernorm, placement) as saved in the checkpoint."""
     cfg = saved['agent_cfg']
     if 'use_layernorm' not in cfg:  # starter DDQN checkpoint: the starter's network, no LayerNorm anywhere
         return False, 'none'
     if 'placement' in cfg and cfg['placement'] is not None:
         return cfg['use_layernorm'], cfg['placement']
-    # Written before the placement field existed (or with it unset): then use_layernorm alone chose the net,
-    # LN after every conv and the dense layer, or none (src/pqn_net.resolve_placement).
+    # Checkpoints without a placement field: use_layernorm alone chose LN on every hidden layer or none.
     return cfg['use_layernorm'], 'all' if cfg['use_layernorm'] else 'none'
 
 

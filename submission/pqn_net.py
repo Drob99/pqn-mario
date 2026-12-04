@@ -1,8 +1,7 @@
-"""PQN Q-network: the starter MarioQNet branch, with an optional LayerNorm (PQN §3.2, §4).
+"""PQN Q-network: the starter MarioQNet branch with optional LayerNorm (PQN §3.2, §4).
 
-Why: PQN has no target network, and its analysis (§3, Theorem 2) says LayerNorm is what keeps TD
-stable without one. With use_layernorm=False the network is exactly the starter's online branch
-(same layers, same parameter names), so the LayerNorm ablation changes nothing else.
+LayerNorm keeps TD stable without a target network (PQN Theorem 2); without it the network equals the
+starter's online branch. submission/pqn_net.py must stay a byte-identical copy of this file.
 """
 import torch
 from torch import nn
@@ -11,10 +10,9 @@ from ddqn import QBranch  # starter: CNN features + one-hot previous action -> h
 
 
 class ChannelLayerNorm(nn.Module):
-    """LayerNorm over the channels at each pixel. (B, C, H, W) -> (B, C, H, W).
+    """LayerNorm over the channels at each pixel, (B, C, H, W) -> (B, C, H, W).
 
-    Why not nn.LayerNorm([C, H, W]): the authors' flax LayerNorm normalises only the last axis of
-    their channels-last tensors (purejaxql pqn_atari.py l.46-64; flax default reduction_axes=-1).
+    This matches the authors' flax LayerNorm on channels-last tensors (purejaxql pqn_atari.py l.46-64).
     """
 
     def __init__(self, channels: int):
@@ -33,7 +31,7 @@ VALID_PLACEMENTS = {'all', 'none', 'dense', 'conv'}
 
 
 def resolve_placement(use_layernorm: bool, placement: str | None) -> str:
-    """Resolve the legacy flag and explicit placement; explicit placement wins."""
+    """Placement from the use_layernorm flag and an explicit placement; the explicit one wins."""
     if placement is not None:
         if placement not in VALID_PLACEMENTS:
             raise ValueError(f'Invalid LayerNorm placement {placement!r}; expected one of {sorted(VALID_PLACEMENTS)}')
@@ -75,6 +73,5 @@ def build_pqn_net(input_dim: tuple[int, int, int], action_dim: int, use_layernor
 
 
 def final_layer_l2(net: QBranch) -> torch.Tensor:
-    """||w||^2 / 2 of the output layer's weights only. PQN Eq. (9) and §3.2: if l2 is needed, use it
-    "initially only over the final layer weights"."""
+    """||w||^2 / 2 of the output layer's weights only (PQN Eq. (9), §3.2: l2 on the final layer)."""
     return 0.5 * net.head[-1].weight.pow(2).sum()

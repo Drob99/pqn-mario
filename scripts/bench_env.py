@@ -1,8 +1,6 @@
-"""Environment throughput and reward scale under random play (step01).
+"""Measure how env steps/s grows with num_envs on a CPU allocation, and the shaped reward scale under random play.
 
-Why: the emulator runs on the CPU, and PQN/DRND want ~128 parallel envs. Before choosing num_envs
-and how many CPUs a training job requests, we measure how steps/s grows with num_envs on an Ibex
-allocation, and what the (shaped) training reward looks like.
+The emulator runs on the CPU, so these numbers set num_envs and the CPUs a training job requests.
 
 Run inside an allocation:  source scripts/env.sh && python scripts/bench_env.py --num-envs 1 8 16 32
 Writes results/smoke/env_throughput_cpus<C>.csv, results/smoke/reward_stats_cpus<C>.json and

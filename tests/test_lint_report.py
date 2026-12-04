@@ -1,4 +1,4 @@
-"""Checks of scripts/lint_report.py on hand-made .tex lines (step 12d).
+"""Checks of scripts/lint_report.py on hand-made .tex lines.
 
 Why: the lint is the last gate before the report is frozen, so it must catch each kind of problem it claims to
 catch, and must not flag what the report legitimately contains (stage names, comments, display math, captions).

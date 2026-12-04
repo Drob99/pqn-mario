@@ -12,7 +12,7 @@ Since PQN collects 512 steps per rollout, its runs end at 5,000,192 environment 
 We compute the $\lambda$-return of \cref{eq:lambda} backward over the rollout, with $\gamma = 0.99$ and $\lambda = 0.65$. % src: runs/cand5m_pqn/ln_on/0/summary.json config.gamma config.lam
 The loss is half the mean squared error between $Q(s_t, a_t)$ and $G^{\lambda}_t$, minimized with Adam over 8 epochs of 4 minibatches. % src: src/pqn.py /(0\.5) \* F\.mse_loss/; src/pqn.py (torch.optim.Adam); runs/cand5m_pqn/ln_on/0/summary.json config.num_epochs config.num_minibatches
 As in the starter code, a lost life ends the return, so its target is the reward alone.
-An episode that reaches stage 2-1 is cut off to protect the held-out stage, and its target is bootstrapped, because the cut is ours and not the game's.
+An episode that reaches stage 2-1 is cut off to protect the held-out stage, and its target is bootstrapped, because the cut is ours and not the environment's.
 Actions are $\varepsilon$-greedy, with $\varepsilon$ falling linearly from 1.0 to 0.05 over the first 300k environment steps. % src: runs/cand5m_pqn/ln_on/0/summary.json config.eps_start config.eps_finish config.eps_decay_steps
 
 The reward is the starter's course reward without extra shaping, scaled by $1/15$ for learning. % src: runs/cand5m_pqn/ln_on/0/summary.json config.reward_scale

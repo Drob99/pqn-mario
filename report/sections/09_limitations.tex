@@ -8,7 +8,7 @@ We did not test the $\ell_2$ term assumed by Theorem~2, and our reward scaling d
 The speed comparison used different CPU-core allocations for the two methods.
 
 We draw three conclusions.
-First, PQN learned more than the starter's Double DQN at the same budget, in about one eighth of the wall-clock time, and a larger discount did not close the gap (\cref{sec:results}). % src: results/run_hardware.csv (ratio 7.60); results/analysis/criteria.csv
+First, PQN learned more than the starter's DDQN at the same budget, in about one eighth of the wall-clock time, and a larger discount did not close the gap (\cref{sec:results}). % src: results/run_hardware.csv (ratio 7.60); results/analysis/criteria.csv
 Second, LayerNorm improved learning, but we observed no divergence without it (\cref{sec:ablation,sec:claims}).
 Third, PQN's $\lambda = 0.65$ remained strong but was not uniquely best. % src: runs/cand5m_pqn/ln_on/0/summary.json config.lam; results/analysis/criteria.csv comparison=expB_lambda* verdict
 Dense-only LayerNorm recovered a partial gain, convolution-only almost none, and fewer update epochs did as well as ours (\cref{sec:variations}). % src: results/analysis/criteria.csv comparison=var2_gap_ln_dense verdict; results/analysis/criteria.csv comparison=expC_epochs* verdict

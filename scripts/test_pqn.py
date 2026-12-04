@@ -1,7 +1,7 @@
-"""CPU checks of PQN (steps 03a-1/2): lambda-returns, networks, update, 2-1 guard, training loop.
+"""CPU checks of PQN: lambda-returns, networks, update, 2-1 guard, training loop.
 
-Why: the lambda-return recursion and the LayerNorm switch are easy to get subtly wrong, and a wrong
-target still trains, just badly. These tests compare against numbers computed by hand.
+A wrong lambda-return or LayerNorm switch still trains, just badly, so these tests compare against
+hand-computed numbers.
 Run: source scripts/env.sh && python scripts/test_pqn.py
 """
 import csv
@@ -67,7 +67,7 @@ def test_networks() -> None:
 def test_epsilon_and_update() -> None:
     cfg = PQNConfig(device='cpu', total_steps=1000)
     assert [round(epsilon(s, cfg), 4) for s in (0, 50, 100, 500)] == [1.0, 0.5005, 0.001, 0.001]
-    absolute = PQNConfig(eps_finish=0.05, eps_decay_steps=300, total_steps=10_000, device='cpu')  # step07
+    absolute = PQNConfig(eps_finish=0.05, eps_decay_steps=300, total_steps=10_000, device='cpu')
     assert [round(epsilon(s, absolute), 4) for s in (0, 150, 300, 9_000)] == [1.0, 0.525, 0.05, 0.05]
     for use_ln in (True, False):
         cfg.use_layernorm, cfg.l2_final = use_ln, 1e-3
@@ -134,7 +134,7 @@ def test_short_runs_and_checkpoint() -> None:
 
 
 def test_no_clipping_and_nonfinite_stop() -> None:
-    """Step 07b. max_grad_norm=None gives the same update as an unreachable clip (1e12), unlike a tight one;
+    """max_grad_norm=None gives the same update as an unreachable clip (1e12), unlike a tight one;
     a run with an absurd learning rate goes non-finite and stops cleanly, without a final.pt."""
     batch = [torch.randint(0, 256, (128, *STATE), dtype=torch.uint8), torch.randint(0, ACTIONS, (128,)),
              torch.randint(0, ACTIONS, (128,)), 100 * torch.randn(128)]
@@ -156,7 +156,7 @@ def test_no_clipping_and_nonfinite_stop() -> None:
 
 
 def test_budget_independence() -> None:
-    """Step 07c: a run cut at step b must equal a run of budget b, so 250k snapshots of one 5M run can stand
+    """A run cut at step b must equal a run of budget b, so 250k snapshots of one 5M run can stand
     in for shorter budgets. That holds if nothing in training reads the total budget: epsilon and the lr."""
     import train  # starter/train.py: the DDQN baseline's config
     from scripts.train_pqn import MARIO
@@ -180,13 +180,13 @@ def test_budget_independence() -> None:
 
 
 def test_variation_configs() -> None:
-    """Step 09b: each variation config differs from pqn_mario (the method) in exactly the one field it is about."""
+    """Each variation config differs from pqn_mario (the method) in exactly the one field it is about."""
     from dataclasses import asdict
     from scripts.train_pqn import (CAND5M_GRID, CONFIGS, LAMBDA_SWEEP_GRID, VAR_EPOCHS_GRID, VAR_LAMBDA_GRID,
                                    VAR_LNPLACE_GRID)
     strip = lambda run: {k: v for k, v in run.items() if k not in ('name', 'seed')}
     assert strip(CAND5M_GRID[0]) == CONFIGS['pqn_mario']   # pqn_mario is what the cand5m ln_on runs used
-    assert strip(VAR_LAMBDA_GRID[0]) == CONFIGS['pqn_lambda0']  # ... and lam0 what the step-08c runs used
+    assert strip(VAR_LAMBDA_GRID[0]) == CONFIGS['pqn_lambda0']  # ... and lam0 what the var_lambda lam0 runs used
     base = asdict(PQNConfig(**CONFIGS['pqn_mario']))
     expected = {'pqn_lambda0': ('lam', 0.0), 'pqn_lambda035': ('lam', 0.35), 'pqn_lambda050': ('lam', 0.5),
                 'pqn_lambda090': ('lam', 0.9), 'pqn_lambda100': ('lam', 1.0),

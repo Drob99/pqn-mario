@@ -4,7 +4,7 @@ Why: Experiment C compares E = 2, 4, 8 update epochs and plots S against optimiz
 (env steps / 512) x 4E. That formula is only true if PQNAgent.update really takes num_epochs x
 num_minibatches steps and shows every transition once per epoch. Here we count both by watching the code
 run (a wrapper around optimizer.step and around the network's forward), not by reading it.
-CPU only, synthetic rollout, no Mario env. src/pqn.py is not changed.
+CPU only, synthetic rollout, no Mario env.
 Run: PYTHONPATH="starter:." python tests/test_update_count.py   (Windows: "starter;.")
 """
 import torch

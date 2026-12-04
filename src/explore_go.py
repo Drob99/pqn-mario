@@ -1,11 +1,8 @@
 """Explore-Go's pure-exploration phase as a gymnasium wrapper (Explore-Go §4, Algorithm 1, App. H).
 
-Why: Explore-Go changes only where training episodes start. Each episode begins with k ~ Uniform{0..K}
-steps of a pure-exploration policy, and the agent starts from wherever that phase ends. Doing the
-phase inside reset() means the learner never receives a phase transition: Algorithm 1 adds only
-post-phase transitions to D (and App. D shows that adding them hurts). The phase steps are still
-reported in info, because under our accounting they count towards the step budget B (PROJECT_LOG step02b).
-Wrap the guarded env, HeldOutGuard(LifeInfo(make_env(...))), so a lost life is visible during the phase.
+Each episode starts after k ~ Uniform{0..K} exploration steps run inside reset(), so the learner never
+sees phase transitions (Algorithm 1), but the phase steps are reported because they count towards the
+step budget. Wrap HeldOutGuard(LifeInfo(make_env(...))) so a lost life is visible during the phase.
 """
 from collections.abc import Callable
 
@@ -34,13 +31,11 @@ def right_biased_policy(obs: np.ndarray, rng: np.random.Generator) -> int:
 
 
 class ExploreGo(gym.Wrapper):
-    """reset() = reset + k pure-exploration steps, k ~ Uniform{0..K}; returns the state reached.
+    """reset() runs k ~ Uniform{0..K} exploration steps and returns the state reached.
 
-    If the phase loses a life, is stall-killed, ends the game or hits the 2-1 guard, the phase is
-    discarded: the env resets and k is redrawn. Discarded steps still count as env steps.
-    reset's info['explore_go'] = {'k', 'phase_steps' (all steps spent in this reset, incl. discarded),
-    'discarded': list of causes}. The agent's previous action at the start state is 0 (NOOP), as at any
-    episode start; this wrapper does not track it.
+    A phase that ends the episode or loses a life is discarded and redrawn; its steps still count.
+    info['explore_go'] holds k, phase_steps (all steps in this reset) and the discard causes. The agent's previous
+    action at the returned state is 0 (NOOP), as at any episode start; this wrapper does not track it.
     """
 
     def __init__(self, env: gym.Env, K: int, policy: Policy, seed: int = 0):

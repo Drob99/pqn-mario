@@ -1,4 +1,4 @@
-"""Step 11c (preregistration §k): ddqn_g099 must differ from the official baseline cand5m_ddqn in gamma only.
+"""Preregistration §k: ddqn_g099 must differ from the official baseline cand5m_ddqn in gamma only.
 
 Why: the supplementary run isolates the discount; any other difference would make it a different baseline.
 Run: source scripts/env.sh && python tests/test_ddqn_gamma.py
