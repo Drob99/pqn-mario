@@ -26,6 +26,7 @@ The paper credits its speed to environments vectorized on the GPU (Sec.~2.3). Ma
 % criteria.csv (Thursday).
 % step10b export: S pqn 1.2404 / 1.2826 / 1.2706, ddqn 0.7756 / 0.8014 / 0.8367 (seeds 0/1/2), 3/3 pairs ordered.
 % Recheck against Thursday's export and criteria.csv before submission.
+\hline
 2. Beats Double DQN at equal frames, with far fewer updates (Sec.~5.2) &
 Yes at 5M steps: $S = 1.26$ vs.\ $0.80$, higher in all 3 seed pairs (\cref{fig:results}a) & % src: results/analysis/criteria.csv comparison=ablation_ln_S S_arm_mean; = (mean[results/data/cand5m_ddqn/0/episodes.csv.gz env_steps>max-500000 stages_cleared] + mean[results/data/cand5m_ddqn/1/episodes.csv.gz env_steps>max-500000 stages_cleared] + mean[results/data/cand5m_ddqn/2/episodes.csv.gz env_steps>max-500000 stages_cleared]) / 3 (DDQN S, mean of seeds); results/data/cand5m_ddqn/*/episodes.csv.gz env_steps>max-500000 stages_cleared (DDQN S per seed); runs/cand5m_pqn/ln_on/*/summary.json total_env_steps
 Holds at our 5M budget, far below Atari's, with our $\varepsilon$ schedule (\cref{sec:impl}). \\ % src: runs/cand5m_pqn/ln_on/*/summary.json total_env_steps
@@ -36,21 +37,24 @@ Holds at our 5M budget, far below Atari's, with our $\varepsilon$ schedule (\cre
 % bonuses). step07b stress: also no divergence without LN *and* without clipping (1M, 2 seeds, max|Q| <= 1,113).
 % Omar (N5): on Thursday the max|Q| numbers switch to results/analysis/diagnostics.csv, metric q_abs_max, for pqn and
 % pqn_noln; the values above come from runs/ and are not official.
+\hline
 3. Without LayerNorm, TD can diverge (Sec.~3.2; Sec.~5.1, Fig.~5a) &
 LayerNorm helps learning ($S = 1.26$ vs.\ $0.86$, \cref{fig:ablation}a), but no run diverged without it. The largest $|Q|$ stayed between 1{,}361 and 1{,}465 in all 6 runs & % src: results/analysis/criteria.csv comparison=ablation_ln_S S_arm_mean S_ref_mean; results/analysis/diagnostics.csv condition=pqn source=train_log metric=q_abs_max value; results/analysis/diagnostics.csv condition=pqn_noln source=train_log metric=q_abs_max value; = count[results/analysis/diagnostics.csv condition=pqn source=train_log metric=q_abs_max value] + count[results/analysis/diagnostics.csv condition=pqn_noln source=train_log metric=q_abs_max value]
 % Step 12c: results/analysis/diagnostics.csv train_log q_abs_max, pqn 1361-1437, pqn_noln 1420-1465; nonfinite_updates = 0.
 Fig.~5a is Baird's counterexample, built to diverge. Mario with Adam, scaled rewards and a 5M budget likely stays in a stable regime. \\ % src: runs/cand5m_pqn/*/*/summary.json total_env_steps
 % 6. Paper: §5.5 "Varying lambda", Fig. 6c, Atari-10: "lambda = 0.65 performs the best by a significant margin".
 % Ours: Abdou's criteria.csv (pending; branch abdou/lambda-sweep has lambda_sweep_verdicts.csv, not yet merged).
+\hline
 4. $\lambda = 0.65$ is best ``by a significant margin'' (Sec.~5.5, Fig.~6c) & % src: given 0.65 (paper Sec. 5.5, Fig. 6c)
 Mostly yes: $\lambda = 0.65$ beat $\lambda = 0$, 0.35, 0.9 and 1, and tied with 0.5 (\cref{fig:variations}a) & % src: runs/var_lambda/*/0/summary.json config.lam; runs/cand5m_pqn/ln_on/0/summary.json config.lam; results/analysis/criteria.csv comparison=expB_lambda* verdict
 The value carries over from Atari to Mario, but our rule could not separate it from 0.5 at 3 seeds. \\ % src: runs/var_lambda/lam050/*/summary.json config.lam
 % Step 12c: results/analysis/criteria.csv rows expB_lambda0/035/050/090/100 verdicts.
 % 7. Wording from Omar (Q14); Selim matches §7.2 to it. Verdict: pre-registered f thresholds on the official var_lnplace
 % runs, from criteria.csv (Thursday). "No arm diverged": check nonfinite_updates in diagnostics.csv before submission.
-5. Only the final-layer weights affect TD stability in wide LayerNorm networks \parencite[Sec.~3.2]{gallici2025pqn}; the paper puts LayerNorm after every hidden layer and never tests it on the last hidden (dense) layer alone &
-LayerNorm on the dense layer alone recovered 65\% of the full gain; on the convolutional layers alone, 1\% (\cref{fig:variations}b) & % src: results/analysis/criteria.csv comparison=var2_gap_ln_dense gap_fraction_f; results/analysis/criteria.csv comparison=var2_gap_ln_conv gap_fraction_f
-Thm.~2 assumes $\ell_2$ regularization and a width above an unspecified $k'$; we use no $\ell_2$ term and cannot check the width. The theory is about stability, $S$ measures performance, and no arm diverged. \\
+\hline
+5. In a wide enough LayerNorm network, only the final output weights affect the remaining TD instability, which $\ell_2$ regularization controls \parencite[Sec.~3.2]{gallici2025pqn}. The paper reports no ablation with LayerNorm on the last hidden layer alone &
+LayerNorm on the last hidden (dense) layer alone recovered 65\% of the full gain; on the convolutional layers alone, 1\% (\cref{fig:variations}b) & % src: results/analysis/criteria.csv comparison=var2_gap_ln_dense gap_fraction_f; results/analysis/criteria.csv comparison=var2_gap_ln_conv gap_fraction_f
+A placement and performance result, not a direct test of Thm.~2: we used no $\ell_2$ term, cannot check the required width $k'$, and saw no divergence. \\
 % Step 12c: results/analysis/criteria.csv var2_gap_ln_dense f = 0.650991, var2_gap_ln_conv f = 0.009940.
 \bottomrule
 \end{tabular}
