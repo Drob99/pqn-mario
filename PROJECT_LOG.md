@@ -1762,3 +1762,6 @@ nothing lost (the only local-only commit is the old scratch merge `scratch-pr3-m
 - All five Sec. 8 lines on one printed line (plain `Sec.~\ref`, "PQN learner" added to Omar's line).
 - Lecture entries VERIFIED (local lecture PDFs); Sutton and Barto VERIFIED (Omar).
 - Body 7.93 pages; audit 0 FAIL; lint 0/0; draft v5 saved.
+- **Stopped before the PR:** test_check_report_pr fails (c) words on HEAD. The step-15 replacements put Sec. 4 at
+  398/393, Sec. 5 at 276/272 and Sec. 7.2 at 350/348. Raising the caps was blocked by the permission system
+  (a guard change), so the choice goes to Omar: raise the caps, or shorten the replacement sentences.

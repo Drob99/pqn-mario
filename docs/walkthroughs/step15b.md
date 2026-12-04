@@ -46,3 +46,10 @@ same shape.
 - 7.93 pages before the references, 9 PDF pages.
 - No undefined references.
 - Colored pixels only on the figure pages (4, 5, 7).
+
+## Stop: word caps
+
+`tests/test_check_report_pr.py` adds a one-word edit to HEAD and expects every check to pass. Check (c)
+fails, because the step-15 replacements put three member sections over their caps (Sec. 4 398/393, Sec. 5
+276/272, Sec. 7.2 350/348). The count skips floats and captions. Raising the caps is a guard change and was
+blocked, so the decision is Omar's. v5 is on the branch, not on main.

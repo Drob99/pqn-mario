@@ -14,7 +14,7 @@ Increasing DDQN's discount lowered its score, supporting our prediction that dis
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig1_results.pdf}
-  \caption{PQN vs.\ the DDQN baseline. (a) Stages cleared per training episode, per 100k-step window. (b) Max $x$-position on the held-out stage 2-1 at each saved checkpoint; DDQN with $\gamma = 0.99$ was evaluated at its final checkpoint only. Lines show the mean over 3 seeds and bands the min--max. PQN is solid with circles, DDQN dotted with triangles, DDQN with $\gamma = 0.99$ dashed with crosses, and the random policy thin dash-dot.}\label{fig:results} % src: scripts/make_figures.py /window: int = (100_000)/; runs/ddqn_g099/*/summary.json config.gamma
+  \caption{PQN vs.\ the DDQN baseline. (a) Stages cleared per training episode, per 100k-step window. (b) Max $x$-position on the held-out stage 2-1 at each saved checkpoint; DDQN with $\gamma = 0.99$ was evaluated at its final checkpoint only. Lines show the mean over 3 seeds and bands the min--max. Line styles: PQN solid (circles), DDQN dotted (triangles), DDQN with $\gamma = 0.99$ dashed (crosses), random policy dash-dot.}\label{fig:results} % src: scripts/make_figures.py /window: int = (100_000)/; runs/ddqn_g099/*/summary.json config.gamma
 \end{figure}
 
 PQN's advantage extended to the unseen stage 2-1.
