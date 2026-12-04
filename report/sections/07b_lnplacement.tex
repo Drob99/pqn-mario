@@ -3,7 +3,6 @@
 
 We changed LayerNorm placement because the ablation in \cref{sec:ablation} showed that it improved learning, while the paper studies a model with LayerNorm immediately before the output \parencite[Sec.~3.2]{gallici2025pqn}.
 It does not prove that this is the best placement in a deep CNN.
-Our PQN has LayerNorm after its three convolutional layers and the dense layer (\cref{sec:impl}).
 To separate these locations, we added dense-only and convolution-only arms to the all-LayerNorm and no-LayerNorm conditions, completing a $2 \times 2$ design. % src: given 2 (2 x 2 design: LayerNorm on or off, on the dense and on the convolutional layers); runs/var_lnplace/*/0/summary.json config.placement
 For each arm we computed the gap fraction
 \begin{equation}
