@@ -1741,3 +1741,16 @@ nothing lost (the only local-only commit is the old scratch merge `scratch-pr3-m
   but the floats absorb the space (0.00 p even all together).
 - **verify.py**: plays from 1-1 through later stages until game over or 8-4, so it can enter 2-1. It ran once (12a
   part B4, after SUBMISSION FIXED at 920b0df), cleared 2 stages (1-1, 1-2), and never reached 2-1.
+
+## step15 — integration of Ans's Sec. 6 and Omar's edits, minimal design, grayscale-safe figures (2026-12-04) — STOPPED at 8.04 pages
+
+- **#31 (Ans, Sec. 6 + Table 4) merged first** (d42bd00): checker PASS (7.99 p), tests 15/15 on the merge result.
+- **Omar's text replacements** applied; four targets were reworded by #31, so their intent was applied (Omar's
+  version wins). Paper locators checked in PQN.pdf (Baird p. 9; ℓ2 p. 7; updates p. 9; vectorized p. 1, 4).
+- **Sec. 8**: the team's equal-contribution text. Checked against git: "λ-return tests" for Abdou does not match
+  (written by Omar, f2dc274); reported to Omar, not changed.
+- **Design**: black text, hidelinks, claim box as a black frame. **Figures**: one color + line style + marker per
+  condition, full legend names, units, hatched bars; new test that no two curves in a panel share a style or marker.
+- **References**: 4 entries got verified DOI/volume/pages; 5 lecture entries unverifiable (course notes).
+- **Pages**: 8.25 -> 8.09 (Sec. 8 as one paragraph) -> 8.04 (A1-A3) -> 8.04 (Fig. 3 −10%, reverted). Item 9 says stop:
+  no v5, no PR, no merge. Measured option O1 (Sec. 8 lead-in form) gives 7.95. Waiting for Omar.

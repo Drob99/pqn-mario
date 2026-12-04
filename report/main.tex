@@ -15,13 +15,12 @@
 
 % ---------- color ----------
 \usepackage[table]{xcolor}
-\input{palette.tex}                % names and values from report/palette.md
-\color{Ink}
+\input{palette.tex}                % names and values from report/palette.md (figures only; step 15: all text is black)
 
-% ---------- headings: Slate, thin rule under section titles ----------
+% ---------- headings: black, thin black rule under section titles (step 15: no color in the text) ----------
 \usepackage{titlesec}
-\titleformat{\section}{\large\bfseries\color{Slate}}{\thesection}{0.6em}{}[{\color{Slate!40}\titlerule[0.4pt]}]
-\titleformat{\subsection}{\normalsize\bfseries\color{Slate}}{\thesubsection}{0.6em}{}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}[{\titlerule[0.4pt]}]
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
 \titlespacing*{\section}{0pt}{1.2ex plus .5ex minus .2ex}{0.8ex plus .2ex}
 \titlespacing*{\subsection}{0pt}{1ex plus .4ex minus .2ex}{0.3ex plus .1ex}
 
@@ -33,7 +32,7 @@
 \usepackage{amsmath}
 \usepackage[skins,breakable]{tcolorbox}
 \usepackage{caption}
-\captionsetup{font={color=Ink},labelfont={bf,color=Slate},skip=4pt}
+\captionsetup{labelfont=bf,skip=4pt}
 \captionsetup[table]{position=top}   % table titles above the table (docs/writing_style.md)
 
 % Let floats share pages with text: the default leaves half-empty float-only pages, which 8 pages cannot afford.
@@ -44,9 +43,9 @@
 \setcounter{topnumber}{3}
 \setcounter{totalnumber}{4}
 
-% The one "claim vs. reality" box (§6) uses this environment.
-\newtcolorbox{claimbox}[1][]{colback=Sand,colframe=Slate,boxrule=0.4pt,arc=1pt,left=6pt,right=6pt,
-  top=4pt,bottom=4pt,fonttitle=\bfseries,coltitle=Slate,colbacktitle=Sand,#1}
+% The one "claim vs. reality" box (§6) uses this environment: a plain thin black frame, no fill (step 15).
+\newtcolorbox{claimbox}[1][]{colback=white,colframe=black,boxrule=0.4pt,arc=0pt,left=6pt,right=6pt,
+  top=4pt,bottom=4pt,fonttitle=\bfseries,coltitle=black,colbacktitle=white,#1}
 
 % ---------- placeholders (removed as sections and figures arrive) ----------
 % \prose{<fraction of a page>}{<owner>}{<bullets>}: the planned space for a section's prose, with the owner's
@@ -55,19 +54,19 @@
 % will, so headings keep with their text and the page count with placeholders is realistic.
 \newsavebox{\prosemeasure}
 \newcount\proselines
-\newcommand{\proseline}{\noindent\textcolor{WarmGrey!35}{\leaders\hbox to 0.8em{\hss.\hss}\hfill}\par}
+\newcommand{\proseline}{\noindent\textcolor{LightGrey!35}{\leaders\hbox to 0.8em{\hss.\hss}\hfill}\par}
 \newcommand{\prose}[3]{%
   \sbox{\prosemeasure}{\parbox{\linewidth}{\textbf{Draft space, #2, about #1 page.}\par #3}}%
   \proselines=\numexpr(\dimexpr#1\textheight-\ht\prosemeasure-\dp\prosemeasure\relax)/\baselineskip\relax
-  {\color{WarmGrey}\textbf{Draft space, #2, about #1 page.}\par #3\par}%
+  {\color{LightGrey}\textbf{Draft space, #2, about #1 page.}\par #3\par}%
   {\setlength{\parskip}{0pt}% one dotted line = one line of prose, no paragraph gap between them
    \ifnum\proselines>0 \foreach \i in {1,...,\the\proselines}{\proseline}\fi\par}}
 % \figslot{<file name in figures/, no extension>}{<height>}{<what it shows>}: the PDF if it exists, else a box
 % of the planned size. Ans's scripts/make_figures.py writes figures/<name>.pdf.
 \newcommand{\figslot}[3]{%
   \IfFileExists{figures/#1.pdf}{\includegraphics[width=\textwidth,height=#2,keepaspectratio]{figures/#1.pdf}}{%
-    \fcolorbox{WarmGrey}{white}{\parbox[c][#2][c]{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\centering
-      \color{WarmGrey}\small \texttt{figures/\detokenize{#1}.pdf} (Ans), full width $\times$ #2\\[2pt] #3}}}}
+    \fcolorbox{LightGrey}{white}{\parbox[c][#2][c]{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\centering
+      \color{LightGrey}\small \texttt{figures/\detokenize{#1}.pdf} (Ans), full width $\times$ #2\\[2pt] #3}}}}
 
 % ---------- references: author-date, "(Gallici et al., 2025, §5.5)" ----------
 \usepackage[style=authoryear,maxcitenames=2,uniquelist=false,uniquename=init,giveninits=true,backend=biber,
@@ -76,18 +75,18 @@
 \addbibresource{references.bib}   % the report's reference list (step 12c; refs.bib removed in 12d)
 
 % ---------- links and cross-references (hyperref, then cleveref) ----------
-\usepackage[colorlinks=true,linkcolor=Slate,citecolor=Slate,urlcolor=Slate]{hyperref}
+\usepackage[hidelinks]{hyperref}   % links work but are not colored or boxed (step 15)
 \usepackage[capitalize,noabbrev]{cleveref}
 
 % ---------- title block ----------
-\title{\color{Slate}Simplifying Temporal Difference Learning for Super Mario Bros:\\
+\title{Simplifying Temporal Difference Learning for Super Mario Bros:\\
   PQN Without Target Networks or Replay}   % working title (Omar)
-\subtitle{CS224 Introduction to Reinforcement Learning, KAUST, Fall 2026}
+\subtitle{CS224 Reinforcement Learning, KAUST, Fall 2026}
 \author{Omar Bahaeldin Abdalla \and Muhammet Annayev \and Abdou Ben Romdhane \and Salim Ksous \and Ans Rehman}   % full names: each member checks their own
 \date{}
 \titlehead{\vspace*{-7ex}}   % KOMA leaves a tall empty band above the title; 8 pages cannot spare it
 \addtokomafont{title}{\rmfamily\bfseries}
-\addtokomafont{subtitle}{\normalsize\rmfamily\color{Ink}}
+\addtokomafont{subtitle}{\normalsize\rmfamily}
 \addtokomafont{author}{\normalsize}
 
 % Page measurement (step 12d): \posmark{<key>} writes its page and vertical position, and the text-block geometry, to
@@ -104,8 +103,8 @@
 \vspace{-4ex}
 \begin{abstract}
 % Owner: Omar. At most 120 words. Numbers: results/analysis/criteria.csv, results/run_hardware.csv, results/heldout/summary.csv.
-Can deep Q-learning on Super Mario Bros.\ drop the target network and replay buffer?
-We trained PQN, which replaces both with LayerNorm and parallel environments, against the starter's Double DQN for 5M steps with 3 seeds.\footnote{Code and data: \url{https://github.com/Drob99/pqn-mario}.} % src: runs/cand5m_pqn/*/*/summary.json total_env_steps; runs/cand5m_ddqn/*/summary.json total_env_steps
+We test whether deep Q-learning on Super Mario Bros.\ can drop the target network and replay buffer.
+We trained PQN, which removes both and uses LayerNorm with parallel environments, against the starter's Double DQN for 5M steps with 3 seeds.\footnote{Code and data: \url{https://github.com/Drob99/pqn-mario}.} % src: runs/cand5m_pqn/*/*/summary.json total_env_steps; runs/cand5m_ddqn/*/summary.json total_env_steps
 PQN cleared 1.26 stages per training episode against 0.80, and trained about eight times faster in wall-clock time. % src: results/analysis/criteria.csv comparison=ablation_ln_S S_arm_mean; = (mean[results/data/cand5m_ddqn/0/episodes.csv.gz env_steps>max-500000 stages_cleared] + mean[results/data/cand5m_ddqn/1/episodes.csv.gz env_steps>max-500000 stages_cleared] + mean[results/data/cand5m_ddqn/2/episodes.csv.gz env_steps>max-500000 stages_cleared]) / 3 (DDQN S, mean of seeds); results/data/cand5m_ddqn/*/episodes.csv.gz env_steps>max-500000 stages_cleared (DDQN S per seed); = mean[results/run_hardware.csv condition=pqn env_steps_per_s] / mean[results/run_hardware.csv condition=ddqn env_steps_per_s] (about eight times)
 Removing LayerNorm lowered learning but caused no divergence. % src: results/analysis/criteria.csv ablation_ln; results/analysis/diagnostics.csv nonfinite_updates
 The paper's $\lambda = 0.65$ transferred, and LayerNorm on the final hidden layer alone recovered 65\% of its gain. % src: runs/cand5m_pqn/ln_on/0/summary.json config.lam; results/analysis/criteria.csv comparison=var2_gap_ln_dense gap_fraction_f

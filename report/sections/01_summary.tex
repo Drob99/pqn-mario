@@ -8,10 +8,10 @@ DQN keeps deep Q-learning stable with two patches: a target network, a slowly up
 Double DQN further reduces overestimation by choosing the next action with the online network and evaluating it with the target network \parencite{vanhasselt2016ddqn,lec14,lec15}.
 Both patches cost time and memory, and the target network slows the spread of new information.
 
-Gallici et al.\ (\citeyear{gallici2025pqn}) argue that normalization can replace both patches.
+Gallici et al.\ (\citeyear{gallici2025pqn}) use LayerNorm and parallel sampling to remove the target network and replay buffer.
 Their Theorem~1 states that TD converges if its expected update has a negative-definite Jacobian, a condition they call the TD stability criterion \parencite[Sec.~3.1]{gallici2025pqn}. % src: Gallici et al. (2025), p. 5, Theorem 1; docs/checks/theorem_wording.md
 They then split this criterion into an off-policy term and a nonlinear term, and either can break it.
-LayerNorm \parencite{ba2016layernorm} rescales each layer's activations to zero mean and unit variance.
+LayerNorm \parencite{ba2016layernorm} normalizes a layer's activations using their mean and variance.
 For the network
 \begin{equation}
   Q(x) = w^{\top} \sigma_{\text{post}}\bigl(\mathrm{LayerNorm}(\sigma_{\text{pre}}(M x))\bigr),
@@ -27,7 +27,7 @@ Like Peng's Q($\lambda$) \parencite{peng1996qlambda}, these returns use no impor
 \Textcite{kozuno2021peng} prove that Peng's Q($\lambda$) still converges to an optimal policy, under the condition that the behavior policy slowly tracks a greedy policy. % src: Kozuno et al. (2021), abstract
 PQN keeps all three parts of the deadly triad \parencites[Sec.~11.3]{sutton2018rl}{lec11}: function approximation (a convolutional network), bootstrapping ($\lambda$-returns built on $\max_a Q$) and off-policy data.
 Its data are off-policy because the targets are greedy while actions are $\varepsilon$-greedy, and each batch is reused for several epochs while the network changes.
-Parallel environments make the data fresh, not on-policy; PQN relies on LayerNorm for stability.
+Parallel environments make the data fresh, not on-policy; PQN uses LayerNorm for stability, while the theoretical guarantee also requires $\ell_2$ regularization. % src: Gallici et al. (2025), p. 7 Theorem 2 and Eq. 9 (l2 term; "we suggest l2-regularisation should be used")
 The theorems also assume decaying step sizes and smooth activations, besides a wide layer and $\ell_2$ regularization. % src: Gallici et al. (2025), p. 3 Assumption 1, p. 4 Assumption 2, p. 6 Eq. 5; docs/checks/theorem_wording.md
 Our starter network has no $\ell_2$ term, a constant learning rate and ReLU activations, so our conclusions are empirical rather than guaranteed by the theorems. % src: runs/cand5m_pqn/ln_on/0/summary.json config.l2_final = 0.0; src/pqn_net.py (512-unit dense layer)
 \Cref{sec:lnplace} tests where LayerNorm is needed.

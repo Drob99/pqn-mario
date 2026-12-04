@@ -3,8 +3,9 @@
 Why: each curve in the report must be traceable to a CSV in git, and a late run should only mean running
 this script again. A condition whose CSVs are not exported yet is skipped with a warning. The check table
 compares every plotted run's final S with the reference values (step 08a), and any mismatch is an error.
-Style: colors and line styles from report/palette.md (via scripts/palette.py); sans font, no top/right spines,
-frameless legend below the panels.
+Style: colors, line styles, markers and legend labels from report/palette.md (via scripts/palette.py); black
+text, sans font at 8 pt (the figures are printed at their real width), no top/right spines, frameless legend
+below the panels. Every curve differs from the others in its panel by line style and marker, not only color.
 Run: PYTHONPATH="starter:." python scripts/make_figures.py
 """
 import csv
@@ -17,9 +18,9 @@ matplotlib.use('Agg')  # headless: no window, files only
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import font_manager
-from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter, ScalarFormatter
+from matplotlib.ticker import LogLocator, NullFormatter, ScalarFormatter
 
-from scripts.palette import LINESTYLE, PALETTE, STYLE
+from scripts.palette import HATCH, PALETTE, RANDOM_STYLE, STYLE
 
 REPO = Path(__file__).resolve().parents[1]
 CM = 1 / 2.54  # inches per cm
@@ -129,17 +130,19 @@ def setup_style() -> None:
     print('font used:', Path(font_manager.findfont(font_manager.FontProperties(family=['sans-serif']))).name)
 
 
-def plot_band(ax, x, per_seed: list, cond: str) -> None:
-    """Mean line (markers every 5th window) and min-max band over seeds."""
-    label, color, ls, marker = STYLE[cond]
+def plot_band(ax, x, per_seed: list, cond: str, label: str | None = None, first_marker: int = 0) -> None:
+    """Mean line (markers every 5th window, from `first_marker`) and min-max band over seeds. `label` overrides
+    the palette label; staggering `first_marker` keeps the markers of overlapping curves apart."""
+    default_label, color, ls, marker = STYLE[cond]
+    label = label or default_label
     mean, lo, hi = band(per_seed)
     ax.fill_between(x, lo, hi, color=color, alpha=0.18, linewidth=0)
-    ax.plot(x, mean, color=color, ls=ls, marker=marker, markevery=5, label=label)
+    ax.plot(x, mean, color=color, ls=ls, marker=marker, markevery=(first_marker, 5), label=label)
 
 
 def pending(ax, what: str) -> None:
     ax.set_axis_off()
-    ax.text(0.5, 0.5, f'data pending:\n{what}', ha='center', va='center', color=PALETTE['WarmGrey'],
+    ax.text(0.5, 0.5, f'data pending:\n{what}', ha='center', va='center', color=PALETTE['LightGrey'],
             transform=ax.transAxes)
 
 
@@ -147,21 +150,28 @@ def curves_S(ax, data: dict, conds: tuple) -> None:
     for c in conds:
         if data.get(c):
             plot_band(ax, centres() / 1e6, [windowed_S(r['episodes']) for r in data[c]], c)
-    ax.set(xlabel='environment steps (millions)', ylabel='stages cleared per episode')
+    ax.set(xlabel='environment steps (millions)', ylabel='stages cleared\nper episode')
 
 
-def legend_below(fig, axes) -> None:
-    """One frameless legend under all panels (handles collected once per label)."""
-    handles = {l: h for ax in axes for h, l in zip(*ax.get_legend_handles_labels())}
+def legend_below(fig, axes, ncol: int | None) -> None:
+    """One frameless legend under all panels; `ncol` None = one row. A label drawn in several panels keeps its
+    first handle, so Fig. 1's legend shows the curve of panel (a), not the error bar of panel (b)."""
+    handles = {}
+    for ax in axes:
+        for h, l in zip(*ax.get_legend_handles_labels()):
+            handles.setdefault(l, h)
     if handles:
-        fig.legend(handles.values(), handles.keys(), loc='lower center', ncol=len(handles), borderaxespad=0.2)
+        fig.legend(handles.values(), handles.keys(), loc='lower center', ncol=ncol or len(handles),
+                   borderaxespad=0.2, columnspacing=1.5)
 
 
-def save(fig, axes, name: str, fig_dir: Path, preview_dir: Path) -> None:
+def save(fig, axes, name: str, fig_dir: Path, preview_dir: Path, ncol: int | None = None,
+         legend_space: float = 0.1) -> None:
+    """Panel letters, the legend below (in the bottom `legend_space` of the figure), then PDF + PNG preview."""
     for ax, letter in zip(axes, 'abc'):  # panel letter above the left spine, clear of the y label
         ax.set_title(f'({letter})', loc='left', fontweight='bold', fontsize=CFG.font_pt, pad=3)
-    legend_below(fig, axes)
-    fig.tight_layout(rect=(0, 0.1, 1, 1), pad=0.4)
+    legend_below(fig, axes, ncol)
+    fig.tight_layout(rect=(0, legend_space, 1, 1), pad=0.4)
     fig_dir.mkdir(parents=True, exist_ok=True), preview_dir.mkdir(parents=True, exist_ok=True)
     # No CreationDate: matplotlib stamps the build time into each PDF, so a rebuild from the same data would
     # otherwise differ in bytes (step 14: committed figures must rebuild byte-identically).
@@ -200,9 +210,8 @@ def heldout_panel(ax, summary_csv: Path) -> None:
                         capsize=2, label=label)
         else:
             plot_band(ax, steps / 1e6, per_seed, c)
-    ax.axhline(random, color=PALETTE['Slate'], lw=0.8, label='random policy')
-    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f'{v:g}M'))
-    ax.set(xlabel='Environment steps', ylabel='Max x-position on 2-1')
+    ax.axhline(random, **RANDOM_STYLE, label='random policy')
+    ax.set(xlabel='environment steps (millions)', ylabel='max x-position on 2-1 (pixels)')
 
 
 def fig1(data: dict, fig_dir: Path, preview_dir: Path, heldout: Path = HELDOUT) -> None:
@@ -232,31 +241,32 @@ def fig3(data: dict, fig_dir: Path, preview_dir: Path) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(CFG.width_cm * CM, 5.0 * CM))
     lams = [c for c in LAMBDA if data.get(c)]
     xs, means = [LAMBDA[c] for c in lams], [np.mean([final_S(r['episodes']) for r in data[c]]) for c in lams]
-    axes[0].plot(xs, means, color=PALETTE['Ochre'], ls=LINESTYLE['variations'], marker='o',
-                 label=r'$\lambda$ sweep, mean')
+    _, sweep_color, sweep_ls, _ = STYLE['pqn_lambda0']  # all lambda arms share Gold, dash-dot
+    axes[0].plot(xs, means, color=sweep_color, ls=sweep_ls, marker='D', label=r'PQN, $\lambda$ sweep (mean of 3 seeds)')
     for c, x in zip(lams, xs):
         seeds = [final_S(r['episodes']) for r in data[c]]
         axes[0].scatter([x] * len(seeds), seeds, s=8, color=STYLE[c][1], alpha=0.5, linewidths=0, zorder=3)
     if 'pqn' in lams:  # the method's lambda, highlighted
-        axes[0].plot([0.65], [means[lams.index('pqn')]], marker='o', ms=7, mfc='none', color=STYLE['pqn'][1])
-    axes[0].set(xlabel=r'$\lambda$', ylabel='final stages cleared')
+        axes[0].plot([0.65], [means[lams.index('pqn')]], marker='o', ms=8, mfc='none', mew=1.2, ls='none',
+                     color=STYLE['pqn'][1], label=r'$\lambda$ = 0.65, PQN (method)')
+    axes[0].set(xlabel=r'$\lambda$', ylabel='final S\n(stages per episode)')
     order = [c for c in ('pqn_noln', 'pqn_ln_conv', 'pqn_ln_dense', 'pqn') if data.get(c)]
-    names = {'pqn_noln': 'none', 'pqn_ln_conv': 'conv', 'pqn_ln_dense': 'dense', 'pqn': 'all'}
+    names = {'pqn_noln': 'none', 'pqn_ln_conv': 'conv.\nonly', 'pqn_ln_dense': 'dense\nonly', 'pqn': 'all\n(PQN)'}
     for i, c in enumerate(order):
         seeds = [final_S(r['episodes']) for r in data[c]]
-        axes[1].bar(i, np.mean(seeds), color=STYLE[c][1], edgecolor=PALETTE['Ink'], linewidth=0.8,
-                    hatch='//' if c == 'pqn_ln_conv' else None)
+        axes[1].bar(i, np.mean(seeds), color=STYLE[c][1], edgecolor=PALETTE['Ink'], linewidth=0.8, hatch=HATCH[c])
         axes[1].scatter([i] * len(seeds), seeds, s=8, color=PALETTE['Ink'], zorder=3)
     axes[1].set(xticks=range(len(order)), xticklabels=[names[c] for c in order], xlabel='LayerNorm placement',
-                ylabel='final stages cleared')
+                ylabel='final S\n(stages per episode)')
     epochs = [c for c in ('pqn_epochs2', 'pqn_epochs4', 'pqn') if data.get(c)]
     if epochs == ['pqn']:
         pending(axes[2], 'E = 2, 4 runs (var_epochs export)')
-    for c in epochs if epochs != ['pqn'] else []:
+    for i, c in enumerate(epochs if epochs != ['pqn'] else []):
         hours = np.mean([window_hours(r['updates']) for r in data[c]], axis=0)  # x: mean over seeds
-        plot_band(axes[2], hours, [windowed_S(r['episodes']) for r in data[c]], c)
-        axes[2].set(xlabel='wall-clock hours', ylabel='stages cleared per episode')
-    save(fig, axes, 'fig3_variations', fig_dir, preview_dir)
+        label = 'PQN (method), E = 8 epochs' if c == 'pqn' else None
+        plot_band(axes[2], hours, [windowed_S(r['episodes']) for r in data[c]], c, label, first_marker=2 * i)
+        axes[2].set(xlabel='wall-clock time (hours)', ylabel='S\n(stages per episode)')
+    save(fig, axes, 'fig3_variations', fig_dir, preview_dir, ncol=3, legend_space=0.2)
 
 
 def check_table(data: dict, reference: dict) -> None:

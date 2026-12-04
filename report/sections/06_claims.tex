@@ -3,31 +3,31 @@
 \section{Claims vs.\ reality}\label{sec:claims}
 
 We compared five claims of the paper with our own measurements (\cref{tab:claims}).
-Three held in direction, one held in part, and one could not be tested.
+Three empirical findings held in direction. Our experiments did not directly test the two theoretical claims.
 
 PQN was also faster in our setting, but by much less.
 The paper gives a speedup of up to fifty times, while ours was $7.6$ times. % src: = mean[results/run_hardware.csv condition=pqn env_steps_per_s] / mean[results/run_hardware.csv condition=ddqn env_steps_per_s]
-The paper credits its speed to environments that run on the GPU \parencite[Sec.~2.3]{gallici2025pqn}, but the Mario emulator runs on the CPU.
+The paper credits vectorized environments and fewer gradient updates for its speed \parencite[Sec.~2.3 and 5.2]{gallici2025pqn}, but the Mario emulator runs on the CPU.
 Our gain therefore likely comes from parallel environments on more CPU cores and from fewer gradient steps per environment step.
 
 PQN also beat Double DQN after the same number of environment steps (\cref{sec:results}).
 The $\lambda$ claim mostly held: $\lambda = 0.65$ beat four of the five other values, and our rule could not separate it from 0.5 (\cref{sec:lambda}). % src: runs/var_lambda/*/0/summary.json config.lam; runs/cand5m_pqn/ln_on/0/summary.json config.lam; results/analysis/criteria.csv comparison=expB_lambda* verdict
 
 \begin{claimbox}[title={Claim vs.\ reality: LayerNorm and divergence}]
-\textbf{Claim.} Without LayerNorm, TD learning without a target network can diverge \parencite[Sec.~3.2]{gallici2025pqn}.
+\textbf{Claim.} The paper shows that LayerNorm improves performance and can help stabilize TD learning \parencite[Sec.~3.2, 5.1 and 5.5]{gallici2025pqn}.
 \textbf{Reality.} No run without LayerNorm diverged, and its largest $|Q|$ was close to that of PQN (\cref{sec:ablation}). LayerNorm still raised the clear share from 0.81 to 0.94. % src: results/analysis/criteria.csv comparison=ablation_ln S_ref_mean S_arm_mean
-In Mario, LayerNorm helped learning, and we saw no divergence for it to prevent.
+In Mario, LayerNorm improved learning, but neither condition diverged.
 \end{claimbox}
 
-Our runs do not contradict this claim, which says only that TD can diverge.
+This does not contradict the paper, because its divergence test used Baird's deliberately unstable example.
 The paper shows divergence on Baird's counterexample, a problem built to make TD diverge \parencite[Sec.~5.1]{gallici2025pqn}.
 Our setup, with Adam, scaled rewards and 16 environments, is likely stable even without LayerNorm. % src: runs/cand5m_pqn/ln_off/0/summary.json config.reward_scale config.num_envs
 This suggests that, in our setting, LayerNorm mattered more for learning than for stability.
 
-The final-layer claim held only in part.
-The paper's analysis says that, in wide LayerNorm networks, only the final-layer weights affect whether TD is stable \parencite[Sec.~3.2]{gallici2025pqn}.
-In our runs, LayerNorm on the dense layer alone recovered a partial gain, and on the convolutional layers alone almost none (\cref{sec:lnplace}).
-No arm diverged, so this result is about performance and does not test the theory.
+The paper's final-layer analysis motivated our placement experiment, but the two are not the same test.
+The paper studies the output weights and TD stability \parencite[Sec.~3.2]{gallici2025pqn}.
+We studied where to place LayerNorm and measured performance (\cref{sec:lnplace}).
+Our result therefore neither confirms nor rejects the theory.
 
 \begin{table}[htbp]
   \centering

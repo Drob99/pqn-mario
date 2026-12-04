@@ -17,7 +17,7 @@ Claim (paper section) & Ours (evidence) & Why it differs \\
 % If the gpu column differs between PQN and DDQN rows, say so in this row. Not ddqn_ref (1M), not the step02a benchmark.
 1. Up to $50\times$ faster than DQN (abstract; Sec.~2.3) & % src: given 50 (paper abstract: "up to 50x faster than traditional DQN")
 $7.6\times$ faster ($6.6$--$8.3\times$ across seeds): 963 vs.\ 127 environment steps per second & % src: = mean[results/run_hardware.csv condition=pqn env_steps_per_s] / mean[results/run_hardware.csv condition=ddqn env_steps_per_s]; = min[results/run_hardware.csv condition=pqn env_steps_per_s] / max[results/run_hardware.csv condition=ddqn env_steps_per_s]; = max[results/run_hardware.csv condition=pqn env_steps_per_s] / min[results/run_hardware.csv condition=ddqn env_steps_per_s]; results/run_hardware.csv condition=pqn env_steps_per_s; results/run_hardware.csv condition=ddqn env_steps_per_s
-The paper credits its speed to environments vectorized on the GPU (Sec.~2.3). Mario's emulator runs on the CPU, with 16 environments on 12 cores, against 1 environment on 4 cores for DDQN. \\ % src: runs/cand5m_pqn/ln_on/0/summary.json config.num_envs cpus_allocated; runs/cand5m_ddqn/*/summary.json cpus_allocated; given 1 (the starter DDQN steps one environment, starter/train.py)
+The paper credits vectorized environments and fewer gradient updates (Sec.~2.3; Sec.~5.2). Mario's emulator runs on the CPU, with 16 environments on 12 cores, against 1 environment on 4 cores for DDQN. \\ % src: runs/cand5m_pqn/ln_on/0/summary.json config.num_envs cpus_allocated; runs/cand5m_ddqn/*/summary.json cpus_allocated; given 1 (the starter DDQN steps one environment, starter/train.py)
 % Step 12c: results/run_hardware.csv, mean(pqn)/mean(ddqn) = 963.4/126.8 = 7.60; min(pqn)/max(ddqn) = 6.62; max(pqn)/min(ddqn) = 8.28.
 % 2. Paper: §5.2, Atari: "surpasses ... Double-DQN and Prioritised DDQN in the same number of frames", with 780k vs 12.5M updates.
 % Ours (Omar, Q4, N3): evidence is the 5M result only (Fig. 1a). The 1M smoke failure (E=2, eps over 100k)
@@ -38,10 +38,10 @@ Holds at our 5M budget, far below Atari's, with our $\varepsilon$ schedule (\cre
 % Omar (N5): on Thursday the max|Q| numbers switch to results/analysis/diagnostics.csv, metric q_abs_max, for pqn and
 % pqn_noln; the values above come from runs/ and are not official.
 \hline
-3. Without LayerNorm, TD can diverge (Sec.~3.2; Sec.~5.1, Fig.~5a) &
+3. LayerNorm improves Atari performance and, with $\ell_2$ regularization, stabilizes Baird's counterexample (Sec.~5.1; Sec.~5.5; Fig.~5a) & % src: Gallici et al. (2025), p. 9 Sec. 5.1 and Fig. 5a (LayerNorm + l2 on Baird), p. 10 Sec. 5.5 and Fig. 6a (LayerNorm, Atari-10)
 LayerNorm helps learning ($S = 1.26$ vs.\ $0.86$, \cref{fig:ablation}a), but no run diverged without it. The largest $|Q|$ stayed between 1{,}361 and 1{,}465 in all 6 runs & % src: results/analysis/criteria.csv comparison=ablation_ln_S S_arm_mean S_ref_mean; results/analysis/diagnostics.csv condition=pqn source=train_log metric=q_abs_max value; results/analysis/diagnostics.csv condition=pqn_noln source=train_log metric=q_abs_max value; = count[results/analysis/diagnostics.csv condition=pqn source=train_log metric=q_abs_max value] + count[results/analysis/diagnostics.csv condition=pqn_noln source=train_log metric=q_abs_max value]
 % Step 12c: results/analysis/diagnostics.csv train_log q_abs_max, pqn 1361-1437, pqn_noln 1420-1465; nonfinite_updates = 0.
-Fig.~5a is Baird's counterexample, built to diverge. Mario with Adam, scaled rewards and a 5M budget likely stays in a stable regime. \\ % src: runs/cand5m_pqn/*/*/summary.json total_env_steps
+Our Mario runs did not diverge, but the paper does not claim that every task without LayerNorm must diverge. \\ % src: runs/cand5m_pqn/*/*/summary.json total_env_steps
 % 6. Paper: §5.5 "Varying lambda", Fig. 6c, Atari-10: "lambda = 0.65 performs the best by a significant margin".
 % Ours: Abdou's criteria.csv (pending; branch abdou/lambda-sweep has lambda_sweep_verdicts.csv, not yet merged).
 \hline
@@ -52,9 +52,9 @@ The value carries over from Atari to Mario, but our rule could not separate it f
 % 7. Wording from Omar (Q14); Selim matches §7.2 to it. Verdict: pre-registered f thresholds on the official var_lnplace
 % runs, from criteria.csv (Thursday). "No arm diverged": check nonfinite_updates in diagnostics.csv before submission.
 \hline
-5. In a wide enough LayerNorm network, only the final output weights affect the remaining TD instability, which $\ell_2$ regularization controls \parencite[Sec.~3.2]{gallici2025pqn}. The paper reports no ablation with LayerNorm on the last hidden layer alone &
+5. In a wide LayerNorm network, the paper's remaining stability term comes from the final output weights (Sec.~3.2) &
 LayerNorm on the last hidden (dense) layer alone recovered 65\% of the full gain; on the convolutional layers alone, 1\% (\cref{fig:variations}b) & % src: results/analysis/criteria.csv comparison=var2_gap_ln_dense gap_fraction_f; results/analysis/criteria.csv comparison=var2_gap_ln_conv gap_fraction_f
-A placement and performance result, not a direct test of Thm.~2: we used no $\ell_2$ term, cannot check the required width $k'$, and saw no divergence. \\
+Our test changed LayerNorm placement and measured performance, so it did not directly test this claim. \\
 % Step 12c: results/analysis/criteria.csv var2_gap_ln_dense f = 0.650991, var2_gap_ln_conv f = 0.009940.
 \bottomrule
 \end{tabular}

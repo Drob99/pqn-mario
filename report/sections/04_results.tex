@@ -14,7 +14,7 @@ Increasing DDQN's discount lowered its score, supporting our prediction that dis
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig1_results.pdf}
-  \caption{PQN vs.\ the DDQN baseline. (a) Stages cleared per training episode, per 100k-step window. (b) Max $x$-position on the held-out stage 2-1 at each saved checkpoint; DDQN with $\gamma = 0.99$ was evaluated at its final checkpoint only. Lines show the mean over 3 seeds and bands the min--max.}\label{fig:results} % src: scripts/make_figures.py /window: int = (100_000)/; runs/ddqn_g099/*/summary.json config.gamma
+  \caption{PQN vs.\ the DDQN baseline. (a) Stages cleared per training episode, per 100k-step window. (b) Max $x$-position on the held-out stage 2-1 at each saved checkpoint; DDQN with $\gamma = 0.99$ was evaluated at its final checkpoint only. Lines show the mean over 3 seeds and bands the min--max. PQN is solid with circles, DDQN dotted with triangles, DDQN with $\gamma = 0.99$ dashed with crosses, and the random policy thin dash-dot.}\label{fig:results} % src: scripts/make_figures.py /window: int = (100_000)/; runs/ddqn_g099/*/summary.json config.gamma
 \end{figure}
 
 PQN's advantage extended to the unseen stage 2-1.
@@ -33,7 +33,7 @@ PQN trained about eight times faster in wall-clock time, on different hardware a
 Its throughput was $963$ (864--1030) environment steps per second, versus $127$ (124--131) for DDQN. % src: results/run_hardware.csv condition=pqn env_steps_per_s; results/run_hardware.csv condition=ddqn env_steps_per_s
 The ratio of mean throughputs was $7.60$; the extreme-seed ratios ranged from $6.62$ to $8.28$. % src: = mean[results/run_hardware.csv condition=pqn env_steps_per_s] / mean[results/run_hardware.csv condition=ddqn env_steps_per_s]; = min[results/run_hardware.csv condition=pqn env_steps_per_s] / max[results/run_hardware.csv condition=ddqn env_steps_per_s]; = max[results/run_hardware.csv condition=pqn env_steps_per_s] / min[results/run_hardware.csv condition=ddqn env_steps_per_s]
 Both used V100 GPUs, but PQN ran 16 environments on 12 CPU cores while DDQN ran 1 on 4 cores. % src: results/run_hardware.csv condition=pqn gpu; runs/cand5m_pqn/ln_on/0/summary.json config.num_envs cpus_allocated; runs/cand5m_ddqn/*/summary.json cpus_allocated; given 1 (the starter DDQN steps one environment, starter/train.py)
-The paper credits GPU-vectorized environments for its speed \parencite[Sec.~2.3]{gallici2025pqn}; Mario's emulator cannot use them.
+The paper credits vectorized environments and fewer gradient updates for its speed \parencite[Sec.~2.3 and 5.2]{gallici2025pqn}; Mario's emulator runs on the CPU.
 
 We submitted the final checkpoint of the PQN seed with the highest training $S$, chosen by a rule fixed before any 2-1 episode. % src: docs/preregistration.md (a)
 Seed 1 had $S = 1.28$. % src: results/data/cand5m_pqn/ln_on/1/episodes.csv.gz env_steps>max-500000 stages_cleared (S of seed 1); given 1 (the seed folder runs/cand5m_pqn/ln_on/1, and submission/final.pt has the sha256 of its checkpoints/final.pt)

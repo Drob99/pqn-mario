@@ -9,7 +9,7 @@ Each arm changed one field, used 3 seeds at 5M steps, and followed the pre-regis
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig3_variations.pdf}
-  \caption{Design variations. (a) Final $S$ against $\lambda$; dots are seeds, and the circled point is PQN's $\lambda = 0.65$. (b) Final $S$ by LayerNorm placement; bars are means and dots seeds. (c) Stages cleared per training episode against wall-clock hours for $E = 2$, 4 and 8 update epochs; bands show the min--max over 3 seeds.}\label{fig:variations} % src: runs/cand5m_pqn/ln_on/0/summary.json config.lam; runs/var_epochs/*/*/summary.json config.num_epochs; runs/cand5m_pqn/ln_on/0/summary.json config.num_epochs
+  \caption{Design variations. (a) Final $S$ against $\lambda$: the dash-dot line with diamonds is the mean, dots are seeds, and the open circle is PQN's $\lambda = 0.65$. (b) Final $S$ by LayerNorm placement; bars (each with its own hatch) are means and dots seeds. (c) Stages cleared per training episode against wall-clock hours for $E = 2$ (dash-dot, triangles), 4 (dashed, diamonds) and 8 (PQN, solid, circles) update epochs; bands show the min--max over 3 seeds.}\label{fig:variations} % src: runs/cand5m_pqn/ln_on/0/summary.json config.lam; runs/var_epochs/*/*/summary.json config.num_epochs; runs/cand5m_pqn/ln_on/0/summary.json config.num_epochs
 \end{figure}
 
 \posmark{07a_lambda}\input{sections/07a_lambda}
