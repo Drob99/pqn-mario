@@ -37,8 +37,10 @@ OWNERS = {
     'Selim': [SECTIONS.format(s) for s in ('02_why_mario', '07_variations', '07b_lnplacement', '09_limitations')],
     'Ans': [SECTIONS.format(s) for s in ('06_claims', '07c_epochs')] + ['report/tables/claims.tex'],
 }
-WORD_CAPS = {'04_results': 393, '05_ablation': 272, '07a_lambda': 207, '02_why_mario': 155, '07_variations': 44,
-             '07b_lnplacement': 348, '09_limitations': 169, '06_claims': 316, '07c_epochs': 156}
+# The caps guard member revisions; the binding limit is 8 pages. Three caps are the integrated counts, which
+# include the paper-wording fixes in Sec. 4, 5 and 7.2.
+WORD_CAPS = {'04_results': 398, '05_ablation': 276, '07a_lambda': 207, '02_why_mario': 155, '07_variations': 44,
+             '07b_lnplacement': 350, '09_limitations': 169, '06_claims': 316, '07c_epochs': 156}
 NAME_KEYS = {'Muhammet': ('muhammet',), 'Abdou': ('abdou',), 'Selim': ('selim', 'salim'), 'Ans': ('ans',),
              'Omar': ('omar', 'drob99')}
 
