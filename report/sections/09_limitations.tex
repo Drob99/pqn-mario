@@ -1,14 +1,11 @@
 % Owner: Selim | Budget: 0.4 page | First full draft: Omar (step 12c). Every number has a "% src" comment.
 \section{Limitations and conclusions}\label{sec:limits}
 
-Our evidence has clear limits.
 Each condition had 3 seeds and 5M environment steps, far below the paper's Atari budget, limiting our ability to resolve small differences. % src: runs/cand5m_pqn/*/*/summary.json total_env_steps; runs/cand5m_ddqn/*/summary.json total_env_steps; runs/var_*/*/*/summary.json total_env_steps
 All verdicts use training stages, and held-out evidence covers only stage 2-1, which no agent cleared. % src: results/heldout/summary.csv completion_rate = 0.000
 We did not test the $\ell_2$ term assumed by Theorem~2, and our reward scaling departs from the paper's setting. % src: runs/*/summary.json config.l2_final = 0.0; config.reward_scale
-The speed comparison used different CPU-core allocations for the two methods.
-After the experiments reported here, we began testing schedules that change $\lambda$ during training; these runs are preliminary and are not part of this evaluation.
+The speed comparison used different CPU-core allocations.
 
-We draw three conclusions.
 First, PQN learned more than the starter's DDQN at the same budget, in about one eighth of the wall-clock time, and a larger discount did not close the gap (\cref{sec:results}). % src: results/run_hardware.csv (ratio 7.60); results/analysis/criteria.csv
 Second, LayerNorm improved learning, but we observed no divergence without it (\cref{sec:ablation,sec:claims}).
 Third, PQN's $\lambda = 0.65$ remained strong but was not uniquely best. % src: runs/cand5m_pqn/ln_on/0/summary.json config.lam; results/analysis/criteria.csv comparison=expB_lambda* verdict

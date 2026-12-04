@@ -4,7 +4,8 @@ We train an agent for the course's Super Mario Bros environment with PQN (Gallic
 Temporal Difference Learning"). PQN is Q-learning with no target network and no replay buffer; it uses LayerNorm,
 parallel environments and λ-returns instead. We compare it with the course's Double DQN baseline, trained from
 scratch with the same budget of 5M environment steps and 3 seeds. We also run three experiments: an ablation
-without LayerNorm, a λ sweep, and a test of where LayerNorm goes in the network. Training uses stage 1-1 onward;
+without LayerNorm, a λ sweep (plus, post hoc, one schedule that changes λ during training), and a test of
+where LayerNorm goes in the network. Training uses stage 1-1 onward;
 stage 2-1 is held out and is never used for training or tuning. The report is [`report/CS224_PQN_Mario_Report.pdf`](report/CS224_PQN_Mario_Report.pdf).
 
 ## Run the submission with the course's verify.py
@@ -87,6 +88,7 @@ sbatch slurm/var_lambda.sbatch        # lambda = 0                              
 sbatch slurm/var_lambda_sweep.sbatch  # lambda = 0.35, 0.5, 0.9, 1                      12 tasks
 sbatch slurm/var_lnplace.sbatch       # LayerNorm on the dense layer only / convs only  6 tasks
 sbatch slurm/var_epochs.sbatch        # E = 2 and E = 4 update epochs                   6 tasks
+sbatch slurm/lambda_decay.sbatch      # staged λ schedule 1 -> 0.65 -> 0 (post hoc)       3 tasks
 ```
 
 A short run by hand: `python scripts/train_pqn.py --name try --total-env-steps 2000`.
@@ -105,7 +107,8 @@ submission/   the submitted agent: agent.py, pqn_net.py, final.pt
 scripts/      entry points: training, evaluation, analysis, figures, report checks
 slurm/        sbatch scripts for Ibex, one per experiment (array tasks = seeds and conditions)
 tests/        unit tests for the analysis, figures, report checks and submission
-results/      training logs (results/data/), analysis tables, held-out results, figures
+results/      training logs (results/data/), analysis tables, held-out results, figures; exploratory/ holds
+              interactive plots of the λ-schedule runs that the report does not use
 runs/         one summary.json per run (logs and checkpoints are not in git)
 report/       the LaTeX report and its drafts (report/draft/)
 docs/         the development log: per-step walkthroughs and status reports, checks, plans, preregistration

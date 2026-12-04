@@ -3,7 +3,6 @@
 
 We changed $\lambda$ because we observed that the paper found $\lambda = 0.65$ best in its Atari-10 experiment \parencite[Sec.~5.5]{gallici2025pqn}, while Mario sometimes gives large, rare stage bonuses. % src: runs/cand5m_pqn/ln_on/0/summary.json config.lam; results/smoke/SUMMARY.md (stage bonus); given 10 (Atari-10, the paper's 10-game suite, Sec. 5.2 and 5.5)
 The $\lambda$-return mixes one-step and multi-step targets \parencite[Ch.~12]{sutton2018rl}. % src: Sutton and Barto (2018), Ch. 12
-It sets how far a stage bonus can spread in one update. % src: Sutton and Barto (2018), Ch. 12
 PQN computes it backward through each rollout, as in Peng's Q($\lambda$) \parencite{peng1996qlambda,kozuno2021peng}: % src: Gallici et al. (2025), Alg. 1; Peng and Williams (1996); Kozuno et al. (2021)
 \begin{equation}
   G^{\lambda}_t = r_t + \gamma \bigl[ \lambda\, G^{\lambda}_{t+1} + (1-\lambda) \max_{a} Q(s_{t+1}, a) \bigr].
@@ -18,3 +17,8 @@ By our rule, 0.65 beat $\lambda = 0$, 0.35, 0.9 and 1. At $\lambda = 0.5$, $S$ r
 The largest drop was at $\lambda = 1$, where seeds ranged from 0.37 to 0.65. % src: runs/var_lambda/*/0/summary.json config.lam; runs/cand5m_pqn/ln_on/0/summary.json config.lam; results/analysis/criteria.csv comparison=expB_lambda100 S_arm_min S_arm_max
 This suggests that full multi-step targets were noisy, while one-step targets spread the stage bonus too slowly.
 An independent rerun of $\lambda = 0.35$, 0.5, 0.9 and 1 on another machine reached the same four verdicts. % src: runs/var_lambda/*/0/summary.json config.lam; runs/cand5m_pqn/ln_on/0/summary.json config.lam; results/replication/abdou/results/analysis/lambda_sweep_verdicts.csv verdict
+
+We then changed $\lambda$ during training because we observed that both fixed extremes learned worse than 0.65 (post hoc, not pre-registered). % src: results/analysis/criteria.csv comparison=expB_lambda0 verdict; results/analysis/criteria.csv comparison=expB_lambda100 verdict; runs/cand5m_pqn/ln_on/0/summary.json config.lam; results/analysis/criteria.csv comparison=posthoc_lambda_staged prereg_section
+A staged schedule, lowering $\lambda$ from 1 to 0.65 early and to 0 near the end, reached $S = 1.01$ (0.99--1.04); 0.65 beat it by the same rule. % src: runs/lambda_schedules/staged/0/summary.json config.lam; runs/cand5m_pqn/ln_on/0/summary.json config.lam; given 0 (the schedule's last knot, scripts/train_pqn.py LAMBDA_DECAY_SCHEDULES); results/analysis/criteria.csv comparison=posthoc_lambda_staged S_arm_mean S_arm_min S_arm_max verdict
+Changing $\lambda$ moves $Q$'s target, so $Q$ may have to re-fit, and $\lambda$ near 0 gives more biased targets. % src: given 0 (lambda = 0, the one-step target)
+Unfinished ramps to a constant 0.65 are not included. % src: runs/cand5m_pqn/ln_on/0/summary.json config.lam

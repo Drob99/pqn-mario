@@ -14,6 +14,7 @@ $\lambda = 0.35$ & $S$ & 0.924 & 1.265 & $-0.340$ & 3/3 & yes & & B better \\ % 
 $\lambda = 0.5$  & $S$ & 1.183 & 1.265 & $-0.082$ & 2/3 & no  & & no difference \\ % src: results/analysis/criteria.csv comparison=expB_lambda050 S_arm_mean S_ref_mean mean_diff pairs_ordered n_seeds gap_fraction_f; runs/var_lambda/lam050/0/summary.json config.lam
 $\lambda = 0.9$  & $S$ & 1.180 & 1.265 & $-0.084$ & 3/3 & yes & & B better \\ % src: results/analysis/criteria.csv comparison=expB_lambda090 S_arm_mean S_ref_mean mean_diff pairs_ordered n_seeds gap_fraction_f; runs/var_lambda/lam090/0/summary.json config.lam
 $\lambda = 1$    & $S$ & 0.517 & 1.265 & $-0.748$ & 3/3 & yes & & B better \\ % src: results/analysis/criteria.csv comparison=expB_lambda100 S_arm_mean S_ref_mean mean_diff pairs_ordered n_seeds gap_fraction_f; runs/var_lambda/lam100/0/summary.json config.lam
+Staged $\lambda$ schedule (post hoc) & $S$ & 1.014 & 1.265 & $-0.251$ & 3/3 & yes & & B better \\ % src: results/analysis/criteria.csv comparison=posthoc_lambda_staged S_arm_mean S_ref_mean mean_diff pairs_ordered n_seeds gap_fraction_f; runs/cand5m_pqn/ln_on/0/summary.json config.lam
 \multicolumn{9}{@{}l}{\textit{Variation 2: LayerNorm placement (\cref{sec:lnplace}); B is PQN without LayerNorm}} \\ % src: given 2 (2 x 2 design, Sec. 7.2)
 Dense layer only & $S$ & 1.124 & 0.862 & $+0.262$ & 3/3 & yes & 0.65 & partial; A better \\ % src: results/analysis/criteria.csv comparison=var2_gap_ln_dense S_arm_mean S_ref_mean mean_diff gap_fraction_f; results/analysis/criteria.csv comparison=var2_08a_ln_dense pairs_ordered n_seeds
 Convolutional layers only & $S$ & 0.866 & 0.862 & $+0.004$ & & & 0.01 & no gain \\ % src: results/analysis/criteria.csv comparison=var2_gap_ln_conv S_arm_mean S_ref_mean mean_diff pairs_ordered n_seeds gap_fraction_f
@@ -27,4 +28,4 @@ DDQN with $\gamma = 0.99$ vs.\ PQN & $S$ & 0.728 & 1.265 & $-0.537$ & & & & no v
 
 \smallskip\small\textit{Note.} Means over 3 seeds. (a): seed pairs ordered in the direction of $\Delta$. (b): $|\Delta|$
 exceeds the larger min--max range of the two arms. A verdict needs both. $f$: share of the full LayerNorm gain
-recovered (\cref{eq:gap}). Rules fixed before the runs.
+recovered (\cref{eq:gap}). Rules fixed before the runs; the post hoc row uses the same rule.

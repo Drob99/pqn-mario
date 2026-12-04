@@ -1855,3 +1855,13 @@ CPU validation job **57161520** passed. The runs write to
 **Analysis snapshots.** The chart sources in `results/` include the seed 0 and seed 1 TD-loss
 comparisons, the staged versus fixed λ = 0.65 clearance curves, and the all-seed comparison with
 live follow-up endpoints at 22:11 Riyadh time on December 4. The final score charts use completed runs.
+
+## step16c — λ-schedule work merged, data freeze 2 (4c25b89), report v1.1 (2026-12-04, 23:03-)
+
+- muhammet/changing-lambda merged (PR #35) after proofs: λ-returns bit-identical for constant λ, a short CPU run
+  gives identical weights vs. v1.0-submission, exports byte-identical, submission/ unchanged, tests pass.
+- INCLUDED: staged schedule (3/3 seeds, 5,000,192 steps, post hoc). NOT INCLUDED: linear/cosine/normal ramps to
+  0.65 (still running), linear/cosine decay to 0 (never submitted). final.pt not verified (no read access).
+- criteria.csv `posthoc_lambda_staged`: S 1.014 (0.988–1.035) vs. 1.265; 0.65 beats the staged schedule.
+- Report: Sec. 7.1 paragraph, Table 3 row, Fig. 3a line; cuts listed in docs/checks/report_changes_16c.md; 8.00
+  pages. Tag v1.1-submission; v1.0-submission unchanged.
