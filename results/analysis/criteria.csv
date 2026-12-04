@@ -13,3 +13,4 @@ expB_lambda100,pqn_lambda100,pqn,3,0.516722,0.368317,0.648417,1.264576,1.240444,
 expC_epochs2,pqn_epochs2,pqn,3,1.295476,1.256281,1.315453,1.264576,1.240444,1.282636,0.030900,3,True,False,,no difference by our criterion,§g,S
 expC_epochs4,pqn_epochs4,pqn,3,1.188123,1.096471,1.240858,1.264576,1.240444,1.282636,-0.076453,3,True,False,,no difference by our criterion,§g,S
 suppl_ddqn_g099,ddqn_g099,pqn,3,0.727804,0.696721,0.786603,1.264576,1.240444,1.282636,-0.536772,,,,,"descriptive, no verdict",§k,S
+posthoc_lambda_staged,pqn_lambda_staged,pqn,3,1.013549,0.987764,1.035359,1.264576,1.240444,1.282636,-0.251027,3,True,True,,0.65 beats the staged λ schedule,post hoc (not pre-registered),S

@@ -56,6 +56,9 @@ COMPARISONS = [
     *[(f'expC_epochs{e}', f'pqn_epochs{e}', 'pqn', 'two_sided', '§g', 'S',
        (f'E={e} beats E=8', f'E=8 beats E={e}', 'no difference by our criterion')) for e in (2, 4)],
     ('suppl_ddqn_g099', 'ddqn_g099', 'pqn', 'descriptive', '§k', 'S', None),
+    # Added after the data freeze, so it is labelled post hoc; it uses the same two-sided rule as §f.
+    ('posthoc_lambda_staged', 'pqn_lambda_staged', 'pqn', 'two_sided', 'post hoc (not pre-registered)', 'S',
+     ('staged λ schedule beats 0.65', '0.65 beats the staged λ schedule', 'no difference by our criterion')),
 ]
 
 

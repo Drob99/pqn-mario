@@ -41,7 +41,8 @@ PATHS = {'pqn': 'cand5m_pqn/ln_on', 'pqn_noln': 'cand5m_pqn/ln_off', 'ddqn': 'ca
          'pqn_lambda0': 'var_lambda/lam0', 'pqn_lambda035': 'var_lambda/lam035', 'pqn_lambda050': 'var_lambda/lam050',
          'pqn_lambda090': 'var_lambda/lam090', 'pqn_lambda100': 'var_lambda/lam100',
          'pqn_ln_conv': 'var_lnplace/ln_conv', 'pqn_ln_dense': 'var_lnplace/ln_dense',
-         'pqn_epochs2': 'var_epochs/e2', 'pqn_epochs4': 'var_epochs/e4'}
+         'pqn_epochs2': 'var_epochs/e2', 'pqn_epochs4': 'var_epochs/e4',
+         'pqn_lambda_staged': 'lambda_schedules/staged'}
 # Fig. 1a: ddqn_g099 (gamma = 0.99) sits next to ddqn to check whether gamma alone explains the gap.
 FIG1A = ('pqn', 'ddqn', 'ddqn_g099')
 FIG1B = FIG1A  # Fig. 1b: the same three conditions on held-out 2-1 (results/heldout/summary.csv)
@@ -246,6 +247,10 @@ def fig3(data: dict, fig_dir: Path, preview_dir: Path) -> None:
     if 'pqn' in lams:  # the method's lambda, highlighted
         axes[0].plot([0.65], [means[lams.index('pqn')]], marker='o', ms=8, mfc='none', mew=1.2, ls='none',
                      color=STYLE['pqn'][1], label=r'$\lambda$ = 0.65, PQN (method)')
+    if data.get('pqn_lambda_staged'):  # a schedule has no single lambda, so its mean S is a horizontal line
+        label, color, ls, _ = STYLE['pqn_lambda_staged']
+        axes[0].axhline(np.mean([final_S(r['episodes']) for r in data['pqn_lambda_staged']]), color=color, ls=ls,
+                        lw=1.2, label=label)
     axes[0].set(xlabel=r'$\lambda$', ylabel='final S\n(stages per episode)')
     order = [c for c in ('pqn_noln', 'pqn_ln_conv', 'pqn_ln_dense', 'pqn') if data.get(c)]
     names = {'pqn_noln': 'none', 'pqn_ln_conv': 'conv.\nonly', 'pqn_ln_dense': 'dense\nonly', 'pqn': 'all\n(PQN)'}

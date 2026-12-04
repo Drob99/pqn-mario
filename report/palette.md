@@ -38,13 +38,15 @@ a marker, so each curve can be told apart in grayscale. Legends use the label co
 | `pqn_ln_dense` | PQN, LayerNorm in dense layer only | Purple | dash-dot | P |
 | `pqn_epochs2` | PQN, E = 2 epochs | Orange | dash-dot | v |
 | `pqn_epochs4` | PQN, E = 4 epochs | Blue | dashed | D |
+| `pqn_lambda_staged` | PQN, λ schedule 1 → 0.65 → 0 | Gold | dotted | * |
 
 ## Where each figure draws them
 
 - Fig. 1a: `pqn` (solid, o), `ddqn` (dotted, ^), `ddqn_g099` (dashed, x).
 - Fig. 1b: the same three, plus the random policy as a thin black dash-dot line without markers.
 - Fig. 2: `pqn` (solid, o), `pqn_noln` (dashed, s).
-- Fig. 3a: one λ-sweep curve (Gold, dash-dot, diamonds) and a large open circle at PQN's λ = 0.65.
+- Fig. 3a: one λ-sweep curve (Gold, dash-dot, diamonds), a large open circle at PQN's λ = 0.65, and the staged
+  λ schedule's mean S as a horizontal Gold dotted line (a schedule has no single λ; the marker is unused).
 - Fig. 3b: bars, each with its own hatch: none = dots, conv. only = `//`, dense only = `\\`, all layers = plain.
 - Fig. 3c: `pqn` relabelled "PQN (method), E = 8 epochs" (solid, o), `pqn_epochs2` (dash-dot, v),
   `pqn_epochs4` (dashed, D).
