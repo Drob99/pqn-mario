@@ -12,6 +12,7 @@ Runs log to runs/<experiment>/<name>/<seed>/.
   python scripts/train_pqn.py --grid var_lambda --array-index 0 --experiment var_lambda --total-env-steps 5000000  # 08c
   python scripts/train_pqn.py --grid lambda_sweep --array-index 0 --experiment var_lambda --total-env-steps 5000000  # 09b B
   python scripts/train_pqn.py --grid lambda_decay --array-index 0 --experiment lambda_decay --total-env-steps 5000000
+  python scripts/train_pqn.py --grid lambda_hold --array-index 0 --experiment lambda_hold --total-env-steps 5000000
   python scripts/train_pqn.py --grid var_epochs --array-index 0 --experiment var_epochs --total-env-steps 5000000  # 09b C
   python scripts/train_pqn.py --print-grid             # show all tasks
   python scripts/train_pqn.py --name x --no-layernorm --total-env-steps 2000   # a custom run
@@ -72,11 +73,18 @@ LAMBDA_DECAY_SCHEDULES = {
 }
 LAMBDA_DECAY_GRID = [{'name': name, **CONFIGS['pqn_mario'], 'lam': 1.0, **schedule, 'seed': seed}
                      for name, schedule in LAMBDA_DECAY_SCHEDULES.items() for seed in (0, 1, 2)]
+LAMBDA_HOLD_SCHEDULES = {
+    'linear': {'lam_schedule': ((1_000_000, 0.65),)},
+    'cosine': {'lam_schedule': ((1_000_000, 0.65),), 'lam_interpolation': 'cosine'},
+    'normal': {'lam_normal': (0.65, 0.25, 0.02, 1_000_000)},
+}
+LAMBDA_HOLD_GRID = [{'name': name, **CONFIGS['pqn_mario'], 'lam': 1.0, **schedule, 'seed': seed}
+                    for name, schedule in LAMBDA_HOLD_SCHEDULES.items() for seed in (0, 1, 2)]
 # Experiment C: epochs 2 first (§i tier 1), then 4; 3 seeds each.
 VAR_EPOCHS_GRID = [{'name': f'e{e}', **CONFIGS[f'pqn_epochs{e}'], 'seed': seed} for e in (2, 4) for seed in (0, 1, 2)]
 GRIDS = {'smoke': SMOKE_GRID, 'diag': DIAG_GRID, 'mario': MARIO_GRID, 'stress': STRESS_GRID, 'cand5m': CAND5M_GRID,
          'var_lambda': VAR_LAMBDA_GRID, 'lambda_sweep': LAMBDA_SWEEP_GRID, 'lambda_decay': LAMBDA_DECAY_GRID,
-         'var_epochs': VAR_EPOCHS_GRID}
+         'lambda_hold': LAMBDA_HOLD_GRID, 'var_epochs': VAR_EPOCHS_GRID}
 
 
 def parse_args() -> argparse.Namespace:

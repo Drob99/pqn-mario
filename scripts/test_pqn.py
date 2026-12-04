@@ -6,14 +6,16 @@ Run: source scripts/env.sh && python scripts/test_pqn.py
 """
 import csv
 import math
+import random
+import statistics
 
 import gymnasium as gym
 import numpy as np
 import torch
 
 from ddqn import MarioQNet
-from src.pqn import (PQNAgent, PQNConfig, epsilon, lambda_at_step, lambda_returns, load_checkpoint, save_checkpoint,
-                     train_pqn, transition_flags)
+from src.pqn import (PQNAgent, PQNConfig, epsilon, lambda_at_step, lambda_returns, load_checkpoint, rollout_lambda,
+                     save_checkpoint, train_pqn, transition_flags)
 from src.pqn_net import ChannelLayerNorm, build_pqn_net
 from src.runinfo import REPO_ROOT
 from src.vec_env import HeldOutGuard
@@ -76,6 +78,31 @@ def test_lambda_decay_grid() -> None:
         args.total_env_steps = 1_000_000
         short = config_from_args(args)
         assert [lambda_at_step(step, short) for step in steps] == [lambda_at_step(step, cfg) for step in steps]
+
+
+def test_lambda_hold_grid() -> None:
+    from scripts.train_pqn import LAMBDA_HOLD_GRID
+
+    names = ('linear', 'cosine', 'normal')
+    assert [(run['name'], run['seed']) for run in LAMBDA_HOLD_GRID] == [
+        (name, seed) for name in names for seed in (0, 1, 2)]
+    linear, cosine, normal = [PQNConfig(**{k: v for k, v in LAMBDA_HOLD_GRID[i].items() if k != 'name'})
+                              for i in (0, 3, 6)]
+    steps = (0, 250_000, 500_000, 750_000, 1_000_000, 5_000_000)
+    for cfg, expected in ((linear, (1, 0.9125, 0.825, 0.7375, 0.65, 0.65)),
+                          (cosine, (1, 0.9487436867, 0.825, 0.7012563133, 0.65, 0.65))):
+        rng = random.Random(0)
+        assert all(math.isclose(rollout_lambda(step, cfg, rng), value) for step, value in zip(steps, expected))
+
+    rng = random.Random(0)
+    assert rollout_lambda(0, normal, rng) == 1.0
+    early = [rollout_lambda(512, normal, rng) for _ in range(2048)]
+    late = [rollout_lambda(1_000_000, normal, rng) for _ in early]
+    assert all(0.30 <= value <= 1.0 for value in early + late)
+    assert all(abs(statistics.mean(values) - 0.65) < 0.01 for values in (early, late))
+    assert statistics.stdev(early) > 0.1 and 0.015 < statistics.stdev(late) < 0.025
+    assert rollout_lambda(512, normal, random.Random(0)) == early[0]
+    assert rollout_lambda(1_000_000, normal, random.Random(0)) == rollout_lambda(5_000_000, normal, random.Random(0))
 
 
 def test_networks() -> None:
@@ -188,6 +215,19 @@ def test_no_clipping_and_nonfinite_stop() -> None:
     print(f"  lr=1e6, no clipping: stopped at {summary['stopped_nonfinite_at']} env steps")
 
 
+def test_short_normal_lambda() -> None:
+    cfg = PQNConfig(device='cpu', num_envs=4, num_epochs=1, total_steps=512, lam=1.0,
+                    lam_normal=(0.65, 0.25, 0.02, 256), experiment='test_pqn_normal_lambda')
+    summary = train_pqn(cfg)
+    run = REPO_ROOT / 'runs' / cfg.experiment / str(cfg.seed)
+    assert summary['total_env_steps'] == 512 and summary['stopped_nonfinite_at'] is None
+    with (run / 'updates.csv').open(newline='') as f:
+        values = [float(row['lambda']) for row in csv.DictReader(f)]
+    rng = random.Random(cfg.seed)
+    assert values == [rollout_lambda(step, cfg, rng) for step in range(0, 512, 128)]
+    assert load_checkpoint(run / 'checkpoints' / 'final.pt').cfg.lam_normal == cfg.lam_normal
+
+
 def test_budget_independence() -> None:
     """Step 07c: a run cut at step b must equal a run of budget b, so 250k snapshots of one 5M run can stand
     in for shorter budgets. That holds if nothing in training reads the total budget: epsilon and the lr."""
@@ -234,9 +274,9 @@ def test_variation_configs() -> None:
 
 
 if __name__ == '__main__':
-    for test in (test_lambda_hand_example, test_lambda_zero_is_one_step, test_lambda_decay_grid,
+    for test in (test_lambda_hand_example, test_lambda_zero_is_one_step, test_lambda_decay_grid, test_lambda_hold_grid,
                  test_networks, test_epsilon_and_update,
-                 test_guard_and_flags, test_short_runs_and_checkpoint,
+                 test_guard_and_flags, test_short_runs_and_checkpoint, test_short_normal_lambda,
                  test_no_clipping_and_nonfinite_stop, test_budget_independence, test_variation_configs):
         test()
         print('passed', test.__name__)

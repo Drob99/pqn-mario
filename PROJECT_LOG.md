@@ -1252,3 +1252,35 @@ two-sided criterion as the fixed-λ sweep. The winning setting must score higher
 pairs, and the difference in means must exceed the larger within-setting seed spread. A decline
 across the last 500k or a lower S in any staged seed weighs against switching from the baseline.
 Report the training curves, TD loss, Q magnitudes and any non-finite stops alongside S.
+
+**Submitted.** Ibex array **57140615** (tasks 0–2, one A100 per task, 3 h per task) was submitted
+on 2026-12-04 at 17:44 Riyadh time from the committed checkout `8b2ceaa` in
+`/ibex/user/annayem/pqn-lambda-decay.sFzZDY`. The CPU validation job **57140571** passed
+`scripts/test_pqn.py` before submission. Training outputs go to
+`runs/lambda_decay/57140615/staged/<seed>/` in that checkout.
+
+**Queue adjustment (2026-12-04).** Reduced the pending array's host memory request from 64 to
+16 GiB per task in place. The earlier 5M PQN runs peaked below 5 GiB in Slurm accounting, and
+two A100 nodes had roughly 17 GiB of available memory when checked. Seed 0 started on an A100 at
+18:12 Riyadh time and began logging updates.
+
+## Mario λ ramp to 0.65 (2026-12-04)
+
+Run each schedule from scratch on seeds 0–2 for 5M environment steps with the same Mario PQN
+settings and the 2-1 training guard. Each schedule gets its own Slurm array with one active
+seed at a time. Each task requests one GPU, 12 CPUs, 16 GiB of RAM and a 3 h limit.
+
+- Linear and cosine start at λ = 1, reach 0.65 at 1M environment steps, and hold there through 5M.
+- Normal starts at λ = 1 on the first rollout. Subsequent rollouts draw λ from a normal centered
+  at 0.65, truncated symmetrically to [0.30, 1.00]. The standard deviation before truncation falls
+  linearly from 0.25 to 0.02 by 1M steps and then stays at 0.02. The sampler has its own seeded
+  random stream.
+
+**Prediction.** Holding near 0.65 late in training should improve final stage clears over the
+previous staged schedule, which reached zero at 4.5M. We expect the two deterministic schedules
+to be closer to fixed λ = 0.65. The normal schedule tests whether small persistent variation
+around 0.65 changes that result. A similar or lower final score would weigh against the prediction.
+
+**Comparison.** Use the pre-registered last-500k measure of mean stages cleared per episode and
+matched seeds for the fixed λ = 0.65 and previous staged comparisons. Report the share clearing
+at least two stages alongside it. Check the logged λ values and non-finite stops for every run.
