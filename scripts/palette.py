@@ -1,34 +1,37 @@
-"""Colors and line styles of the report figures: one entry per condition id (docs/conditions.md).
+"""Colors, line styles, markers and legend labels of the report figures: one entry per condition id
+(docs/conditions.md).
 
 Why: every figure must draw a condition the same way, so the reader can follow `pqn` from Fig. 1 to Fig. 3.
-report/palette.md is the single source of truth (Omar, PR #2 review): the names, hex values and line styles
-below are copied from it, and tests/test_figures.py checks that they still match. Within a variation all arms
-share one color and the dash-dot line, so the marker tells the arms apart (and keeps them readable in
-grayscale).
+report/palette.md is the single source of truth (Omar, PR #2 review): the names, hex values, line styles and
+markers below are copied from it, and tests/test_figures.py checks that they still match. Step 15: each
+condition has its own line style and marker within a panel, so every curve can be told apart in grayscale.
 """
 
-# report/palette.md, "Name #RRGGBB use" lines.
+# report/palette.md, "Colors" section.
 PALETTE = {
-    'Ink': '#2E3440', 'Slate': '#4C6A92', 'Sage': '#7FA38A', 'DustyRose': '#C48B8B', 'WarmGrey': '#8C8C8C',
-    'Ochre': '#C9A66B', 'Plum': '#8E7BA6', 'Teal': '#6A9FA0', 'Sand': '#F5F1E8',
+    'Ink': '#000000', 'Green': '#1B7837', 'Red': '#B2182B', 'DarkGrey': '#404040', 'LightGrey': '#8C8C8C',
+    'Gold': '#B8860B', 'Purple': '#762A83', 'Orange': '#D95F02', 'Blue': '#2166AC',
 }
 
-# report/palette.md, "Line styles" section, as matplotlib line styles.
-LINESTYLE = {'method': '-', 'ablation': '--', 'baseline': ':', 'variations': '-.', 'supplementary': '--'}
-
-# condition id -> (label in legends, color, linestyle, marker)
+# condition id -> (label in legends, color, linestyle, marker); report/palette.md, "Conditions" table.
 STYLE = {
-    'pqn':           ('PQN (method)',           PALETTE['Sage'],      LINESTYLE['method'],     'o'),
-    'pqn_noln':      ('PQN without LayerNorm',  PALETTE['DustyRose'], LINESTYLE['ablation'],   's'),
-    'ddqn':          ('DDQN (baseline)',        PALETTE['WarmGrey'],  LINESTYLE['baseline'],   '^'),
-    'ddqn_g099':     (r'DDQN, $\gamma$ = 0.99', PALETTE['WarmGrey'],  LINESTYLE['supplementary'], 'x'),
-    'pqn_lambda0':   (r'$\lambda$ = 0',         PALETTE['Ochre'],     LINESTYLE['variations'], 'v'),
-    'pqn_lambda035': (r'$\lambda$ = 0.35',      PALETTE['Ochre'],     LINESTYLE['variations'], '<'),
-    'pqn_lambda050': (r'$\lambda$ = 0.5',       PALETTE['Ochre'],     LINESTYLE['variations'], '>'),
-    'pqn_lambda090': (r'$\lambda$ = 0.9',       PALETTE['Ochre'],     LINESTYLE['variations'], 'D'),
-    'pqn_lambda100': (r'$\lambda$ = 1',         PALETTE['Ochre'],     LINESTYLE['variations'], 'P'),
-    'pqn_ln_conv':   ('LN in convs only',       PALETTE['Plum'],      LINESTYLE['variations'], 'D'),
-    'pqn_ln_dense':  ('LN at dense layer only', PALETTE['Plum'],      LINESTYLE['variations'], 'P'),
-    'pqn_epochs2':   ('E = 2',                  PALETTE['Teal'],      LINESTYLE['variations'], 'o'),
-    'pqn_epochs4':   ('E = 4',                  PALETTE['Teal'],      LINESTYLE['variations'], 's'),
+    'pqn':           ('PQN (method)',                        PALETTE['Green'],     '-',  'o'),
+    'pqn_noln':      ('PQN without LayerNorm',               PALETTE['Red'],       '--', 's'),
+    'ddqn':          ('DDQN (baseline)',                     PALETTE['DarkGrey'],  ':',  '^'),
+    'ddqn_g099':     (r'DDQN, $\gamma$ = 0.99',              PALETTE['LightGrey'], '--', 'x'),
+    'pqn_lambda0':   (r'PQN, $\lambda$ = 0',                 PALETTE['Gold'],      '-.', 'v'),
+    'pqn_lambda035': (r'PQN, $\lambda$ = 0.35',              PALETTE['Gold'],      '-.', '<'),
+    'pqn_lambda050': (r'PQN, $\lambda$ = 0.5',               PALETTE['Gold'],      '-.', '>'),
+    'pqn_lambda090': (r'PQN, $\lambda$ = 0.9',               PALETTE['Gold'],      '-.', 'D'),
+    'pqn_lambda100': (r'PQN, $\lambda$ = 1',                 PALETTE['Gold'],      '-.', 'P'),
+    'pqn_ln_conv':   ('PQN, LayerNorm in conv. layers only', PALETTE['Purple'],    '-.', 'D'),
+    'pqn_ln_dense':  ('PQN, LayerNorm in dense layer only',  PALETTE['Purple'],    '-.', 'P'),
+    'pqn_epochs2':   ('PQN, E = 2 epochs',                   PALETTE['Orange'],    '-.', 'v'),
+    'pqn_epochs4':   ('PQN, E = 4 epochs',                   PALETTE['Blue'],      '--', 'D'),
 }
+
+# Fig. 1b's reference line (the random policy): thin, black, dash-dot, no marker.
+RANDOM_STYLE = {'color': PALETTE['Ink'], 'ls': '-.', 'lw': 0.8}
+
+# Fig. 3b: one hatch per LayerNorm-placement bar, so the bars differ in grayscale too.
+HATCH = {'pqn_noln': '..', 'pqn_ln_conv': '//', 'pqn_ln_dense': '\\\\', 'pqn': ''}

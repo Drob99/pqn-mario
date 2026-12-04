@@ -1,7 +1,8 @@
 % Owner: Selim | Budget: 0.55 page | First full draft: Omar (step 12c). Every number has a "% src" comment.
 \subsection{Where LayerNorm goes}\label{sec:lnplace}
 
-We changed LayerNorm placement because the ablation in \cref{sec:ablation} showed that it improved learning, while the paper's wide-network analysis points to the layer immediately before the output \parencite[Sec.~3.2]{gallici2025pqn}.
+We changed LayerNorm placement because the ablation in \cref{sec:ablation} showed that it improved learning, while the paper studies a model with LayerNorm immediately before the output \parencite[Sec.~3.2]{gallici2025pqn}.
+It does not prove that this is the best placement in a deep CNN.
 Our PQN has LayerNorm after its three convolutional layers and the dense layer (\cref{sec:impl}).
 To separate these locations, we added dense-only and convolution-only arms to the all-LayerNorm and no-LayerNorm conditions, completing a $2 \times 2$ design. % src: given 2 (2 x 2 design: LayerNorm on or off, on the dense and on the convolutional layers); runs/var_lnplace/*/0/summary.json config.placement
 For each arm we computed the gap fraction
@@ -11,7 +12,7 @@ For each arm we computed the gap fraction
 \end{equation}
 the share of the full LayerNorm gain recovered by that arm, with each $\bar S$ a mean over 3 seeds. % src: scripts/analyze_conditions.py (gap kind); results/analysis/criteria.csv n_seeds = 3
 Before the runs, we defined $f \ge 0.75$ as ``most of the gain'', $f \le 0.25$ as ``no gain'', and the interval between them as a partial gain. % src: scripts/analyze_conditions.py /f_most: float = ([\d.]+)/; scripts/analyze_conditions.py /f_none: float = ([\d.]+)/; docs/preregistration.md (c)
-We treated the stability analysis as a performance hypothesis, predicting most of the gain from the dense layer and none from the convolutional layers. % src: docs/preregistration.md (c); scripts/analyze_conditions.py f_most, f_none
+We used the analysis to motivate a performance hypothesis, predicting most of the gain from the dense layer and none from the convolutional layers. % src: docs/preregistration.md (c); scripts/analyze_conditions.py f_most, f_none
 
 Only the convolutional prediction held.
 As \cref{fig:variations}b shows, the dense-only arm reached $S = 1.12$ (1.09--1.19) and $f = 0.65$, which is a partial recovery rather than most of the gain. % src: results/analysis/criteria.csv comparison=var2_gap_ln_dense S_arm_mean S_arm_min S_arm_max gap_fraction_f
@@ -21,7 +22,6 @@ Its gain of 0.004 and the dense-only gain of 0.26 sum to less than the full gain
 We did not test an interaction, so this apparent non-additivity is only descriptive.
 An independent rerun reproduced both gap-fraction verdicts, although its dense-only arm did not pass the separate decision rule against no LayerNorm. % src: results/replication/selim/analysis/ln_placement_verdicts.csv gap_verdict, paired_verdict
 
-The activation diagnostic may explain the partial dense-only gain.
 We measured mean pre-normalization activation norms at the four candidate sites on one fixed batch of 256 frames from stages 1-1 and 1-2, collected by a uniform random policy. % src: scripts/build_diagnostics.py /^BATCH_SIZE, BATCH_LEVELS, BATCH_SEED, BATCH_EVERY = (\d+)/; results/analysis/diagnostics.csv source=final_ckpt metric=act_norm_mean value
 In the dense-only arm, the activation entering the dense LayerNorm had a norm of 435 (427--445), compared with 102 (93--109) in PQN. % src: results/analysis/diagnostics.csv condition=pqn_ln_dense metric=act_norm_mean layer=dense value; results/analysis/diagnostics.csv condition=pqn metric=act_norm_mean layer=dense value
 Thus, without normalized convolutional features, the dense LayerNorm received activations at roughly four times the scale.

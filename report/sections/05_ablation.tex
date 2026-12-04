@@ -3,7 +3,7 @@
 \section{Ablation: removing LayerNorm}\label{sec:ablation}
 
 We removed LayerNorm from PQN and kept the other settings.
-LayerNorm helps the paper justify dropping the target network \parencite[Sec.~3.2]{gallici2025pqn}.
+LayerNorm is part of the paper's reason for removing the target network \parencite[Sec.~3.2]{gallici2025pqn}; the theorem also requires $\ell_2$ regularization. % src: Gallici et al. (2025), p. 7 Theorem 2 and Eq. 9 (l2 term; "we suggest l2-regularisation should be used")
 We expected slower learning or divergent Q-values.
 
 We set the rule for calling ``A better than B'' before the runs.
@@ -20,7 +20,7 @@ $S$ began to separate in the second half of training, reaching 1.26 (1.24--1.28)
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig2_ablation.pdf}
-  \caption{PQN with and without LayerNorm. (a) Stages cleared per training episode. (b) Median gradient norm before clipping, per 100k-step window (log scale). Lines show the mean over 3 seeds and bands the min--max.}\label{fig:ablation} % src: scripts/make_figures.py /window: int = (100_000)/
+  \caption{PQN with and without LayerNorm. (a) Stages cleared per training episode. (b) Median gradient norm before clipping, per 100k-step window (log scale). Lines show the mean over 3 seeds and bands the min--max: PQN solid with circles, PQN without LayerNorm dashed with squares.}\label{fig:ablation} % src: scripts/make_figures.py /window: int = (100_000)/
 \end{figure}
 
 \begin{table}[htbp]

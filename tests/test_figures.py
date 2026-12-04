@@ -17,29 +17,22 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from scripts import make_figures as mf
-from scripts.palette import LINESTYLE, PALETTE, STYLE
+from scripts.palette import HATCH, PALETTE, STYLE
 
 MPL_LINESTYLE = {'solid': '-', 'dashed': '--', 'dotted': ':', 'dash-dot': '-.'}
 
 
 def test_palette_matches_report() -> None:
-    """report/palette.md is the source of truth: same names and hexes, same line styles, and each condition
-    drawn in the color and line style of its role there (method, ablation, baseline, variation)."""
+    """report/palette.md is the source of truth: the same color names and hexes as scripts/palette.py, and each
+    condition in its "Conditions" table drawn with that table's color, line style and marker."""
     text = (mf.REPO / 'report' / 'palette.md').read_text(encoding='utf-8')
-    colors = re.findall(r'^(\w+) (#[0-9A-Fa-f]{6}) (.*)$', text, flags=re.M)
-    assert {name: hex_ for name, hex_, _ in colors} == PALETTE, 'scripts/palette.py differs from palette.md'
-    styles = dict(re.findall(r'^(method|ablation|baseline|variations|supplementary) (\S+)$', text, flags=re.M))
-    assert {role: MPL_LINESTYLE[s] for role, s in styles.items()} == LINESTYLE
-    for name, hex_, use in colors:
-        ids = re.search(r'\(([^)]*)\)', use)  # e.g. "variation 1, λ sweep (pqn_lambda*)"
-        role = {'variation': 'variations'}.get(use.split()[0], use.split()[0])
-        if role not in LINESTYLE:  # Ink, Slate, Sand: text and boxes, no condition
-            continue
-        conds = [c for c in STYLE if any(fnmatch(c, p.strip()) for p in ids.group(1).split(','))]
-        assert conds, f'{name}: no condition matches {ids.group(1)}'
-        for c in conds:
-            assert STYLE[c][1:3] == (hex_, LINESTYLE[role]), (c, STYLE[c], name, role)
-    print(f'  palette.md: {len(colors)} colors and {len(styles)} line styles match scripts/palette.py')
+    colors = dict(re.findall(r'^(\w+) (#[0-9A-Fa-f]{6}) ', text, flags=re.M))
+    assert colors == PALETTE, 'scripts/palette.py differs from palette.md'
+    rows = re.findall(r'^\| `(\w+)` \| [^|]+ \| (\w+) \| ([\w-]+) \| (\S+) \|$', text, flags=re.M)
+    assert {c for c, *_ in rows} == set(STYLE), 'palette.md table and scripts/palette.py list different conditions'
+    for cond, color, line, marker in rows:
+        assert STYLE[cond][1:] == (PALETTE[color], MPL_LINESTYLE[line], marker), (cond, STYLE[cond], color, line)
+    print(f'  palette.md: {len(colors)} colors and {len(rows)} condition styles match scripts/palette.py')
 
 
 def test_style_table() -> None:
@@ -69,7 +62,7 @@ def write_run(run_dir: Path, stages: float, rng: np.random.Generator) -> None:
 
 
 def test_fig1a_ddqn_g099() -> None:
-    """Fig. 1a draws ddqn_g099 next to ddqn when its CSVs exist (WarmGrey, dashed, 'x'), and skips it cleanly,
+    """Fig. 1a draws ddqn_g099 next to ddqn when its CSVs exist (LightGrey, dashed, 'x'), and skips it cleanly,
     with a "data pending" warning, before Thursday's export."""
     assert mf.FIG1A == ('pqn', 'ddqn', 'ddqn_g099')
     rng = np.random.default_rng(1)
@@ -95,9 +88,9 @@ def test_fig1a_ddqn_g099() -> None:
                 assert set(lines) == {mf.STYLE['pqn'][0], mf.STYLE['ddqn'][0]}
             else:
                 g = lines[label]
-                assert (g.get_color(), g.get_linestyle(), g.get_marker()) == (PALETTE['WarmGrey'], '--', 'x')
+                assert (g.get_color(), g.get_linestyle(), g.get_marker()) == (PALETTE['LightGrey'], '--', 'x')
                 assert len(lines) == 3
-        print('  Fig. 1a: ddqn_g099 skipped with "data pending" when missing; drawn WarmGrey/--/x when present')
+        print('  Fig. 1a: ddqn_g099 skipped with "data pending" when missing; drawn LightGrey/--/x when present')
 
 
 HELDOUT_FIELDS = ['condition', 'seed', 'checkpoint', 'checkpoint_env_steps', 'n_episodes', 'max_x_mean',
@@ -141,7 +134,7 @@ def test_fig1b_heldout() -> None:
         assert list(lines['random policy'].get_ydata()) == [300.0, 300.0]
         g = [c for c in ax.containers if c.get_label() == mf.STYLE['ddqn_g099'][0]][0]  # errorbar container
         assert np.allclose(g.lines[0].get_xydata(), [[5.0, 41.0]])
-        assert (ax.get_xlabel(), ax.get_ylabel()) == ('Environment steps', 'Max x-position on 2-1')
+        assert (ax.get_xlabel(), ax.get_ylabel()) == ('environment steps (millions)', 'max x-position on 2-1 (pixels)')
         legend = ax.get_legend_handles_labels()[1]
         assert sorted(legend) == sorted([mf.STYLE[c][0] for c in mf.FIG1B] + ['random policy']), legend
         assert not [l for l in legend if re.search(r'pqn_|ddqn_|cand5m|var_', l)], legend
@@ -185,6 +178,41 @@ def test_runs_on_synthetic_csv() -> None:
 
 
 
+def test_curves_differ_without_color() -> None:
+    """Step 15: in every panel of Fig. 1-3, no two labelled curves share a line style or a marker, and no two
+    bars share a hatch, so each figure reads correctly in grayscale. Built from synthetic logs."""
+    rng = np.random.default_rng(2)
+    panels = []
+    real_save = mf.save
+
+    def spy(fig, axes, name, *args, **kwargs):  # record each panel's curves before the figure is closed
+        for ax in axes:
+            lines = [l for l in ax.lines if not l.get_label().startswith('_')]
+            panels.append((name, [(l.get_linestyle(), l.get_marker()) for l in lines],
+                           [b.get_hatch() for b in ax.patches if type(b).__name__ == 'Rectangle']))
+        real_save(fig, axes, name, *args, **kwargs)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for cond in mf.PATHS:
+            for seed in mf.CFG.seeds:
+                write_run(root / 'data' / mf.PATHS[cond] / str(seed), 1.0, rng)
+        write_heldout(root / 'summary.csv', HELDOUT_VALUES)
+        mf.save = spy
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                mf.main(root / 'data', root / 'fig', root / 'png', {}, root / 'summary.csv')
+        finally:
+            mf.save = real_save
+    for name, looks, hatches in panels:
+        for i in (0, 1):  # 0: line style, 1: marker
+            values = [look[i] for look in looks if look[i] not in ('None', 'none', '')]
+            assert len(set(values)) == len(values), (name, looks)
+        assert len(set(hatches)) == len(hatches), (name, hatches)
+    assert set(HATCH) == {'pqn_noln', 'pqn_ln_conv', 'pqn_ln_dense', 'pqn'}
+    print(f'  {len(panels)} panels: no two curves share a line style or marker, no two bars a hatch')
+
+
 def test_pdfs_deterministic() -> None:
     """Two builds from the same synthetic logs give byte-identical PDFs (step 14: no creation date in the files)."""
     known = {'pqn': (1.0, 1.0, 2.0), 'pqn_noln': (0.0, 0.0, 0.0), 'pqn_epochs2': (0.5, 0.5, 0.5)}
@@ -206,6 +234,7 @@ def test_pdfs_deterministic() -> None:
 
 if __name__ == '__main__':
     for test in (test_palette_matches_report, test_style_table, test_fig1a_ddqn_g099, test_fig1b_heldout,
+                 test_curves_differ_without_color,
                  test_runs_on_synthetic_csv, test_pdfs_deterministic):
         test()
         print('passed', test.__name__)

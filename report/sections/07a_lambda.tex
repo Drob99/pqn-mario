@@ -1,7 +1,7 @@
 % Owner: Abdou | Budget: 0.5 page | First full draft: Omar (step 12c). Every number has a "% src" comment.
 \subsection{\texorpdfstring{$\lambda$}{lambda} sweep}\label{sec:lambda}
 
-We changed $\lambda$ because we observed that PQN's 0.65 was tuned only on Atari \parencite[Sec.~5.5]{gallici2025pqn}, while Mario sometimes gives large, rare stage bonuses. % src: runs/cand5m_pqn/ln_on/0/summary.json config.lam; results/smoke/SUMMARY.md (stage bonus)
+We changed $\lambda$ because we observed that the paper found $\lambda = 0.65$ best in its Atari-10 experiment \parencite[Sec.~5.5]{gallici2025pqn}, while Mario sometimes gives large, rare stage bonuses. % src: runs/cand5m_pqn/ln_on/0/summary.json config.lam; results/smoke/SUMMARY.md (stage bonus); given 10 (Atari-10, the paper's 10-game suite, Sec. 5.2 and 5.5)
 The $\lambda$-return mixes one-step and multi-step targets \parencite[Ch.~12]{sutton2018rl}. % src: Sutton and Barto (2018), Ch. 12
 It sets how far a stage bonus can spread in one update. % src: Sutton and Barto (2018), Ch. 12
 PQN computes it backward through each rollout, as in Peng's Q($\lambda$) \parencite{peng1996qlambda,kozuno2021peng}: % src: Gallici et al. (2025), Alg. 1; Peng and Williams (1996); Kozuno et al. (2021)

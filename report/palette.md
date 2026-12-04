@@ -1,27 +1,50 @@
 # Report palette
 
-One line per color use: `Name #RRGGBB use`. The first word of `use` is the role, and the role sets the
-line style (see Line styles); a color may appear on two lines. `report/palette.tex` defines the same names
-for LaTeX, and Ans's `scripts/palette.py` tests against this file. Change a color here and in `palette.tex` together.
+The report text is black (step 15: minimal design, no color in the text). Color is used only in the figures.
+`scripts/palette.py` copies this file, and `tests/test_figures.py` checks that the two still match.
+`report/palette.tex` defines the same color names for LaTeX. Change a color here and in `palette.tex` together.
 
-Ink #2E3440 text
-Slate #4C6A92 headings, links
-Sage #7FA38A method (pqn)
-DustyRose #C48B8B ablation (pqn_noln)
-WarmGrey #8C8C8C baseline (ddqn)
-WarmGrey #8C8C8C supplementary baseline, γ = 0.99 (ddqn_g099)
-Ochre #C9A66B variation 1, λ sweep (pqn_lambda*)
-Plum #8E7BA6 variation 2, LN placement (pqn_ln_dense, pqn_ln_conv)
-Teal #6A9FA0 variation 3, epochs (pqn_epochs2, pqn_epochs4)
-Sand #F5F1E8 box backgrounds (claimbox)
+## Colors
 
-## Line styles
+One line per color: `Name #RRGGBB use`. The colors are dark enough to stand out on white, and their hues differ.
 
-method solid
-ablation dashed
-baseline dotted
-variations dash-dot
-supplementary dashed
+Ink #000000 text in the figures, the random-policy line (Fig. 1b)
+Green #1B7837 method (pqn)
+Red #B2182B ablation (pqn_noln)
+DarkGrey #404040 baseline (ddqn)
+LightGrey #8C8C8C supplementary baseline (ddqn_g099)
+Gold #B8860B variation 1, λ sweep (pqn_lambda*)
+Purple #762A83 variation 2, LayerNorm placement (pqn_ln_conv, pqn_ln_dense)
+Orange #D95F02 variation 3, epochs (pqn_epochs2)
+Blue #2166AC variation 3, epochs (pqn_epochs4)
 
-`ddqn_g099` is the same method as `ddqn` (same color) with one changed setting, so it has its own role,
-supplementary (dashed line), and marker x.
+## Conditions
+
+Every condition has its own color, line style and marker. Within one panel no two curves share a line style or
+a marker, so each curve can be told apart in grayscale. Legends use the label column.
+
+| condition | legend label | color | line | marker |
+|---|---|---|---|---|
+| `pqn` | PQN (method) | Green | solid | o |
+| `pqn_noln` | PQN without LayerNorm | Red | dashed | s |
+| `ddqn` | DDQN (baseline) | DarkGrey | dotted | ^ |
+| `ddqn_g099` | DDQN, γ = 0.99 | LightGrey | dashed | x |
+| `pqn_lambda0` | PQN, λ = 0 | Gold | dash-dot | v |
+| `pqn_lambda035` | PQN, λ = 0.35 | Gold | dash-dot | < |
+| `pqn_lambda050` | PQN, λ = 0.5 | Gold | dash-dot | > |
+| `pqn_lambda090` | PQN, λ = 0.9 | Gold | dash-dot | D |
+| `pqn_lambda100` | PQN, λ = 1 | Gold | dash-dot | P |
+| `pqn_ln_conv` | PQN, LayerNorm in conv. layers only | Purple | dash-dot | D |
+| `pqn_ln_dense` | PQN, LayerNorm in dense layer only | Purple | dash-dot | P |
+| `pqn_epochs2` | PQN, E = 2 epochs | Orange | dash-dot | v |
+| `pqn_epochs4` | PQN, E = 4 epochs | Blue | dashed | D |
+
+## Where each figure draws them
+
+- Fig. 1a: `pqn` (solid, o), `ddqn` (dotted, ^), `ddqn_g099` (dashed, x).
+- Fig. 1b: the same three, plus the random policy as a thin black dash-dot line without markers.
+- Fig. 2: `pqn` (solid, o), `pqn_noln` (dashed, s).
+- Fig. 3a: one λ-sweep curve (Gold, dash-dot, diamonds) and a large open circle at PQN's λ = 0.65.
+- Fig. 3b: bars, each with its own hatch: none = dots, conv. only = `//`, dense only = `\\`, all layers = plain.
+- Fig. 3c: `pqn` relabelled "PQN (method), E = 8 epochs" (solid, o), `pqn_epochs2` (dash-dot, v),
+  `pqn_epochs4` (dashed, D).

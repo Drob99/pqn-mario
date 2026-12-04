@@ -1,17 +1,13 @@
-% Owner: Omar (each member checks their own line) | Budget: 0.3 page | First full draft (step 12c), from git
+% Owner: Omar (each member checks their own line). Step 15: equal-contribution form, lines as decided by the team | Budget: 0.3 page | First full draft (step 12c), from git
 % authorship on main and the task split in docs/report_plan.md. Omar may remove the last sentence.
 \section{Contribution statement}\label{sec:contrib}
 
+All five members contributed equally, discussed every design decision together, and each reviewed and can explain the full code and all experiments. Each member was responsible for one area:
 
-\textbf{Omar Bahaeldin Abdalla} implemented PQN (network, rollouts, $\lambda$-returns, training loop), and ran the training and held-out evaluations on the cluster.
-Omar also wrote the analysis and decision-rule scripts, prepared the submission, and wrote the first full draft of the report.
+\textbf{Abderrahmene Ben Romdhane}: the $\lambda$ sweep (independent sweep runs, analysis and verdicts; Sec.~\ref{sec:ablation}, \ref{sec:lambda}).\\
+\textbf{Ans Rehman}: the figures and the claims-vs.-reality analysis (figure pipeline; Sec.~\ref{sec:claims}, \ref{sec:epochs}).\\
+\textbf{Muhammet Annayev}: the held-out evaluation and baseline comparison (evaluation harness; Sec.~\ref{sec:results}).\\
+\textbf{Omar Bahaeldin Abdalla}: the core PQN implementation and training runs (PQN learner; Sec.~\ref{sec:summary}, \ref{sec:impl}).\\
+\textbf{Salim Ksous}: the LayerNorm-placement variation (placement switch, activation diagnostics; Sec.~\ref{sec:why}, \ref{sec:lnplace}, \ref{sec:limits}).
 
-\textbf{Muhammet Annayev} wrote the held-out evaluation harness and its tests, and the job scripts for the $\lambda$ sweep, and is responsible for \cref{sec:results}.
-
-\textbf{Abdou Ben Romdhane} reran the $\lambda$ sweep independently on a separate machine and analyzed it, and is responsible for \cref{sec:ablation} and \cref{sec:lambda}.
-
-\textbf{Salim Ksous} implemented the LayerNorm placement switch and the activation-norm diagnostic, and reran the placement experiment independently, and is responsible for \cref{sec:why}, \cref{sec:lnplace} and \cref{sec:limits}.
-
-\textbf{Ans Rehman} built the figure pipeline, the color palette, an update-count test and the claims table, and is responsible for \cref{sec:claims} and \cref{sec:epochs}.
-
-Code and text were developed with the help of an AI assistant; every member reviewed and can explain the parts they own.
+Code and text were developed with the help of an AI assistant, and every member reviewed and can explain all of it.
