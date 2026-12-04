@@ -1227,3 +1227,28 @@ Not submitted: waiting for Omar's approval.
 - **useprefix=true (Omar).** The citation prints "van Hasselt et al. (2016)", and the entry sorts
   under V.
 - **Build.** Body 8 pages, references on page 9; 0 overfull boxes; biber clean.
+
+## Mario λ decay experiment (2026-12-04)
+
+Train PQN from scratch for 5M environment steps per seed with the `pqn_mario` config and seed IDs
+0–2. Choose λ at the start of each rollout. Each schedule starts at 1, reaches 0 at 4.5M steps,
+and spends about 500k steps using one-step targets.
+
+| Schedule | Tasks | λ over training |
+|---|---|---|
+| Staged | 0–2 | Linear to 0.65 by 300k, hold through 4M, then linear to zero by 4.5M |
+| Linear | 3–5 | Constant-rate decay from 1 to 0 over 4.5M |
+| Cosine | 6–8 | Slow near each endpoint, quickest near the 2.25M midpoint |
+
+**Prediction.** Staged is the first arm to run. Fixed λ of 0.65, 0 and 1 averaged 1.2646, 0.8676 and
+0.5167 stages cleared per episode, respectively, over the last 500k steps across the three seeds
+in the completed Ibex runs. We expect the staged schedule to beat both extremes. It reaches the
+strongest fixed setting as epsilon reaches 0.05 at 300k, stays there for most training, and tests
+whether one-step bootstrapping can sustain progress late in the run.
+
+**Comparison.** The primary comparator is fixed λ = 0.65. Use S from `docs/preregistration.md`
+(mean stages cleared per episode in the last 500k steps), paired by training seed. Apply the same
+two-sided criterion as the fixed-λ sweep. The winning setting must score higher in all three seed
+pairs, and the difference in means must exceed the larger within-setting seed spread. A decline
+across the last 500k or a lower S in any staged seed weighs against switching from the baseline.
+Report the training curves, TD loss, Q magnitudes and any non-finite stops alongside S.

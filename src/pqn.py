@@ -12,6 +12,7 @@ import math
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 import numpy as np
 import torch
@@ -49,6 +50,17 @@ class PQNConfig:
     start: str = '1-1'
     checkpoint_every: int = 250_000  # env steps
     r_max_raw: float = 12.0          # largest per-step reward seen in step 01 (raw units), for the |Q| bound
+    lam_schedule: tuple[tuple[int, float], ...] = ()  # (env step, lambda) knots after (0, lam)
+    lam_interpolation: Literal['linear', 'cosine'] = 'linear'
+
+    def __post_init__(self) -> None:
+        if self.lam_interpolation not in ('linear', 'cosine'):
+            raise ValueError('lam_interpolation must be linear or cosine')
+        previous_step = 0
+        for step, value in self.lam_schedule:
+            if step <= previous_step or not 0.0 <= value <= 1.0:
+                raise ValueError('lam_schedule needs increasing positive steps and values in [0, 1]')
+            previous_step = step
 
 
 def epsilon(env_steps: int, cfg: PQNConfig) -> float:
@@ -57,6 +69,19 @@ def epsilon(env_steps: int, cfg: PQNConfig) -> float:
     decay_steps = cfg.eps_decay_steps or cfg.eps_decay * cfg.total_steps
     frac = min(env_steps / decay_steps, 1.0)
     return cfg.eps_start + frac * (cfg.eps_finish - cfg.eps_start)
+
+
+def lambda_at_step(env_steps: int, cfg: PQNConfig) -> float:
+    """Interpolate from cfg.lam at step 0 and hold the last value after the final knot."""
+    start_step, start_value = 0, cfg.lam
+    for end_step, end_value in cfg.lam_schedule:
+        if env_steps < end_step:
+            progress = (env_steps - start_step) / (end_step - start_step)
+            if cfg.lam_interpolation == 'cosine':
+                progress = 0.5 * (1.0 - math.cos(math.pi * progress))
+            return start_value + progress * (end_value - start_value)
+        start_step, start_value = end_step, end_value
+    return start_value
 
 
 def lambda_returns(rewards: torch.Tensor, next_q_max: torch.Tensor, terminals: torch.Tensor,
@@ -245,17 +270,19 @@ def train_pqn(cfg: PQNConfig) -> dict:
     update_file = open(run_dir / 'updates.csv', 'w', newline='')
     writer, env_steps, q0, t0, stopped_at = None, 0, None, time.perf_counter(), None
     while env_steps < cfg.total_steps:
+        lam = lambda_at_step(env_steps, cfg)
         r = collect_rollout(envs, agent, state, episodes, env_steps)
         env_steps += r['action'].numel()
         T, N = r['action'].shape
         flat = lambda x: x.reshape(T * N, *x.shape[2:])
         next_q_max = agent.max_q(flat(r['next_obs']), flat(r['action'])).view(T, N)  # prev action of s' is a
-        targets = lambda_returns(r['reward'].float(), next_q_max, r['terminal'], r['truncation'], cfg.gamma, cfg.lam)
+        targets = lambda_returns(r['reward'].float(), next_q_max, r['terminal'], r['truncation'], cfg.gamma, lam)
         logs = agent.update(flat(r['obs']), flat(r['prev']), flat(r['action']), flat(targets))
         q0 = q0 or logs['q_abs_max']
         row = {'env_steps': env_steps, **logs, 'q_abs_max_ratio': logs['q_abs_max'] / q0,
                'q_abs_max_raw': logs['q_abs_max'] / cfg.reward_scale, 'q_bound_raw': q_bound_raw(cfg),
-               'epsilon': epsilon(env_steps, cfg), 'steps_per_s': env_steps / (time.perf_counter() - t0)}
+               'epsilon': epsilon(env_steps, cfg), 'steps_per_s': env_steps / (time.perf_counter() - t0),
+               'lambda': lam}
         if writer is None:  # the columns are known after the first update
             writer = csv.DictWriter(update_file, list(row))
             writer.writeheader()
