@@ -1774,3 +1774,12 @@ nothing lost (the only local-only commit is the old scratch merge `scratch-pr3-m
   clean-folder load + act + 100 steps OK. Only visible change: --help text of three scripts that print __doc__.
 - README reordered for the public repo. Repo public: HTTP 200, clone without credentials OK.
 - Report: 4 term fixes, DDQN defined once; no AI-tell words found. 7.93 pages; audit 0 FAIL; lint 0. Draft v6.
+
+## step16b — freeze and submission files (2026-12-04, 22:53-)
+
+- muhammet/changing-lambda (25b930e) NOT merged: it changes src/pqn.py, train_pqn.py, export_data.py and adds
+  results outside results/exploratory/ (data freeze). Kept for step 16c; one Sec. 9 sentence, no numbers.
+- Title block: five names in Omar's order, course line, repo URL in the title block (abstract footnote removed);
+  pdftitle/pdfauthor set.
+- Final file report/CS224_PQN_Mario_Report.pdf: 7.95 body pages, 9 PDF pages, sha256 c4731c29…02dd.
+  Tests 15/15; audit 0 FAIL; lint 0. Tag v1.0-submission on the merge commit.

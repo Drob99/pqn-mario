@@ -82,8 +82,10 @@
 \title{Simplifying Temporal Difference Learning for Super Mario Bros:\\
   PQN Without Target Networks or Replay}   % working title (Omar)
 \subtitle{CS224 Reinforcement Learning, KAUST, Fall 2026}
-\author{Omar Bahaeldin Abdalla \and Muhammet Annayev \and Abderrahmene Ben Romdhane \and Salim Ksous \and Ans Rehman}   % full names: each member checks their own
-\date{}
+\author{Omar Bahaeldin Abdalla \and Abderrahmene Ben Romdhane \and Ans Rehman \and Muhammet Annayev \and Salim Ksous}   % full names: each member checks their own
+\date{\url{https://github.com/Drob99/pqn-mario}}   % repository link in the title block
+\hypersetup{pdftitle={Simplifying Temporal Difference Learning for Super Mario Bros: PQN Without Target Networks or Replay},
+  pdfauthor={Omar Bahaeldin Abdalla, Abderrahmene Ben Romdhane, Ans Rehman, Muhammet Annayev, Salim Ksous}}
 \titlehead{\vspace*{-7ex}}   % KOMA leaves a tall empty band above the title; 8 pages cannot spare it
 \addtokomafont{title}{\rmfamily\bfseries}
 \addtokomafont{subtitle}{\normalsize\rmfamily}
@@ -104,7 +106,7 @@
 \begin{abstract}
 % Owner: Omar. At most 120 words. Numbers: results/analysis/criteria.csv, results/run_hardware.csv, results/heldout/summary.csv.
 We test whether deep Q-learning on Super Mario Bros.\ can drop the target network and replay buffer.
-We trained PQN, which removes both and uses LayerNorm with parallel environments, against the starter's Double DQN (DDQN) for 5M steps with 3 seeds.\footnote{Code and data: \url{https://github.com/Drob99/pqn-mario}.} % src: runs/cand5m_pqn/*/*/summary.json total_env_steps; runs/cand5m_ddqn/*/summary.json total_env_steps
+We trained PQN, which removes both and uses LayerNorm with parallel environments, against the starter's Double DQN (DDQN) for 5M steps with 3 seeds. % src: runs/cand5m_pqn/*/*/summary.json total_env_steps; runs/cand5m_ddqn/*/summary.json total_env_steps
 PQN cleared 1.26 stages per training episode against 0.80, and trained about eight times faster in wall-clock time. % src: results/analysis/criteria.csv comparison=ablation_ln_S S_arm_mean; = (mean[results/data/cand5m_ddqn/0/episodes.csv.gz env_steps>max-500000 stages_cleared] + mean[results/data/cand5m_ddqn/1/episodes.csv.gz env_steps>max-500000 stages_cleared] + mean[results/data/cand5m_ddqn/2/episodes.csv.gz env_steps>max-500000 stages_cleared]) / 3 (DDQN S, mean of seeds); results/data/cand5m_ddqn/*/episodes.csv.gz env_steps>max-500000 stages_cleared (DDQN S per seed); = mean[results/run_hardware.csv condition=pqn env_steps_per_s] / mean[results/run_hardware.csv condition=ddqn env_steps_per_s] (about eight times)
 Removing LayerNorm lowered learning but caused no divergence. % src: results/analysis/criteria.csv ablation_ln; results/analysis/diagnostics.csv nonfinite_updates
 The paper's $\lambda = 0.65$ transferred, and LayerNorm on the final hidden layer alone recovered 65\% of its gain. % src: runs/cand5m_pqn/ln_on/0/summary.json config.lam; results/analysis/criteria.csv comparison=var2_gap_ln_dense gap_fraction_f
