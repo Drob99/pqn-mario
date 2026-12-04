@@ -1811,6 +1811,12 @@ on 2026-12-04 at 17:44 Riyadh time from the committed checkout `8b2ceaa` in
 two A100 nodes had roughly 17 GiB of available memory when checked. Seed 0 started on an A100 at
 18:12 Riyadh time and began logging updates.
 
+**Result.** All three staged seeds completed at 21:25 Riyadh time on December 4. Their last-500k
+scores were 0.9878, 1.0354 and 1.0175 stages cleared per episode, versus 1.2404, 1.2826 and 1.2706
+for fixed λ = 0.65. The mean gap of 0.2510 exceeded the larger seed spread of 0.0476, satisfying
+the registered criterion in favor of fixed λ = 0.65. Each run saved a final checkpoint and had
+finite updates throughout.
+
 ## Mario λ ramp to 0.65 (2026-12-04)
 
 Run each schedule from scratch on seeds 0–2 for 5M environment steps with the same Mario PQN
@@ -1837,3 +1843,7 @@ were submitted on 2026-12-04 Riyadh time. Each uses seeds 0–2 with a concurren
 The submitted checkout is `728478e` in `/ibex/user/annayem/pqn-lambda-hold.nKUh85`.
 CPU validation job **57161520** passed. The runs write to
 `runs/lambda_hold/<array-job-id>/<schedule>/<seed>/` in that checkout.
+
+**Analysis snapshots.** The chart sources in `results/` include the seed 0 and seed 1 TD-loss
+comparisons, the staged versus fixed λ = 0.65 clearance curves, and the all-seed comparison with
+live follow-up endpoints at 22:11 Riyadh time on December 4. The final score charts use completed runs.
