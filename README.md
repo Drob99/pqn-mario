@@ -5,7 +5,7 @@ Temporal Difference Learning"). PQN is Q-learning with no target network and no 
 parallel environments and λ-returns instead. We compare it with the course's Double DQN baseline, trained from
 scratch with the same budget of 5M environment steps and 3 seeds. We also run three experiments: an ablation
 without LayerNorm, a λ sweep, and a test of where LayerNorm goes in the network. Training uses stage 1-1 onward;
-stage 2-1 is held out and is never used for training or tuning. The report is `report/draft/report_draft_v6.pdf`.
+stage 2-1 is held out and is never used for training or tuning. The report is [`report/CS224_PQN_Mario_Report.pdf`](report/CS224_PQN_Mario_Report.pdf).
 
 ## Run the submission with the course's verify.py
 
