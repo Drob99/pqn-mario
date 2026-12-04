@@ -139,3 +139,23 @@ break each: separate paragraphs cost 0.16 pages (8.25 -> 8.09).
 - Metadata added after verification: Mnih et al. doi 10.1038/nature14236; van Hasselt et al. volume 30, number 1,
   doi 10.1609/aaai.v30i1.10295; Peng and Williams doi 10.1007/BF00114731; Kozuno et al. PMLR volume 139,
   pages 5794-5804.
+
+## Step 15b: Omar's answers (applied after the stop at 8.04 pages)
+
+| Section (owner) | Old (step 15) | New |
+|---|---|---|
+| 6 (Ans), opening | Three empirical findings held in direction. | Four empirical findings held in direction. |
+| 6 (Ans), speed paragraph | PQN was also faster in our setting, but by much less. | PQN was faster in our setting, but by much less. ("also" counted speed a second time) |
+| 8 (Omar), opening | … can explain the full code and all experiments. | … can explain the full code and all experiments. Each member was responsible for one area: (O1) |
+| 8, Abdou | **Abdou Ben Romdhane** was responsible for the λ sweep (λ-return tests, sweep runs and analysis; Sections 5 and 7.1). | **Abdou Ben Romdhane**: the λ sweep (independent sweep runs, their analysis and verdicts; Sec. 5, 7.1). |
+| 8, Ans | **Ans Rehman** was responsible for the figures … (figure pipeline; Sections 6 and 7.3). | **Ans Rehman**: the figures … (figure pipeline; Sec. 6, 7.3). |
+| 8, Muhammet | **Muhammet Annayev** was responsible for the held-out … (evaluation harness; Section 4). | **Muhammet Annayev**: the held-out … (evaluation harness; Sec. 4). |
+| 8, Omar | **Omar Bahaeldin Abdalla** was responsible for the core PQN implementation and training runs (Sections 1 and 3). | **Omar Bahaeldin Abdalla**: the core PQN implementation and training runs (PQN learner; Sec. 1, 3). |
+| 8, Salim | **Salim Ksous** was responsible for the LayerNorm-placement variation (…; Sections 2, 7.2 and 9). | **Salim Ksous**: the LayerNorm-placement variation (…; Sec. 2, 7.2, 9). |
+| 8, AI sentence | … with the help of an AI assistant; every member reviewed and can explain the parts they own. | … with the help of an AI assistant, and every member reviewed and can explain all of it. |
+
+All five member lines take one printed line each, and each has one area, a parenthesis of one or two items, and
+section numbers. "PQN learner" was added to Omar's line so that every line names a code item. The section numbers
+are written "Sec. 5, 7.1" (plain `\ref`), the same for all five lines, so that every line fits on one line.
+
+Body: 7.93 pages before the references (was 8.04).

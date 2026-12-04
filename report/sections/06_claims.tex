@@ -3,9 +3,9 @@
 \section{Claims vs.\ reality}\label{sec:claims}
 
 We compared five claims of the paper with our own measurements (\cref{tab:claims}).
-Three empirical findings held in direction. Our experiments did not directly test the two theoretical claims.
+Four empirical findings held in direction. Our experiments did not directly test the two theoretical claims.
 
-PQN was also faster in our setting, but by much less.
+PQN was faster in our setting, but by much less.
 The paper gives a speedup of up to fifty times, while ours was $7.6$ times. % src: = mean[results/run_hardware.csv condition=pqn env_steps_per_s] / mean[results/run_hardware.csv condition=ddqn env_steps_per_s]
 The paper credits vectorized environments and fewer gradient updates for its speed \parencite[Sec.~2.3 and 5.2]{gallici2025pqn}, but the Mario emulator runs on the CPU.
 Our gain therefore likely comes from parallel environments on more CPU cores and from fewer gradient steps per environment step.

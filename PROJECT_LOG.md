@@ -1754,3 +1754,11 @@ nothing lost (the only local-only commit is the old scratch merge `scratch-pr3-m
 - **References**: 4 entries got verified DOI/volume/pages; 5 lecture entries unverifiable (course notes).
 - **Pages**: 8.25 -> 8.09 (Sec. 8 as one paragraph) -> 8.04 (A1-A3) -> 8.04 (Fig. 3 −10%, reverted). Item 9 says stop:
   no v5, no PR, no merge. Measured option O1 (Sec. 8 lead-in form) gives 7.95. Waiting for Omar.
+
+## step15b — Omar's answers applied; draft v5 (2026-12-04)
+
+- O1 in Sec. 8; Abdou's line without "λ-return tests" (independent sweep runs, their analysis and verdicts); Sec. 6
+  "Four empirical findings", "also" removed from the speed paragraph; AI sentence "… can explain all of it".
+- All five Sec. 8 lines on one printed line (plain `Sec.~\ref`, "PQN learner" added to Omar's line).
+- Lecture entries VERIFIED (local lecture PDFs); Sutton and Barto VERIFIED (Omar).
+- Body 7.93 pages; audit 0 FAIL; lint 0/0; draft v5 saved.
