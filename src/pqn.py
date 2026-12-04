@@ -1,10 +1,7 @@
 """PQN with lambda-returns (PQN Algorithm 1): online Q-learning from 16 parallel envs.
 
-Why: PQN replaces DDQN's replay buffer and target network with short on-policy rollouts from
-parallel envs, lambda-returns and a LayerNorm Q-network. That makes it ~11x faster per env step
-than the starter DDQN (step02b cost model).
-Learner (03a-1): config, lambda-returns, epsilon schedule, acting and one update.
-Training loop (03a-2): rollouts from src/vec_env.py, per-update and per-episode CSV logs, checkpoints.
+PQN replaces DDQN's replay buffer and target network with short rollouts from parallel envs,
+lambda-returns and a LayerNorm Q-network, which makes each env step much cheaper than the starter DDQN.
 """
 import csv
 import dataclasses
@@ -26,7 +23,7 @@ from src.vec_env import make_vec_env, real_info, real_next_obs
 
 @dataclass
 class PQNConfig:
-    """PQN Table 5 (Atari) scaled to 16 envs; see PROJECT_LOG step02b/03a."""
+    """PQN Table 5 (Atari) hyperparameters, scaled to 16 envs."""
     num_envs: int = 16
     num_steps: int = 32          # T: rollout length per env (NUM_STEPS)
     num_epochs: int = 2
@@ -34,11 +31,11 @@ class PQNConfig:
     gamma: float = 0.99
     lam: float = 0.65            # lambda of the lambda-returns
     lr: float = 2.5e-4
-    max_grad_norm: float | None = 10.0  # None: no clipping (step07b stress test); the norm is still logged
+    max_grad_norm: float | None = 10.0  # None: no clipping; the norm is still logged
     eps_start: float = 1.0
     eps_finish: float = 0.001
     eps_decay: float = 0.1       # fraction of the run over which epsilon decays linearly
-    eps_decay_steps: int = 0     # if > 0: decay over this many env steps instead (absolute; step07)
+    eps_decay_steps: int = 0     # if > 0: decay over this many env steps instead
     use_layernorm: bool = True
     placement: str | None = None
     l2_final: float = 0.0        # eta of PQN Eq. (9) on the final layer only; off by default
@@ -49,7 +46,7 @@ class PQNConfig:
     experiment: str = 'pqn_smoke'  # logs go to runs/<experiment>/<seed>/
     start: str = '1-1'
     checkpoint_every: int = 250_000  # env steps
-    r_max_raw: float = 12.0          # largest per-step reward seen in step 01 (raw units), for the |Q| bound
+    r_max_raw: float = 12.0          # largest observed per-step raw reward, for the |Q| bound
 
 
 def epsilon(env_steps: int, cfg: PQNConfig) -> float:
@@ -134,7 +131,7 @@ class PQNAgent:
 
 def q_bound_raw(cfg: PQNConfig) -> float:
     """r_max / (1 - gamma) in raw reward units: no return can exceed sum_k gamma^k r_max. The one-off
-    +500 per stage cleared is not included (see the 03a-3 walkthrough)."""
+    +500 per stage cleared is not included."""
     return cfg.r_max_raw / (1 - cfg.gamma)
 
 

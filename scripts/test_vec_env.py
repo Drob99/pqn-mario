@@ -1,8 +1,8 @@
-"""Correctness tests for src/vec_env.py (step01 a, b, c). Run: source scripts/env.sh && python scripts/test_vec_env.py
+"""Tests src/vec_env.py: (a) life tracking, (b) auto-reset, (c) frame stacking.
 
-The emulator is deterministic, so a vector env and plain single starter envs that receive the same
-actions must produce identical observations, rewards and flags. Most tests use that: the single
-envs (stepped in this process, reset by hand) are the reference the vector env is checked against.
+The emulator is deterministic, so single starter envs given the same actions are the reference the
+vector env must match.
+Run: source scripts/env.sh && python scripts/test_vec_env.py
 """
 from dataclasses import dataclass
 

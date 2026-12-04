@@ -1,10 +1,9 @@
-"""Colors, line styles, markers and legend labels of the report figures: one entry per condition id
-(docs/conditions.md).
+"""Colors, line styles, markers and legend labels of the report figures, one entry per condition id
+(docs/conditions.md), so every figure draws a condition the same way.
 
-Why: every figure must draw a condition the same way, so the reader can follow `pqn` from Fig. 1 to Fig. 3.
-report/palette.md is the single source of truth (Omar, PR #2 review): the names, hex values, line styles and
-markers below are copied from it, and tests/test_figures.py checks that they still match. Step 15: each
-condition has its own line style and marker within a panel, so every curve can be told apart in grayscale.
+report/palette.md is the single source of truth: the values below are copied from it, and
+tests/test_figures.py checks that they still match. Each condition has its own line style and marker
+within a panel, so curves can be told apart in grayscale.
 """
 
 # report/palette.md, "Colors" section.

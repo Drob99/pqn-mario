@@ -1,20 +1,15 @@
-"""Decide whether a member's report PR is safe to merge (step 12e). Prints one PASS/FAIL line per check; merges nothing.
+"""Decide whether a member's report PR is safe to merge. Prints one PASS/FAIL line per check; merges nothing.
 
-Why: tonight each member revises their own section in a PR. Before merging, we need to know that the PR touched only
-its author's files, changed no number, kept the section within its word cap, and still lints and builds to at most
-8 pages. All checks run on the merge result (main + the PR, as `git merge-tree` writes it), not on the PR head,
-because that is what main will contain.
-
-  (a) files    every changed file is one of the author's own section files (OWNERS; Omar owns all others)
-  (b) numbers  audit_numbers.py passes on the merge result, and every number each changed .tex file had on main
-               still appears in it (same text, same count)
-  (c) words    prose words of each changed section <= its cap (WORD_CAPS, the step 12d draft's counts)
+Checks run on the merge result (main + the PR, from `git merge-tree`), since that is what main will contain:
+  (a) files    every changed file is one of the author's own section files (OWNERS; the lead owns all others)
+  (b) numbers  audit_numbers.py passes, and every number each changed .tex file had on main still appears in it
+  (c) words    prose words of each changed section <= its cap (WORD_CAPS)
   (d) lint     lint_report.py: no .tex problem and no build/PDF problem
   (e) pages    body before the references <= 8 pages (from the \\posmark positions)
 
 Run (inside an allocation: it builds the report):
-  python scripts/check_report_pr.py 21                        a GitHub PR (author from GitHub, logins mapped below)
-  python scripts/check_report_pr.py --head BRANCH --author Ans  a local branch or commit, as if Ans opened it
+  python scripts/check_report_pr.py PR_NUMBER                     a GitHub PR (author from GitHub)
+  python scripts/check_report_pr.py --head BRANCH --author MEMBER  a local branch or commit, as if MEMBER opened it
 """
 import argparse
 import os
@@ -86,7 +81,7 @@ def build(report: Path) -> bool:
 
 
 def run_checks(base: str, head: str, member: str, do_build: bool = True) -> list[tuple[str, bool, list[str]]]:
-    """(check, passed, detail lines) for checks (a)-(e) on the merge of head into base."""
+    """Run checks (a)-(e) on the merge of head into base; return (check, passed, detail lines) per check."""
     merged = subprocess.run(['git', 'merge-tree', '--write-tree', base, head], cwd=REPO, capture_output=True, text=True)
     if merged.returncode != 0:
         return [('merge', False, ['the PR does not merge cleanly into main: ' + merged.stdout.splitlines()[-1]])]

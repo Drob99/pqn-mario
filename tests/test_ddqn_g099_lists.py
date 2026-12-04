@@ -1,8 +1,7 @@
-"""ddqn_g099 in the condition lists of the export, held-out and diagnostics scripts (step 12d).
+"""ddqn_g099 in the condition lists of the export, held-out and diagnostics scripts.
 
-Why: in step 12c the three scripts did not list ddqn_g099, so its rows were made by extending the lists at runtime.
-Now each script lists it, and a fresh clone can regenerate every frozen file with the scripts as committed. Each
-test checks the list entry and what the script then does with it, on temporary folders. No 2-1 episode is run.
+Why: a fresh clone must regenerate every frozen file with the scripts as committed, so each script must list
+ddqn_g099 itself. Each test checks the list entry and what the script then does with it, on temporary folders. No 2-1 episode is run.
 Run: source scripts/env.sh && python tests/test_ddqn_g099_lists.py
 """
 import gzip

@@ -1,12 +1,10 @@
-"""DDQN reference run: the unchanged starter train_agent from scratch, with PQN's episode log and 2-1 guard.
+"""DDQN baseline: the unchanged starter train_agent from scratch, logged in PQN's episodes.csv format.
 
-Why: the PQN smoke runs need a baseline at the same budget, logged in the same episodes.csv format.
-As in step 02a we change only module attributes of starter/train.py. train.make_env is swapped
-for a version wrapped with LifeInfo, HeldOutGuard and an episode logger. Starter evaluation is off
-(EVAL_EVERY > budget): its play_game goes on past 1-4, into the held-out 2-1.
+Only module attributes of starter/train.py change: make_env gains LifeInfo, HeldOutGuard and an episode
+logger, and starter evaluation is off because its play_game goes on past 1-4 into the held-out 2-1.
 
 Run (GPU node): source scripts/env.sh && python scripts/ddqn_ref.py --total-env-steps 1000000
-Supplementary gamma = 0.99 baseline (step 11c): add --gamma 0.99 --experiment ddqn_g099
+Supplementary gamma = 0.99 baseline: add --gamma 0.99 --experiment ddqn_g099
 """
 import argparse
 import dataclasses
@@ -45,8 +43,8 @@ class LoggedEpisodes(gym.Wrapper):
 
 def configure_starter(total_steps: int, seed: int, run_dir,
                       gamma: float | None = None) -> tuple[train.AgentConfig, list]:
-    """Baseline from scratch (CLAUDE.md); returns the agent config and the list that will hold the env.
-    gamma=None keeps the starter's 0.9 (official ddqn); a value replaces only gamma (step 11c: ddqn_g099, §k)."""
+    """Sets up a from-scratch baseline. Returns the agent config and the list that will hold the env;
+    gamma=None keeps the starter's 0.9, a value replaces only gamma."""
     train.INIT, train.SEED, train.TOTAL_STEPS = None, seed, total_steps
     train.OUT_DIR = run_dir / 'checkpoints'
     train.EVAL_EVERY = total_steps + 1      # no starter evaluation (it would reach 2-1)

@@ -5,7 +5,7 @@ Q-learning learns the value of each action from its own estimates, and this is w
 In Q-learning, the target for $Q(s_t, a_t)$ is $r_t + \gamma \max_a Q(s_{t+1}, a)$, a bootstrapped estimate rather than a measured return \parencites[Sec.~6.5]{sutton2018rl}{lec10}. % src: Sutton and Barto (2018), Sec. 6.5 (Q-learning target)
 Combining bootstrapping with function approximation and off-policy data forms the ``deadly triad'', under which TD learning can diverge \parencites[Sec.~11.3]{sutton2018rl}{lec11}.
 DQN keeps deep Q-learning stable with two patches: a target network, a slowly updated copy that provides the targets, and a replay buffer of past transitions \parencite{mnih2015dqn,lec14}.
-Double DQN further reduces overestimation by choosing the next action with the online network and evaluating it with the target network \parencite{vanhasselt2016ddqn,lec14,lec15}.
+Double DQN (DDQN) further reduces overestimation by choosing the next action with the online network and evaluating it with the target network \parencite{vanhasselt2016ddqn,lec14,lec15}.
 Both patches cost time and memory, and the target network slows the spread of new information.
 
 Gallici et al.\ (\citeyear{gallici2025pqn}) use LayerNorm and parallel sampling to remove the target network and replay buffer.

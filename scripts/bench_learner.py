@@ -1,10 +1,7 @@
-"""GPU time of one learner update at several batch sizes, and of 10 target-network forwards (step02a).
+"""Time one learner update at several batch sizes, and 10 target-network forwards, for the cost model.
 
-Why: the cost model (step02b) adds learner time per env step to env time per step. The papers use
-different batches (DDQN 32, PQN minibatch 128, PPO/DRND larger), and DRND also runs N = 10 fixed
-random target networks, so we time each piece on the real GPU with the real network sizes.
-
-Network: the online branch of starter MarioQNet (3 conv + 2 linear layers), uint8 inputs (4, 64, 84).
+Uses the online branch of starter MarioQNet on uint8 inputs (4, 64, 84), since the methods differ in batch size
+and DRND adds N = 10 target networks.
 Run (GPU node): source scripts/env.sh && python scripts/bench_learner.py
 """
 import csv

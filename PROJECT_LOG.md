@@ -1765,3 +1765,12 @@ nothing lost (the only local-only commit is the old scratch merge `scratch-pr3-m
 - **Stopped before the PR:** test_check_report_pr fails (c) words on HEAD. The step-15 replacements put Sec. 4 at
   398/393, Sec. 5 at 276/272 and Sec. 7.2 at 350/348. Raising the caps was blocked by the permission system
   (a guard change), so the choice goes to Omar: raise the caps, or shorten the replacement sentences.
+
+## step16a — v5 merged (#32), code cleaned for the public repo, final text pass, draft v6 (2026-12-04)
+
+- Caps raised with Omar's OK; Abderrahmene Ben Romdhane; v5 merged (91e00b5).
+- Comments and docstrings cleaned in submission/, src/, scripts/, tests/ (47 files). Proof: AST with docstrings
+  removed identical for 53/53 files; Q-values bit-identical (torch.equal) for 39 finals; pqn_net copies identical;
+  clean-folder load + act + 100 steps OK. Only visible change: --help text of three scripts that print __doc__.
+- README reordered for the public repo. Repo public: HTTP 200, clone without credentials OK.
+- Report: 4 term fixes, DDQN defined once; no AI-tell words found. 7.93 pages; audit 0 FAIL; lint 0. Draft v6.

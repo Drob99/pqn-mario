@@ -1,7 +1,7 @@
-"""Checks of scripts/audit_numbers.py on a tiny hand-made report (step 12e).
+"""Checks of scripts/audit_numbers.py on a tiny hand-made report.
 
-Why: the audit is what lets us say on Friday that every number in the PDF is the frozen value. It must pass a correct
-number, fail a wrong one and fail a number without a source, and it must read the number formats the report uses.
+Why: the audit shows that every number in the PDF is the frozen value. It must pass a correct number, fail a
+wrong one and fail a number without a source, and it must read the number formats the report uses.
 Run: source scripts/env.sh && python tests/test_audit_numbers.py
 """
 import tempfile

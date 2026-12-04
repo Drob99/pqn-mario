@@ -1,11 +1,8 @@
-"""DRND exploration bonus (Yang et al., ICML 2024, §4): N fixed random target nets + 1 trained predictor.
+"""DRND exploration bonus (Yang et al., ICML 2024, §4): N fixed random target nets and one trained predictor.
 
-Why: DRND rewards states whose predictor output is still far from what the targets say. A state
-seen often has been fitted, so its bonus is small. Unlike RND (one target), the spread of N targets
-lets the second term b2 estimate 1/sqrt(n), a pseudo-count (Lemma 4.3).
-What the paper leaves out is taken from the authors' code (github.com/yk7333/DRND, online/, commit e1ea983):
-networks as in model.py l.160-215; the bonus formula as in agents.py l.79; observation normalisation
-as in train.py l.56, l.160 and utils.py l.38-65. Input: only the newest frame (train.py l.121), here 1 x 64 x 84.
+Often-seen states have been fitted by the predictor, so their bonus is small; the spread of the N
+targets gives b2, a pseudo-count term (Lemma 4.3). Details the paper leaves out follow the authors'
+code (github.com/yk7333/DRND, online/, commit e1ea983). Input is the newest frame only, 1 x 64 x 84.
 """
 import numpy as np
 import torch
@@ -33,8 +30,8 @@ def normalise(frames: np.ndarray, rms: RunningMeanStd) -> torch.Tensor:
 
 
 def embedding_net(frame_hw: tuple[int, int], out_dim: int, predictor: bool) -> nn.Sequential:
-    """Authors' model.py l.168-205: 3 convs with LeakyReLU, then Linear to out_dim; the predictor has 2 more
-    512-unit layers (l.190-192). Orthogonal init with gain sqrt(2), zero bias (l.208-215)."""
+    """3 LeakyReLU convs, then Linear to out_dim; the predictor adds two 512-unit layers (authors' model.py
+    l.168-215). Orthogonal init with gain sqrt(2), zero bias."""
     convs = nn.Sequential(nn.Conv2d(1, 32, 8, 4), nn.LeakyReLU(), nn.Conv2d(32, 64, 4, 2), nn.LeakyReLU(),
                           nn.Conv2d(64, 64, 3, 1), nn.LeakyReLU(), nn.Flatten())
     n_features = convs(torch.zeros(1, 1, *frame_hw)).shape[1]
@@ -49,7 +46,7 @@ def embedding_net(frame_hw: tuple[int, int], out_dim: int, predictor: bool) -> n
 
 
 class DRND(nn.Module):
-    """N = 1, alpha = 1 is exactly RND (§4.5)."""
+    """Predictor plus N frozen random targets. N = 1, alpha = 1 is exactly RND (§4.5)."""
 
     def __init__(self, num_targets: int = 10, alpha: float = 0.9, out_dim: int = 512,
                  frame_hw: tuple[int, int] = (64, 84)):  # N, alpha: Table 6; 512: model.py l.204

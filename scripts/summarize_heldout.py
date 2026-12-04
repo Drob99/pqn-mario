@@ -1,20 +1,8 @@
-"""Per-episode held-out rows -> results/heldout/summary.csv, one row per (condition, seed, checkpoint) (step 12a).
+"""Per-episode held-out rows -> results/heldout/summary.csv, one row per (condition, seed, checkpoint).
 
-Why: scripts/eval_heldout.py --summarize averages over seeds; the report needs every seed's numbers, never
-averaged over seeds, so this summary keeps one row per checkpoint. It reads only the per-episode file that
-eval_heldout.py writes (ROW_FIELDS) and computes nothing else. The random reference has condition "random"
-and an empty seed and checkpoint.
-
-Step 12b: eval_heldout.py records every final.pt as 5,000,000 env steps (parse_env_steps), but a PQN run ends
-at 5,000,192 (its last rollout overshoots). For final.pt the summary therefore takes checkpoint_env_steps from
-the run's own summary.json (total_env_steps), two folders up from the checkpoint. The per-episode file keeps
-the value it was written with; only the summary changes.
-
-Step 13b: the plain command rebuilds the committed summary.csv, also on a fresh clone without Ibex.
-- The default input is both per-episode files: the main evaluation and the supplementary ddqn_g099 one (prereg §k).
-- A `role` column marks ddqn_g099 as supplementary (step 12c made it with an ad-hoc call).
-- The per-episode files record checkpoints as absolute paths in Omar's Ibex checkout. summary.json is in git, so it is
-  read from this repo's own runs/ tree first, and from the recorded path only if the repo has no copy.
+eval_heldout.py --summarize averages over seeds, but the report needs every seed's numbers. For final.pt the
+env steps come from the run's summary.json (a PQN run ends at 5,000,192, not 5,000,000), read from this repo's
+runs/ copy first so the command also works on a fresh clone; ddqn_g099 gets the role "supplementary".
 
 Run: source scripts/env.sh && python scripts/summarize_heldout.py [--episodes FILE ...] [--out FILE]
 """

@@ -1,4 +1,4 @@
-"""Step01 check 0: can PyTorch see and use the GPU of this allocation?
+"""Check that PyTorch can see and use the GPU of this allocation.
 
 Run: source scripts/env.sh && python scripts/check_cuda.py
 """

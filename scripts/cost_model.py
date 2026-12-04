@@ -1,9 +1,5 @@
-"""Cost model: how many env steps (B) per run can each paper afford on Ibex? (step02b)
-
-Why: we must pick one paper and a step budget B before training anything. Each paper's training
-speed is built from our step01/02a measurements plus the paper's update schedule. A schedule of
-15 runs on P parallel GPU jobs then gives the wall time (makespan) for each B.
-Pure arithmetic on result files (numpy only, no torch): it runs anywhere, even a login node.
+"""Estimate how many env steps B per run each paper can afford on Ibex, from measured speeds and each paper's update
+schedule; 15 runs on P parallel GPU jobs give the makespan for each B. Pure arithmetic, so it runs on a login node.
 
 Run: source scripts/env.sh && python scripts/cost_model.py
 """
@@ -35,7 +31,7 @@ class CostConfig:
     # Schedule: (baseline + method + ablation + 2 variations) x 3 seeds, one run per 1-GPU job
     num_conditions: int = 5
     seeds: int = 3
-    queue_wait_h: float = 0.5  # measured 14 and 31 min (step01b, step02a)
+    queue_wait_h: float = 0.5  # measured waits were 14 and 31 min
     makespan_fraction: float = 0.7
     budgets: tuple = (0.5e6, 1e6, 2e6, 5e6, 10e6)
     parallel_jobs: tuple = (3, 6, 12)
@@ -43,7 +39,7 @@ class CostConfig:
 
 
 def load_measurements() -> dict:
-    """Step01b/02a results -> seconds per env step (t_env1, t_env16, t_ddqn), learner ms, episode lengths."""
+    """Read the benchmark results: seconds per env step (t_env1, t_env16, t_ddqn), learner ms, episode lengths."""
     env = {int(r['num_envs']): float(r['steps_per_s'])
            for r in csv.DictReader(open(SMOKE / 'env_throughput_cpus16.csv'))}  # A100 node, EPYC 7713P
     rows = list(csv.DictReader(open(SMOKE / 'learner_times.csv')))
@@ -77,11 +73,8 @@ def drnd_breakdown(m: dict, c: CostConfig) -> dict:
 
 
 def exploration_fraction(m: dict, c: CostConfig) -> dict:
-    """Explore-Go Algorithm 1 with random-play episode lengths L (step01b): k ~ Uniform{0..K}.
-
-    Exploration steps per episode = E[min(k, L)]: an episode can die or be stall-killed before k.
-    P(L > t) is interpolated from the measured percentiles.
-    """
+    """Explore-Go Algorithm 1 with k ~ Uniform{0..K} and random-play episode lengths L.
+    Exploration steps per episode = E[min(k, L)], since an episode can end before k; P(L > t) is interpolated."""
     q = m['ep_len']
     probs = np.array([0, 5, 25, 50, 75, 95, 100]) / 100
     lengths = np.array([q[f'p{int(100 * p)}'] for p in probs])

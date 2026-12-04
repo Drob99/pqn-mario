@@ -1,11 +1,8 @@
 """Regenerate every report figure (Fig. 1-3) from the exported training logs in results/data/.
 
-Why: each curve in the report must be traceable to a CSV in git, and a late run should only mean running
-this script again. A condition whose CSVs are not exported yet is skipped with a warning. The check table
-compares every plotted run's final S with the reference values (step 08a), and any mismatch is an error.
-Style: colors, line styles, markers and legend labels from report/palette.md (via scripts/palette.py); black
-text, sans font at 8 pt (the figures are printed at their real width), no top/right spines, frameless legend
-below the panels. Every curve differs from the others in its panel by line style and marker, not only color.
+Each curve must trace to a CSV in git; conditions not yet exported are skipped with a warning, and a final S
+that differs from REFERENCE_S is an error. Styles come from report/palette.md (via scripts/palette.py), the
+single source of truth; text is black, 8 pt sans, since the figures are printed at their real width.
 Run: PYTHONPATH="starter:." python scripts/make_figures.py
 """
 import csv
@@ -30,11 +27,11 @@ CM = 1 / 2.54  # inches per cm
 class FigConfig:
     total: int = 5_000_000      # env-step budget of every condition
     last: int = 500_000         # final S: episodes ending in (E - 500k, E]  (preregistration, Definitions)
-    window: int = 100_000       # one curve point per 100k env steps (step 08a per_window)
+    window: int = 100_000       # one curve point per 100k env steps
     seeds: tuple = (0, 1, 2)
     width_cm: float = 16.6      # A4 text width: 21 cm - 2 x 2.2 cm margins (report/main.tex)
     font_pt: float = 8.0
-    tolerance: float = 5e-5     # step 08a reports S to 4 decimals
+    tolerance: float = 5e-5     # reference S is given to 4 decimals
 
 
 CFG = FigConfig()
@@ -45,13 +42,13 @@ PATHS = {'pqn': 'cand5m_pqn/ln_on', 'pqn_noln': 'cand5m_pqn/ln_off', 'ddqn': 'ca
          'pqn_lambda090': 'var_lambda/lam090', 'pqn_lambda100': 'var_lambda/lam100',
          'pqn_ln_conv': 'var_lnplace/ln_conv', 'pqn_ln_dense': 'var_lnplace/ln_dense',
          'pqn_epochs2': 'var_epochs/e2', 'pqn_epochs4': 'var_epochs/e4'}
-# Fig. 1a: ddqn_g099 (gamma = 0.99) sits next to ddqn as the gamma confound check for §4 (Omar).
+# Fig. 1a: ddqn_g099 (gamma = 0.99) sits next to ddqn to check whether gamma alone explains the gap.
 FIG1A = ('pqn', 'ddqn', 'ddqn_g099')
 FIG1B = FIG1A  # Fig. 1b: the same three conditions on held-out 2-1 (results/heldout/summary.csv)
 HELDOUT = REPO / 'results' / 'heldout' / 'summary.csv'
 LAMBDA = {'pqn_lambda0': 0.0, 'pqn_lambda035': 0.35, 'pqn_lambda050': 0.5, 'pqn': 0.65,
           'pqn_lambda090': 0.9, 'pqn_lambda100': 1.0}
-# Step 08a (PROJECT_LOG.md), final S for seeds 0 / 1 / 2. Replaced by results/analysis/criteria.csv in ans-04.
+# Final S for seeds 0 / 1 / 2 from the earlier analysis; the figures must reproduce it.
 REFERENCE_S = {'pqn': (1.2404, 1.2826, 1.2706), 'pqn_noln': (0.8922, 0.8616, 0.8323)}
 
 
@@ -78,19 +75,19 @@ def load_condition(cond: str, data_dir: Path) -> list | None:
 
 
 def final_S(ep: dict) -> float:
-    """Step 08a S: mean stages_cleared over episodes whose end step is in (E - 500k, E], E = last logged step."""
+    """Final S: mean stages_cleared over episodes whose end step is in (E - 500k, E], E = last logged step."""
     in_last = ep['env_steps'] > ep['env_steps'].max() - CFG.last
     return float(ep['stages_cleared'][in_last].mean())
 
 
 def window_index(env_steps: np.ndarray) -> np.ndarray:
-    """Window k = env_steps // 100k; steps just past 5M (E = 5,000,192) go to the last window (step 08a)."""
+    """Window k = env_steps // 100k; steps just past 5M (E = 5,000,192) go to the last window."""
     n = CFG.total // CFG.window
     return np.minimum(env_steps // CFG.window, n - 1).astype(int)
 
 
 def windowed_S(ep: dict) -> np.ndarray:
-    """(50,) mean stages_cleared over the episodes ending in each 100k window (step 08a per_window)."""
+    """(50,) mean stages_cleared over the episodes ending in each 100k window."""
     k, n = window_index(ep['env_steps']), CFG.total // CFG.window
     with np.errstate(invalid='ignore'):  # a window with no episode ending in it is NaN: a gap, not a 0
         return np.bincount(k, ep['stages_cleared'], n) / np.bincount(k, minlength=n)
@@ -174,7 +171,7 @@ def save(fig, axes, name: str, fig_dir: Path, preview_dir: Path, ncol: int | Non
     fig.tight_layout(rect=(0, legend_space, 1, 1), pad=0.4)
     fig_dir.mkdir(parents=True, exist_ok=True), preview_dir.mkdir(parents=True, exist_ok=True)
     # No CreationDate: matplotlib stamps the build time into each PDF, so a rebuild from the same data would
-    # otherwise differ in bytes (step 14: committed figures must rebuild byte-identically).
+    # otherwise differ in bytes; committed figures must rebuild byte-identically.
     fig.savefig(fig_dir / f'{name}.pdf', metadata={'CreationDate': None})
     fig.savefig(preview_dir / f'{name}.png', dpi=300)
     plt.close(fig)

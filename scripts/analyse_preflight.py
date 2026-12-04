@@ -1,11 +1,5 @@
-"""Analysis of the step-07 PQN pre-flight (pqn_mario) and the step-07b clipping stress test (pqn_stress).
-
-Why: step 07b applies three rules pre-registered in PROJECT_LOG:
-- the pre-flight criterion (commit 6b594f5);
-- the 03b LayerNorm criterion;
-- the stress-test criterion (faaf0c0).
-It uses the 03b/06b tools on the same axes as the DDQN seeds and the 06a variants v1 and v3.
-The stress part runs only once all four stress tasks have a summary.json.
+"""Apply the pre-registered pre-flight, LayerNorm and stress-test criteria to the PQN pre-flight (pqn_mario)
+and clipping stress test (pqn_stress) runs. The stress part runs only once all four stress runs have a summary.json.
 
 Run (CPU node): source scripts/env.sh && python scripts/analyse_preflight.py
 """
@@ -54,8 +48,8 @@ def run_facts(r: dict) -> dict:
 
 
 def ln_criterion_03b(facts: dict, on: str, off: str) -> dict:
-    """03b: visible if (i) LN-off max|Q| raw > 1,200, or (ii) the max_x gap between conditions (seed means,
-    last 100k) exceeds the gap between the two seeds of each condition. TD-loss growth is judged by eye."""
+    """LayerNorm effect is visible if (i) LN-off max|Q| raw > 1,200, or (ii) the max_x gap between conditions
+    (seed means, last 100k) exceeds the gap between the two seeds of each condition."""
     mx = {c: [f['mean max_x (last 100k)'] for k, f in facts.items() if k.startswith(c + '/')] for c in (on, off)}
     gap = abs(np.mean(mx[on]) - np.mean(mx[off]))
     seed_gaps = {c: abs(v[0] - v[1]) for c, v in mx.items()}
@@ -73,7 +67,7 @@ def preflight_verdict(facts: dict) -> dict:
 
 
 def stress_verdict(facts: dict) -> dict:
-    """faaf0c0: LN-off > 1,200 or non-finite in >= 1 seed, while LN-on stays below 1,200 in both seeds."""
+    """Effect if LN-off exceeds 1,200 or goes non-finite in >= 1 seed, while LN-on stays below 1,200 in both seeds."""
     off = [f for k, f in facts.items() if k.startswith('stress_ln_off/')]
     on = [f for k, f in facts.items() if k.startswith('stress_ln_on/')]
     off_unstable = any(f['max |Q| raw (whole run)'] > BOUND or f['stopped non-finite at'] for f in off)

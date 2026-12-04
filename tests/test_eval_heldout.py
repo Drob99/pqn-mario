@@ -1,8 +1,7 @@
-"""CPU tests for the held-out harness (muhammet-02).
+"""CPU tests for the held-out harness.
 
-The blind rule reserves all network runs on 2-1 for the final evaluation.
-
-  source scripts/env.sh && python tests/test_eval_heldout.py
+The blind rule reserves all network runs on 2-1 for the final evaluation, so no network plays 2-1 here.
+Run: source scripts/env.sh && python tests/test_eval_heldout.py
 """
 from __future__ import annotations
 
@@ -17,7 +16,7 @@ from mario_env import COURSE_MOVEMENT, make_env, run_game
 from scripts.eval_heldout import (N_NOOPS, NoopStartPolicy, ROW_FIELDS, assert_noop_index,
                                   load_submission_policy, noop_count, write_csv)
 
-OMAR = Path('/ibex/user/abdaob0b/cs224-mario/runs')
+OMAR = Path('/ibex/user/abdaob0b/cs224-mario/runs')  # checkpoints are not in git
 PQN_FINAL = OMAR / 'cand5m_pqn/ln_on/0/checkpoints/final.pt'
 
 

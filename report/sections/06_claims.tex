@@ -10,7 +10,7 @@ The paper gives a speedup of up to fifty times, while ours was $7.6$ times. % sr
 The paper credits vectorized environments and fewer gradient updates for its speed \parencite[Sec.~2.3 and 5.2]{gallici2025pqn}, but the Mario emulator runs on the CPU.
 Our gain therefore likely comes from parallel environments on more CPU cores and from fewer gradient steps per environment step.
 
-PQN also beat Double DQN after the same number of environment steps (\cref{sec:results}).
+PQN also beat DDQN after the same number of environment steps (\cref{sec:results}).
 The $\lambda$ claim mostly held: $\lambda = 0.65$ beat four of the five other values, and our rule could not separate it from 0.5 (\cref{sec:lambda}). % src: runs/var_lambda/*/0/summary.json config.lam; runs/cand5m_pqn/ln_on/0/summary.json config.lam; results/analysis/criteria.csv comparison=expB_lambda* verdict
 
 \begin{claimbox}[title={Claim vs.\ reality: LayerNorm and divergence}]

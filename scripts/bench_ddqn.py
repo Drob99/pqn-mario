@@ -1,9 +1,5 @@
-"""Throughput of the unchanged starter DDQN baseline, and where its time goes (step02a).
-
-Why: the cost model (step02b) needs the baseline's real training speed, and we need to know whether
-it is limited by the emulator (env.step) or by learning (agent.learn: one gradient step per env step).
-We call starter train.train_agent as-is and only change module settings, so we measure the real
-training loop, not a copy of it.
+"""Measure the training speed of the unchanged starter DDQN baseline for the cost model, and whether the
+emulator (env.step) or learning (agent.learn) limits it. It calls starter train.train_agent as-is.
 
 Run (GPU node): source scripts/env.sh && python scripts/bench_ddqn.py
 """
@@ -25,7 +21,7 @@ RUN_DIR = REPO_ROOT / 'runs' / 'bench_ddqn' / str(train.SEED)
 
 
 def configure_starter() -> train.AgentConfig:
-    """From scratch, as CLAUDE.md requires for the baseline; no evaluation or snapshots inside the run."""
+    """Set the starter to train from scratch, as the baseline must, with no evaluation or snapshots inside the run."""
     train.INIT = None
     train.TOTAL_STEPS = TOTAL_STEPS
     train.OUT_DIR = RUN_DIR / 'checkpoints'

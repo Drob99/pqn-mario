@@ -7,7 +7,7 @@ LayerNorm is part of the paper's reason for removing the target network \parenci
 We expected slower learning or divergent Q-values.
 
 We set the rule for calling ``A better than B'' before the runs.
-A had to score higher in all three paired seeds (criterion a). % src: scripts/analyze_conditions.py (criterion_a), docs/preregistration.md
+A's value had to be higher in all three seed pairs (criterion a). % src: scripts/analyze_conditions.py (criterion_a), docs/preregistration.md
 Its mean lead also had to exceed the wider of the two arms' min--max seed ranges (criterion b).
 For the variations in \cref{sec:variations}, either arm could win.
 The primary metric was the clear share over the last 500k steps.\footnote{The rule was fixed before the runs with the clear share as its metric. Four minutes after the first run started, before any result existed, we switched the reported metric to $S$. Both metrics give the same verdict (\cref{tab:criteria}).} % src: results/analysis/criteria.csv row ablation_ln prereg_section

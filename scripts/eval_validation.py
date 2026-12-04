@@ -1,10 +1,8 @@
-"""Explore-Go generalisation check (step 06a): DDQN vs DDQN + Explore-Go on the validation stage V = 3-1.
+"""Explore-Go generalisation check: DDQN vs DDQN + Explore-Go on the validation stage V = 3-1.
 
-Why: Explore-Go claims better generalisation to contexts unreachable in training. Training never
-reaches world 3 (the 2-1 guard ends every episode entering world 2), so 3-1 is unreachable, and it
-is not the held-out 2-1 (PROJECT_LOG step06a, fixed before any result). The emulator is deterministic,
-so a greedy policy would replay one episode; epsilon = 0.05 gives a spread over episodes_per_stage
-episodes. 1-1 (the training stage) is evaluated the same way for reference.
+Training never reaches world 3 (the 2-1 guard ends every episode entering world 2), so 3-1 is unreachable
+and is not the held-out 2-1. The emulator is deterministic, so epsilon = 0.05 gives a spread over episodes;
+1-1 is evaluated the same way for reference.
 
 Run (CPU node, after the training jobs): source scripts/env.sh && python scripts/eval_validation.py
 """

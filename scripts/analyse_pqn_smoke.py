@@ -1,8 +1,6 @@
-"""Analysis of the step-03a PQN smoke runs (LayerNorm on/off x reward scale) against the DDQN reference.
+"""Compare the PQN smoke runs (LayerNorm on/off x reward scale) with the DDQN reference, for the LayerNorm criterion.
 
-Why: step 03b tests the pre-registered LayerNorm criterion (PROJECT_LOG step03b). Reads only the CSV
-logs and checkpoints, so it is cheap to re-run while the DDQN reference is still training (its
-partial episodes.csv and newest snapshot are used). Greedy checks start at 1-1 on the guarded env.
+Reads only CSV logs and checkpoints, so it also works on a run still training. Greedy checks start at 1-1 on the guarded env.
 
 Run (CPU node): source scripts/env.sh && python scripts/analyse_pqn_smoke.py
 """
@@ -26,11 +24,11 @@ OUT = REPO_ROOT / 'results' / 'smoke'
 WINDOW = 20_000          # env steps per bin for the rolling max_x / clear share
 MIN_EPISODES = 5        # windows with fewer episodes are not plotted
 LAST = 100_000           # "end of training" = the last 100k env steps a run reached
-BOUND, BOUND_STAGES = 1_200, 3_200  # r_max / (1 - gamma); + 4 stage bonuses (PROJECT_LOG step03a)
+BOUND, BOUND_STAGES = 1_200, 3_200  # r_max / (1 - gamma); + 4 stage bonuses
 COLORS = {'ln_on_rs15': '#257de0', 'ln_off_rs15': '#f47230', 'ln_on_rs1': '#2a9d5c', 'ln_off_rs1': '#a33ea1',
-          'ddqn_ref': '#555555', 'v1_reuse': '#d62728', 'v2_gamma': '#e0a100', 'v3_eps': '#17a2b8',  # 06b: diag
-          'mario_ln_on': '#257de0', 'mario_ln_off': '#f47230',      # 07b: pqn_mario (clipping on)
-          'stress_ln_on': '#2a9d5c', 'stress_ln_off': '#a33ea1'}    # 07b: pqn_stress (clipping off)
+          'ddqn_ref': '#555555', 'v1_reuse': '#d62728', 'v2_gamma': '#e0a100', 'v3_eps': '#17a2b8',  # diag variants
+          'mario_ln_on': '#257de0', 'mario_ln_off': '#f47230',      # pqn_mario (clipping on)
+          'stress_ln_on': '#2a9d5c', 'stress_ln_off': '#a33ea1'}    # pqn_stress (clipping off)
 
 
 def read_csv(path: Path) -> dict[str, np.ndarray]:
@@ -40,9 +38,8 @@ def read_csv(path: Path) -> dict[str, np.ndarray]:
 
 
 def load_runs(experiments=('pqn_smoke',), ddqn_seeds=(0,), prefixed=()) -> dict[str, dict]:
-    """PQN runs under runs/<experiment>/<name>/<seed>, then the plain-DDQN runs runs/ddqn_ref/<seed>.
-    Experiments in `prefixed` get their short name in front of the run name (pqn_mario/ln_on -> mario_ln_on),
-    because pqn_mario and pqn_stress use the same run names."""
+    """Load PQN runs from runs/<experiment>/<name>/<seed>, then DDQN runs from runs/ddqn_ref/<seed>.
+    Experiments in `prefixed` get their short name before the run name (pqn_mario/ln_on -> mario_ln_on) to keep names unique."""
     runs = {}
     for exp in experiments:
         for run_dir in sorted((REPO_ROOT / 'runs' / exp).glob('*/[0-9]')):
@@ -66,7 +63,7 @@ def windowed(ep: dict, key: str) -> tuple[np.ndarray, np.ndarray]:
     """Mean of ep[key] over episodes ending in each WINDOW of env steps -> (window centres, means)."""
     w = (ep['env_steps'] // WINDOW).astype(int)
     idx, counts = np.unique(w, return_counts=True)
-    idx = idx[counts >= MIN_EPISODES]  # the last window holds the few episodes logged past 1M (512-step rollouts)
+    idx = idx[counts >= MIN_EPISODES]  # drops sparse windows, e.g. the few episodes logged past the budget
     return (idx + 0.5) * WINDOW, np.array([ep[key][w == i].mean() for i in idx])
 
 
@@ -116,7 +113,7 @@ def plot_episodes(runs: dict, tag: str = '') -> None:
 
 
 class PQNGreedy:
-    """Starter policy interface (reset/act) over a PQN network; previous action starts at 0 (NOOP)."""
+    """Starter policy interface (reset/act) over a PQN network; the previous action starts at 0 (NOOP)."""
 
     def __init__(self, agent):
         self.agent, self.prev = agent, 0
@@ -132,7 +129,7 @@ class PQNGreedy:
 
 
 def greedy_check(run: dict) -> dict:
-    """One greedy game from 1-1 (deterministic emulator, so one game is the whole answer), 2-1 guard on."""
+    """Play one greedy game from 1-1 with the 2-1 guard on; the emulator is deterministic, so one game is enough."""
     ckpts = sorted((run['dir'] / 'checkpoints').glob('*.pt'))
     final = next((c for c in ckpts if c.name == 'final.pt'), ckpts[-1] if ckpts else None)
     if final is None:

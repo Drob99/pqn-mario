@@ -1,8 +1,7 @@
-"""Check every number in the report against the file its "% src:" comment cites (step 12e).
+"""Check every number in the report against the file its "% src:" comment cites.
 
-Why: Friday's audit has to show that each number in the PDF is the value in the frozen data, rounded as the text
-rounds it. By hand that is about 200 numbers; a member's edit tonight can silently change one. This script reads the
-cited value from the file at a git commit (default HEAD) and compares.
+Each number in the PDF must equal the value in the frozen data, rounded as the text rounds it; any edit can silently
+change one. The script reads the cited value from the file at a git commit (default HEAD) and compares.
 
 A report line is one sentence (the report's convention), or one table row. Its comment has this form:
     <prose> % src: ITEM; ITEM; ...
