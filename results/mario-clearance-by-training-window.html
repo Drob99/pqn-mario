@@ -1,0 +1,202 @@
+<div id="mario-clearance-by-training-window" style="display:grid;gap:var(--font-size-base)">
+  <section id="clear-first-stage-panel" data-viz-composition>
+    <div data-viz-container></div>
+    <script type="application/json" data-viz-chart>
+      {
+        "id": "clear-first-stage",
+        "title": "Episodes clearing 1-1",
+        "description": "Completed seed pairs 0 and 1, weighted equally. Windows end at 300k, 500k, then every 500k steps.",
+        "height": 265,
+        "spec": {
+          "type": "line",
+          "x": "end_in_millions",
+          "y": [
+            "Staged λ",
+            "Fixed λ = 0.65"
+          ],
+          "xLabel": "End of training window (millions of steps)",
+          "yLabel": "Share of episodes",
+          "xDomain": [
+            0,
+            5
+          ],
+          "yDomain": [
+            0,
+            1
+          ],
+          "showLegend": true,
+          "valueFormat": {
+            "style": "percent",
+            "maximumFractionDigits": 1
+          }
+        },
+        "columns": [
+          "end_in_millions",
+          "Staged λ",
+          "Fixed λ = 0.65"
+        ],
+        "rows": [
+          [
+            0.3,
+            0,
+            0
+          ],
+          [
+            0.5,
+            0.006513582826747721,
+            0.0029919163156985505
+          ],
+          [
+            1,
+            0.35280275420594687,
+            0.35733483626500423
+          ],
+          [
+            1.5,
+            0.7188321626013464,
+            0.7780167675586281
+          ],
+          [
+            2,
+            0.8191872230333769,
+            0.8643999422227725
+          ],
+          [
+            2.5,
+            0.8662941787941788,
+            0.8908640710382514
+          ],
+          [
+            3,
+            0.9058408145942538,
+            0.903490311080444
+          ],
+          [
+            3.5,
+            0.9174582738186436,
+            0.926669818697605
+          ],
+          [
+            4,
+            0.9187122851895579,
+            0.9050827158724184
+          ],
+          [
+            4.5,
+            0.9168810690281916,
+            0.9353300579586599
+          ],
+          [
+            5,
+            0.9060573476702509,
+            0.9347723565899003
+          ]
+        ]
+      }
+    </script>
+  </section>
+  <section id="clear-second-stage-panel" data-viz-composition>
+    <div data-viz-container></div>
+    <script type="application/json" data-viz-chart>
+      {
+        "id": "clear-second-stage",
+        "title": "Episodes clearing both 1-1 and 1-2",
+        "description": "The staged schedule tapers from 4M to 4.5M steps and uses λ = 0 afterward.",
+        "height": 265,
+        "spec": {
+          "type": "line",
+          "x": "end_in_millions",
+          "y": [
+            "Staged λ",
+            "Fixed λ = 0.65"
+          ],
+          "xLabel": "End of training window (millions of steps)",
+          "yLabel": "Share of episodes",
+          "xDomain": [
+            0,
+            5
+          ],
+          "yDomain": [
+            0,
+            0.4
+          ],
+          "showLegend": true,
+          "valueFormat": {
+            "style": "percent",
+            "maximumFractionDigits": 1
+          }
+        },
+        "columns": [
+          "end_in_millions",
+          "Staged λ",
+          "Fixed λ = 0.65"
+        ],
+        "rows": [
+          [
+            0.3,
+            0,
+            0
+          ],
+          [
+            0.5,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            1.5,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0
+          ],
+          [
+            2.5,
+            0.0005197505197505198,
+            0.0005208333333333333
+          ],
+          [
+            3,
+            0.001053740779768177,
+            0.004292450117877063
+          ],
+          [
+            3.5,
+            0.02398915638236355,
+            0.04894177488783879
+          ],
+          [
+            4,
+            0.1542645065372338,
+            0.14337596504083883
+          ],
+          [
+            4.5,
+            0.24702971652764744,
+            0.2639970694548306
+          ],
+          [
+            5,
+            0.10615807687554071,
+            0.32776217103768546
+          ]
+        ]
+      }
+    </script>
+  </section>
+</div>
+<script type="module">
+  import { mountChart } from "https://persistent.oaistatic.com/plugins/visualize/charts/1.2.3/element.js";
+  const root = document.getElementById("mario-clearance-by-training-window");
+  for (const panel of root.querySelectorAll("[data-viz-composition]")) {
+    const config = JSON.parse(panel.querySelector("[data-viz-chart]").textContent);
+    mountChart(panel.querySelector("[data-viz-container]"), config);
+  }
+</script>

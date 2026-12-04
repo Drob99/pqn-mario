@@ -6,9 +6,11 @@ lambda-returns and a LayerNorm Q-network, which makes each env step much cheaper
 import csv
 import dataclasses
 import math
+import random
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 import numpy as np
 import torch
@@ -47,6 +49,24 @@ class PQNConfig:
     start: str = '1-1'
     checkpoint_every: int = 250_000  # env steps
     r_max_raw: float = 12.0          # largest observed per-step raw reward, for the |Q| bound
+    lam_schedule: tuple[tuple[int, float], ...] = ()  # (env step, lambda) knots after (0, lam)
+    lam_interpolation: Literal['linear', 'cosine'] = 'linear'
+    lam_normal: tuple[float, float, float, int] | None = None  # mean, initial std, final std, decay steps
+
+    def __post_init__(self) -> None:
+        if self.lam_interpolation not in ('linear', 'cosine'):
+            raise ValueError('lam_interpolation must be linear or cosine')
+        previous_step = 0
+        for step, value in self.lam_schedule:
+            if step <= previous_step or not 0.0 <= value <= 1.0:
+                raise ValueError('lam_schedule needs increasing positive steps and values in [0, 1]')
+            previous_step = step
+        if self.lam_normal is not None:
+            mean, initial_std, final_std, decay_steps = self.lam_normal
+            if self.lam_schedule or not (0.0 <= self.lam <= 1.0 and 0.0 < mean < 1.0
+                                         and 0.0 < final_std <= initial_std <= 1.0 and decay_steps > 0):
+                raise ValueError('lam_normal needs a valid starting lambda, a mean in (0, 1), '
+                                 'positive standard deviations in decreasing order, and positive decay steps')
 
 
 def epsilon(env_steps: int, cfg: PQNConfig) -> float:
@@ -55,6 +75,34 @@ def epsilon(env_steps: int, cfg: PQNConfig) -> float:
     decay_steps = cfg.eps_decay_steps or cfg.eps_decay * cfg.total_steps
     frac = min(env_steps / decay_steps, 1.0)
     return cfg.eps_start + frac * (cfg.eps_finish - cfg.eps_start)
+
+
+def lambda_at_step(env_steps: int, cfg: PQNConfig) -> float:
+    """Interpolate from cfg.lam at step 0 and hold the last value after the final knot."""
+    start_step, start_value = 0, cfg.lam
+    for end_step, end_value in cfg.lam_schedule:
+        if env_steps < end_step:
+            progress = (env_steps - start_step) / (end_step - start_step)
+            if cfg.lam_interpolation == 'cosine':
+                progress = 0.5 * (1.0 - math.cos(math.pi * progress))
+            return start_value + progress * (end_value - start_value)
+        start_step, start_value = end_step, end_value
+    return start_value
+
+
+def rollout_lambda(env_steps: int, cfg: PQNConfig, rng: random.Random) -> float:
+    """Use the scheduled value or draw one bounded normal value for the entire rollout."""
+    if cfg.lam_normal is None or env_steps == 0:
+        return lambda_at_step(env_steps, cfg)
+    mean, initial_std, final_std, decay_steps = cfg.lam_normal
+    progress = min(env_steps / decay_steps, 1.0)
+    std = initial_std + progress * (final_std - initial_std)
+    # Symmetric truncation keeps the distribution centered at mean and lambda in [0, 1].
+    limit = min(mean, 1.0 - mean)
+    offset = rng.gauss(0.0, std)
+    while abs(offset) > limit:
+        offset = rng.gauss(0.0, std)
+    return mean + offset
 
 
 def lambda_returns(rewards: torch.Tensor, next_q_max: torch.Tensor, terminals: torch.Tensor,
@@ -235,6 +283,7 @@ def train_pqn(cfg: PQNConfig) -> dict:
     run_dir.mkdir(parents=True, exist_ok=True)
     commit = git_commit()  # at the start: the code that actually runs (commits may land during a run)
     seed_everything(cfg.seed)
+    lambda_rng = random.Random(cfg.seed)
     agent, envs = PQNAgent((4, 64, 84), len(ACTIONS), cfg), make_vec_env(cfg.num_envs, cfg.start, seed=cfg.seed)
     obs, infos = envs.reset(seed=cfg.seed)
     state, episodes = {'obs': obs, 'prev': np.zeros(cfg.num_envs, np.int64)}, EpisodeLog(run_dir / 'episodes.csv', cfg.num_envs)
@@ -243,17 +292,19 @@ def train_pqn(cfg: PQNConfig) -> dict:
     update_file = open(run_dir / 'updates.csv', 'w', newline='')
     writer, env_steps, q0, t0, stopped_at = None, 0, None, time.perf_counter(), None
     while env_steps < cfg.total_steps:
+        lam = rollout_lambda(env_steps, cfg, lambda_rng)
         r = collect_rollout(envs, agent, state, episodes, env_steps)
         env_steps += r['action'].numel()
         T, N = r['action'].shape
         flat = lambda x: x.reshape(T * N, *x.shape[2:])
         next_q_max = agent.max_q(flat(r['next_obs']), flat(r['action'])).view(T, N)  # prev action of s' is a
-        targets = lambda_returns(r['reward'].float(), next_q_max, r['terminal'], r['truncation'], cfg.gamma, cfg.lam)
+        targets = lambda_returns(r['reward'].float(), next_q_max, r['terminal'], r['truncation'], cfg.gamma, lam)
         logs = agent.update(flat(r['obs']), flat(r['prev']), flat(r['action']), flat(targets))
         q0 = q0 or logs['q_abs_max']
         row = {'env_steps': env_steps, **logs, 'q_abs_max_ratio': logs['q_abs_max'] / q0,
                'q_abs_max_raw': logs['q_abs_max'] / cfg.reward_scale, 'q_bound_raw': q_bound_raw(cfg),
-               'epsilon': epsilon(env_steps, cfg), 'steps_per_s': env_steps / (time.perf_counter() - t0)}
+               'epsilon': epsilon(env_steps, cfg), 'steps_per_s': env_steps / (time.perf_counter() - t0),
+               'lambda': lam}
         if writer is None:  # the columns are known after the first update
             writer = csv.DictWriter(update_file, list(row))
             writer.writeheader()
