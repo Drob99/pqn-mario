@@ -1,0 +1,618 @@
+{
+  "captured_at": "2026-12-06T13:35:12.206865+03:00",
+  "metric": "S = mean stages_cleared for episodes ending in (last_episode_step - 500000, last_episode_step]",
+  "conditions": [
+    {
+      "key": "fixed0",
+      "label": "Fixed λ = 0",
+      "kind": "Fixed",
+      "mean_s": 0.8675934007429962,
+      "min_s": 0.8346534653465346,
+      "max_s": 0.8926247288503254,
+      "seeds": [
+        {
+          "seed": 0,
+          "steps": 5000192,
+          "episodes_in_window": 996,
+          "score": 0.8755020080321285,
+          "clear_1": 0.8755020080321285,
+          "updates": 9766,
+          "job_id": "56868213",
+          "git_commit": "cdf534fd99ecb883442f5ef244e8ce944e1db400",
+          "episodes_path": "results/data/var_lambda/lam0/0/episodes.csv.gz",
+          "updates_path": "results/data/var_lambda/lam0/0/updates.csv.gz",
+          "summary_path": "runs/var_lambda/lam0/0/summary.json"
+        },
+        {
+          "seed": 1,
+          "steps": 5000192,
+          "episodes_in_window": 922,
+          "score": 0.8926247288503254,
+          "clear_1": 0.8926247288503254,
+          "updates": 9766,
+          "job_id": "56868214",
+          "git_commit": "369ba1c5c64f5812a35e70ddfb65a99e7f28737b",
+          "episodes_path": "results/data/var_lambda/lam0/1/episodes.csv.gz",
+          "updates_path": "results/data/var_lambda/lam0/1/updates.csv.gz",
+          "summary_path": "runs/var_lambda/lam0/1/summary.json"
+        },
+        {
+          "seed": 2,
+          "steps": 5000192,
+          "episodes_in_window": 1010,
+          "score": 0.8346534653465346,
+          "clear_1": 0.8346534653465346,
+          "updates": 9766,
+          "job_id": "56868178",
+          "git_commit": "b37ac4f493588cf093be856050196a0143c85a87",
+          "episodes_path": "results/data/var_lambda/lam0/2/episodes.csv.gz",
+          "updates_path": "results/data/var_lambda/lam0/2/updates.csv.gz",
+          "summary_path": "runs/var_lambda/lam0/2/summary.json"
+        }
+      ],
+      "delta_vs_fixed065": -0.39698265770214936,
+      "seed_pairs_higher": 0
+    },
+    {
+      "key": "fixed035",
+      "label": "Fixed λ = 0.35",
+      "kind": "Fixed",
+      "mean_s": 0.9244432375696342,
+      "min_s": 0.9089900110987791,
+      "max_s": 0.9402173913043478,
+      "seeds": [
+        {
+          "seed": 0,
+          "steps": 5000192,
+          "episodes_in_window": 901,
+          "score": 0.9089900110987791,
+          "clear_1": 0.9034406215316315,
+          "updates": 9766,
+          "job_id": "56894242",
+          "git_commit": "fc973ff624eab5ad66de900e978261b9a24d3740",
+          "episodes_path": "results/data/var_lambda/lam035/0/episodes.csv.gz",
+          "updates_path": "results/data/var_lambda/lam035/0/updates.csv.gz",
+          "summary_path": "runs/var_lambda/lam035/0/summary.json"
+        },
+        {
+          "seed": 1,
+          "steps": 5000192,
+          "episodes_in_window": 883,
+          "score": 0.9241223103057757,
+          "clear_1": 0.9071347678369196,
+          "updates": 9766,
+          "job_id": "56894243",
+          "git_commit": "fc973ff624eab5ad66de900e978261b9a24d3740",
+          "episodes_path": "results/data/var_lambda/lam035/1/episodes.csv.gz",
+          "updates_path": "results/data/var_lambda/lam035/1/updates.csv.gz",
+          "summary_path": "runs/var_lambda/lam035/1/summary.json"
+        },
+        {
+          "seed": 2,
+          "steps": 5000192,
+          "episodes_in_window": 920,
+          "score": 0.9402173913043478,
+          "clear_1": 0.9184782608695652,
+          "updates": 9766,
+          "job_id": "56894442",
+          "git_commit": "fc973ff624eab5ad66de900e978261b9a24d3740",
+          "episodes_path": "results/data/var_lambda/lam035/2/episodes.csv.gz",
+          "updates_path": "results/data/var_lambda/lam035/2/updates.csv.gz",
+          "summary_path": "runs/var_lambda/lam035/2/summary.json"
+        }
+      ],
+      "delta_vs_fixed065": -0.34013282087551133,
+      "seed_pairs_higher": 0
+    },
+    {
+      "key": "fixed050",
+      "label": "Fixed λ = 0.5",
+      "kind": "Fixed",
+      "mean_s": 1.1827525878634955,
+      "min_s": 1.0674418604651164,
+      "max_s": 1.286072772898369,
+      "seeds": [
+        {
+          "seed": 0,
+          "steps": 5000192,
+          "episodes_in_window": 860,
+          "score": 1.0674418604651164,
+          "clear_1": 0.9279069767441861,
+          "updates": 9766,
+          "job_id": "56895032",
+          "git_commit": "8ec15e0957c186828b4f2410ea49b16193e0611d",
+          "episodes_path": "results/data/var_lambda/lam050/0/episodes.csv.gz",
+          "updates_path": "results/data/var_lambda/lam050/0/updates.csv.gz",
+          "summary_path": "runs/var_lambda/lam050/0/summary.json"
+        },
+        {
+          "seed": 1,
+          "steps": 5000192,
+          "episodes_in_window": 837,
+          "score": 1.1947431302270013,
+          "clear_1": 0.8817204301075269,
+          "updates": 9766,
+          "job_id": "56895097",
+          "git_commit": "8ec15e0957c186828b4f2410ea49b16193e0611d",
+          "episodes_path": "results/data/var_lambda/lam050/1/episodes.csv.gz",
+          "updates_path": "results/data/var_lambda/lam050/1/updates.csv.gz",
+          "summary_path": "runs/var_lambda/lam050/1/summary.json"
+        },
+        {
+          "seed": 2,
+          "steps": 5000192,
+          "episodes_in_window": 797,
+          "score": 1.286072772898369,
+          "clear_1": 0.9272271016311167,
+          "updates": 9766,
+          "job_id": "56893916",
+          "git_commit": "8ec15e0957c186828b4f2410ea49b16193e0611d",
+          "episodes_path": "results/data/var_lambda/lam050/2/episodes.csv.gz",
+          "updates_path": "results/data/var_lambda/lam050/2/updates.csv.gz",
+          "summary_path": "runs/var_lambda/lam050/2/summary.json"
+        }
+      ],
+      "delta_vs_fixed065": -0.08182347058165007,
+      "seed_pairs_higher": 1
+    },
+    {
+      "key": "fixed065",
+      "label": "Fixed λ = 0.65",
+      "kind": "Fixed",
+      "mean_s": 1.2645760584451455,
+      "min_s": 1.2404438964241677,
+      "max_s": 1.282636248415716,
+      "seeds": [
+        {
+          "seed": 0,
+          "steps": 5000192,
+          "episodes_in_window": 811,
+          "score": 1.2404438964241677,
+          "clear_1": 0.9445129469790382,
+          "updates": 9766,
+          "job_id": "56840635",
+          "git_commit": "c60d378b15f29094cb203262ad120c64466c1e35",
+          "episodes_path": "results/data/cand5m_pqn/ln_on/0/episodes.csv.gz",
+          "updates_path": "results/data/cand5m_pqn/ln_on/0/updates.csv.gz",
+          "summary_path": "runs/cand5m_pqn/ln_on/0/summary.json"
+        },
+        {
+          "seed": 1,
+          "steps": 5000192,
+          "episodes_in_window": 789,
+          "score": 1.282636248415716,
+          "clear_1": 0.9239543726235742,
+          "updates": 9766,
+          "job_id": "56841065",
+          "git_commit": "c60d378b15f29094cb203262ad120c64466c1e35",
+          "episodes_path": "results/data/cand5m_pqn/ln_on/1/episodes.csv.gz",
+          "updates_path": "results/data/cand5m_pqn/ln_on/1/updates.csv.gz",
+          "summary_path": "runs/cand5m_pqn/ln_on/1/summary.json"
+        },
+        {
+          "seed": 2,
+          "steps": 5000192,
+          "episodes_in_window": 787,
+          "score": 1.2706480304955527,
+          "clear_1": 0.9351969504447268,
+          "updates": 9766,
+          "job_id": "56841066",
+          "git_commit": "c60d378b15f29094cb203262ad120c64466c1e35",
+          "episodes_path": "results/data/cand5m_pqn/ln_on/2/episodes.csv.gz",
+          "updates_path": "results/data/cand5m_pqn/ln_on/2/updates.csv.gz",
+          "summary_path": "runs/cand5m_pqn/ln_on/2/summary.json"
+        }
+      ],
+      "delta_vs_fixed065": 0.0,
+      "seed_pairs_higher": 0
+    },
+    {
+      "key": "fixed090",
+      "label": "Fixed λ = 0.9",
+      "kind": "Fixed",
+      "mean_s": 1.180486960940208,
+      "min_s": 1.1534653465346534,
+      "max_s": 1.205513784461153,
+      "seeds": [
+        {
+          "seed": 0,
+          "steps": 5000192,
+          "episodes_in_window": 798,
+          "score": 1.205513784461153,
+          "clear_1": 0.9147869674185464,
+          "updates": 9766,
+          "job_id": "56894087",
+          "git_commit": "fc973ff624eab5ad66de900e978261b9a24d3740",
+          "episodes_path": "results/data/var_lambda/lam090/0/episodes.csv.gz",
+          "updates_path": "results/data/var_lambda/lam090/0/updates.csv.gz",
+          "summary_path": "runs/var_lambda/lam090/0/summary.json"
+        },
+        {
+          "seed": 1,
+          "steps": 5000192,
+          "episodes_in_window": 808,
+          "score": 1.1534653465346534,
+          "clear_1": 0.9108910891089109,
+          "updates": 9766,
+          "job_id": "56894088",
+          "git_commit": "fc973ff624eab5ad66de900e978261b9a24d3740",
+          "episodes_path": "results/data/var_lambda/lam090/1/episodes.csv.gz",
+          "updates_path": "results/data/var_lambda/lam090/1/updates.csv.gz",
+          "summary_path": "runs/var_lambda/lam090/1/summary.json"
+        },
+        {
+          "seed": 2,
+          "steps": 5000192,
+          "episodes_in_window": 822,
+          "score": 1.1824817518248176,
+          "clear_1": 0.9294403892944039,
+          "updates": 9766,
+          "job_id": "56894241",
+          "git_commit": "fc973ff624eab5ad66de900e978261b9a24d3740",
+          "episodes_path": "results/data/var_lambda/lam090/2/episodes.csv.gz",
+          "updates_path": "results/data/var_lambda/lam090/2/updates.csv.gz",
+          "summary_path": "runs/var_lambda/lam090/2/summary.json"
+        }
+      ],
+      "delta_vs_fixed065": -0.08408909750493754,
+      "seed_pairs_higher": 0
+    },
+    {
+      "key": "fixed100",
+      "label": "Fixed λ = 1",
+      "kind": "Fixed",
+      "mean_s": 0.5167222249230772,
+      "min_s": 0.3683168316831683,
+      "max_s": 0.6484174508126604,
+      "seeds": [
+        {
+          "seed": 0,
+          "steps": 5000192,
+          "episodes_in_window": 1515,
+          "score": 0.3683168316831683,
+          "clear_1": 0.3683168316831683,
+          "updates": 9766,
+          "job_id": "56893970",
+          "git_commit": "fc973ff624eab5ad66de900e978261b9a24d3740",
+          "episodes_path": "results/data/var_lambda/lam100/0/episodes.csv.gz",
+          "updates_path": "results/data/var_lambda/lam100/0/updates.csv.gz",
+          "summary_path": "runs/var_lambda/lam100/0/summary.json"
+        },
+        {
+          "seed": 1,
+          "steps": 5000192,
+          "episodes_in_window": 1169,
+          "score": 0.6484174508126604,
+          "clear_1": 0.6484174508126604,
+          "updates": 9766,
+          "job_id": "56894085",
+          "git_commit": "fc973ff624eab5ad66de900e978261b9a24d3740",
+          "episodes_path": "results/data/var_lambda/lam100/1/episodes.csv.gz",
+          "updates_path": "results/data/var_lambda/lam100/1/updates.csv.gz",
+          "summary_path": "runs/var_lambda/lam100/1/summary.json"
+        },
+        {
+          "seed": 2,
+          "steps": 5000192,
+          "episodes_in_window": 1346,
+          "score": 0.5334323922734027,
+          "clear_1": 0.5334323922734027,
+          "updates": 9766,
+          "job_id": "56894086",
+          "git_commit": "fc973ff624eab5ad66de900e978261b9a24d3740",
+          "episodes_path": "results/data/var_lambda/lam100/2/episodes.csv.gz",
+          "updates_path": "results/data/var_lambda/lam100/2/updates.csv.gz",
+          "summary_path": "runs/var_lambda/lam100/2/summary.json"
+        }
+      ],
+      "delta_vs_fixed065": -0.7478538335220684,
+      "seed_pairs_higher": 0
+    },
+    {
+      "key": "staged",
+      "label": "Staged 1 → 0.65 → 0",
+      "kind": "Changing",
+      "mean_s": 1.013549314159228,
+      "min_s": 0.9877641824249166,
+      "max_s": 1.0353591160220994,
+      "seeds": [
+        {
+          "seed": 0,
+          "steps": 5000192,
+          "episodes_in_window": 899,
+          "score": 0.9877641824249166,
+          "clear_1": 0.9032258064516129,
+          "updates": 9766,
+          "job_id": "57142419",
+          "git_commit": "8b2ceaaae9862406d6dc49b7dd87ccec60b04fca",
+          "episodes_path": "results/data/lambda_decay/57140615/staged/0/episodes.csv.gz",
+          "updates_path": "results/data/lambda_decay/57140615/staged/0/updates.csv.gz",
+          "summary_path": "runs/lambda_decay/57140615/staged/0/summary.json"
+        },
+        {
+          "seed": 1,
+          "steps": 5000192,
+          "episodes_in_window": 905,
+          "score": 1.0353591160220994,
+          "clear_1": 0.9082872928176795,
+          "updates": 9766,
+          "job_id": "57147963",
+          "git_commit": "8b2ceaaae9862406d6dc49b7dd87ccec60b04fca",
+          "episodes_path": "results/data/lambda_decay/57140615/staged/1/episodes.csv.gz",
+          "updates_path": "results/data/lambda_decay/57140615/staged/1/updates.csv.gz",
+          "summary_path": "runs/lambda_decay/57140615/staged/1/summary.json"
+        },
+        {
+          "seed": 2,
+          "steps": 5000192,
+          "episodes_in_window": 913,
+          "score": 1.0175246440306682,
+          "clear_1": 0.8904709748083242,
+          "updates": 9766,
+          "job_id": "57140615",
+          "git_commit": "8b2ceaaae9862406d6dc49b7dd87ccec60b04fca",
+          "episodes_path": "results/data/lambda_decay/57140615/staged/2/episodes.csv.gz",
+          "updates_path": "results/data/lambda_decay/57140615/staged/2/updates.csv.gz",
+          "summary_path": "runs/lambda_decay/57140615/staged/2/summary.json"
+        }
+      ],
+      "delta_vs_fixed065": -0.25102674428591754,
+      "seed_pairs_higher": 0
+    },
+    {
+      "key": "linear",
+      "label": "Linear 1 → 0.65",
+      "kind": "Changing",
+      "mean_s": 1.2452184885227946,
+      "min_s": 1.1782296650717703,
+      "max_s": 1.2963917525773196,
+      "seeds": [
+        {
+          "seed": 0,
+          "steps": 5000192,
+          "episodes_in_window": 793,
+          "score": 1.2610340479192939,
+          "clear_1": 0.9180327868852459,
+          "updates": 9766,
+          "job_id": "57162227",
+          "git_commit": "728478e2952c04d9cf8dfb67c9df0d2198f60607",
+          "episodes_path": "results/data/lambda_hold/57161535/linear/0/episodes.csv.gz",
+          "updates_path": "results/data/lambda_hold/57161535/linear/0/updates.csv.gz",
+          "summary_path": "runs/lambda_hold/57161535/linear/0/summary.json"
+        },
+        {
+          "seed": 1,
+          "steps": 5000192,
+          "episodes_in_window": 776,
+          "score": 1.2963917525773196,
+          "clear_1": 0.9278350515463918,
+          "updates": 9766,
+          "job_id": "57173744",
+          "git_commit": "728478e2952c04d9cf8dfb67c9df0d2198f60607",
+          "episodes_path": "results/data/lambda_hold/57161535/linear/1/episodes.csv.gz",
+          "updates_path": "results/data/lambda_hold/57161535/linear/1/updates.csv.gz",
+          "summary_path": "runs/lambda_hold/57161535/linear/1/summary.json"
+        },
+        {
+          "seed": 2,
+          "steps": 5000192,
+          "episodes_in_window": 836,
+          "score": 1.1782296650717703,
+          "clear_1": 0.9150717703349283,
+          "updates": 9766,
+          "job_id": "57161535",
+          "git_commit": "728478e2952c04d9cf8dfb67c9df0d2198f60607",
+          "episodes_path": "results/data/lambda_hold/57161535/linear/2/episodes.csv.gz",
+          "updates_path": "results/data/lambda_hold/57161535/linear/2/updates.csv.gz",
+          "summary_path": "runs/lambda_hold/57161535/linear/2/summary.json"
+        }
+      ],
+      "delta_vs_fixed065": -0.019357569922350937,
+      "seed_pairs_higher": 2
+    },
+    {
+      "key": "cosine",
+      "label": "Cosine 1 → 0.65",
+      "kind": "Changing",
+      "mean_s": 1.3144087964936457,
+      "min_s": 1.253467843631778,
+      "max_s": 1.3907894736842106,
+      "seeds": [
+        {
+          "seed": 0,
+          "steps": 5000192,
+          "episodes_in_window": 760,
+          "score": 1.3907894736842106,
+          "clear_1": 0.9315789473684211,
+          "updates": 9766,
+          "job_id": "57162228",
+          "git_commit": "728478e2952c04d9cf8dfb67c9df0d2198f60607",
+          "episodes_path": "results/data/lambda_hold/57161537/cosine/0/episodes.csv.gz",
+          "updates_path": "results/data/lambda_hold/57161537/cosine/0/updates.csv.gz",
+          "summary_path": "runs/lambda_hold/57161537/cosine/0/summary.json"
+        },
+        {
+          "seed": 1,
+          "steps": 5000192,
+          "episodes_in_window": 776,
+          "score": 1.2989690721649485,
+          "clear_1": 0.9381443298969072,
+          "updates": 9766,
+          "job_id": "57177210",
+          "git_commit": "728478e2952c04d9cf8dfb67c9df0d2198f60607",
+          "episodes_path": "results/data/lambda_hold/57161537/cosine/1/episodes.csv.gz",
+          "updates_path": "results/data/lambda_hold/57161537/cosine/1/updates.csv.gz",
+          "summary_path": "runs/lambda_hold/57161537/cosine/1/summary.json"
+        },
+        {
+          "seed": 2,
+          "steps": 5000192,
+          "episodes_in_window": 793,
+          "score": 1.253467843631778,
+          "clear_1": 0.9192938209331651,
+          "updates": 9766,
+          "job_id": "57161537",
+          "git_commit": "728478e2952c04d9cf8dfb67c9df0d2198f60607",
+          "episodes_path": "results/data/lambda_hold/57161537/cosine/2/episodes.csv.gz",
+          "updates_path": "results/data/lambda_hold/57161537/cosine/2/updates.csv.gz",
+          "summary_path": "runs/lambda_hold/57161537/cosine/2/summary.json"
+        }
+      ],
+      "delta_vs_fixed065": 0.04983273804850019,
+      "seed_pairs_higher": 2
+    },
+    {
+      "key": "normal",
+      "label": "Normal near 0.65",
+      "kind": "Changing",
+      "mean_s": 1.2403083346957975,
+      "min_s": 1.2019347037484884,
+      "max_s": 1.2864321608040201,
+      "seeds": [
+        {
+          "seed": 0,
+          "steps": 5000192,
+          "episodes_in_window": 827,
+          "score": 1.2019347037484884,
+          "clear_1": 0.909310761789601,
+          "updates": 9766,
+          "job_id": "57162229",
+          "git_commit": "728478e2952c04d9cf8dfb67c9df0d2198f60607",
+          "episodes_path": "results/data/lambda_hold/57161538/normal/0/episodes.csv.gz",
+          "updates_path": "results/data/lambda_hold/57161538/normal/0/updates.csv.gz",
+          "summary_path": "runs/lambda_hold/57161538/normal/0/summary.json"
+        },
+        {
+          "seed": 1,
+          "steps": 5000192,
+          "episodes_in_window": 817,
+          "score": 1.2325581395348837,
+          "clear_1": 0.9192166462668299,
+          "updates": 9766,
+          "job_id": "57176251",
+          "git_commit": "728478e2952c04d9cf8dfb67c9df0d2198f60607",
+          "episodes_path": "results/data/lambda_hold/57161538/normal/1/episodes.csv.gz",
+          "updates_path": "results/data/lambda_hold/57161538/normal/1/updates.csv.gz",
+          "summary_path": "runs/lambda_hold/57161538/normal/1/summary.json"
+        },
+        {
+          "seed": 2,
+          "steps": 5000192,
+          "episodes_in_window": 796,
+          "score": 1.2864321608040201,
+          "clear_1": 0.9459798994974874,
+          "updates": 9766,
+          "job_id": "57161538",
+          "git_commit": "728478e2952c04d9cf8dfb67c9df0d2198f60607",
+          "episodes_path": "results/data/lambda_hold/57161538/normal/2/episodes.csv.gz",
+          "updates_path": "results/data/lambda_hold/57161538/normal/2/updates.csv.gz",
+          "summary_path": "runs/lambda_hold/57161538/normal/2/summary.json"
+        }
+      ],
+      "delta_vs_fixed065": -0.024267723749348047,
+      "seed_pairs_higher": 1
+    },
+    {
+      "key": "onclear",
+      "label": "λ = 1 on clear",
+      "kind": "Changing",
+      "mean_s": 1.3031572306341892,
+      "min_s": 1.2925,
+      "max_s": 1.316326530612245,
+      "seeds": [
+        {
+          "seed": 0,
+          "steps": 5000192,
+          "episodes_in_window": 800,
+          "score": 1.2925,
+          "clear_1": 0.94125,
+          "updates": 9766,
+          "job_id": "57173910",
+          "git_commit": "821baab7c01f44570e0a16932affaa4457523b20",
+          "episodes_path": "results/data/lambda_on_clear/57173891/on_clear/0/episodes.csv.gz",
+          "updates_path": "results/data/lambda_on_clear/57173891/on_clear/0/updates.csv.gz",
+          "summary_path": "runs/lambda_on_clear/57173891/on_clear/0/summary.json"
+        },
+        {
+          "seed": 1,
+          "steps": 5000192,
+          "episodes_in_window": 784,
+          "score": 1.316326530612245,
+          "clear_1": 0.9349489795918368,
+          "updates": 9766,
+          "job_id": "57182157",
+          "git_commit": "821baab7c01f44570e0a16932affaa4457523b20",
+          "episodes_path": "results/data/lambda_on_clear/57173891/on_clear/1/episodes.csv.gz",
+          "updates_path": "results/data/lambda_on_clear/57173891/on_clear/1/updates.csv.gz",
+          "summary_path": "runs/lambda_on_clear/57173891/on_clear/1/summary.json"
+        },
+        {
+          "seed": 2,
+          "steps": 5000192,
+          "episodes_in_window": 775,
+          "score": 1.3006451612903225,
+          "clear_1": 0.9367741935483871,
+          "updates": 9766,
+          "job_id": "57173891",
+          "git_commit": "821baab7c01f44570e0a16932affaa4457523b20",
+          "episodes_path": "results/data/lambda_on_clear/57173891/on_clear/2/episodes.csv.gz",
+          "updates_path": "results/data/lambda_on_clear/57173891/on_clear/2/updates.csv.gz",
+          "summary_path": "runs/lambda_on_clear/57173891/on_clear/2/summary.json"
+        }
+      ],
+      "delta_vs_fixed065": 0.038581172189043667,
+      "seed_pairs_higher": 3
+    },
+    {
+      "key": "cosclear",
+      "label": "Cosine + λ = 1 on clear",
+      "kind": "Changing",
+      "mean_s": 1.2813137254897218,
+      "min_s": 1.269521410579345,
+      "max_s": 1.2924648786717752,
+      "seeds": [
+        {
+          "seed": 0,
+          "steps": 5000192,
+          "episodes_in_window": 783,
+          "score": 1.2924648786717752,
+          "clear_1": 0.9220945083014048,
+          "updates": 9766,
+          "job_id": "57181071",
+          "git_commit": "66b707b632e9461c3659096508696aed67e567be",
+          "episodes_path": "results/data/lambda_cosine_on_clear/57180741/cosine_on_clear/0/episodes.csv.gz",
+          "updates_path": "results/data/lambda_cosine_on_clear/57180741/cosine_on_clear/0/updates.csv.gz",
+          "summary_path": "runs/lambda_cosine_on_clear/57180741/cosine_on_clear/0/summary.json"
+        },
+        {
+          "seed": 1,
+          "steps": 5000192,
+          "episodes_in_window": 794,
+          "score": 1.269521410579345,
+          "clear_1": 0.9256926952141058,
+          "updates": 9766,
+          "job_id": "57191350",
+          "git_commit": "66b707b632e9461c3659096508696aed67e567be",
+          "episodes_path": "results/data/lambda_cosine_on_clear/57180741/cosine_on_clear/1/episodes.csv.gz",
+          "updates_path": "results/data/lambda_cosine_on_clear/57180741/cosine_on_clear/1/updates.csv.gz",
+          "summary_path": "runs/lambda_cosine_on_clear/57180741/cosine_on_clear/1/summary.json"
+        },
+        {
+          "seed": 2,
+          "steps": 5000192,
+          "episodes_in_window": 798,
+          "score": 1.281954887218045,
+          "clear_1": 0.9523809523809523,
+          "updates": 9766,
+          "job_id": "57180741",
+          "git_commit": "66b707b632e9461c3659096508696aed67e567be",
+          "episodes_path": "results/data/lambda_cosine_on_clear/57180741/cosine_on_clear/2/episodes.csv.gz",
+          "updates_path": "results/data/lambda_cosine_on_clear/57180741/cosine_on_clear/2/updates.csv.gz",
+          "summary_path": "runs/lambda_cosine_on_clear/57180741/cosine_on_clear/2/summary.json"
+        }
+      ],
+      "delta_vs_fixed065": 0.016737667044576243,
+      "seed_pairs_higher": 2
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "config": {
+    "num_envs": 16,
+    "num_steps": 32,
+    "num_epochs": 8,
+    "num_minibatches": 4,
+    "gamma": 0.99,
+    "lam": 1.0,
+    "lr": 0.00025,
+    "max_grad_norm": 10.0,
+    "eps_start": 1.0,
+    "eps_finish": 0.05,
+    "eps_decay": 0.1,
+    "eps_decay_steps": 300000,
+    "use_layernorm": true,
+    "placement": null,
+    "l2_final": 0.0,
+    "reward_scale": 0.06666666666666667,
+    "total_steps": 5000000,
+    "seed": 2,
+    "device": "cuda",
+    "experiment": "lambda_cosine_on_clear/57180741/cosine_on_clear",
+    "start": "1-1",
+    "checkpoint_every": 250000,
+    "r_max_raw": 12.0,
+    "lam_schedule": [
+      [
+        1000000,
+        0.65
+      ]
+    ],
+    "lam_interpolation": "cosine",
+    "lam_normal": null,
+    "lambda_one_on_clear": true
+  },
+  "git_commit": "66b707b632e9461c3659096508696aed67e567be",
+  "seed": 2,
+  "host": "gpu214-06",
+  "cpu_model": "Intel(R) Xeon(R) Platinum 8260 CPU @ 2.40GHz",
+  "cpus_allocated": 12,
+  "slurm_job_id": "57180741",
+  "total_env_steps": 5000192,
+  "episode_end_counts": {
+    "2-1_guard": 0,
+    "stall_kill": 7421,
+    "game_over": 3920,
+    "other": 0
+  },
+  "guard_events": 0,
+  "q_bound_raw": 1199.9999999999989,
+  "stopped_nonfinite_at": null,
+  "wall_clock_s": 5443.3,
+  "steps_per_s": 918.6,
+  "peak_gpu_memory_bytes": 225638400
+}
